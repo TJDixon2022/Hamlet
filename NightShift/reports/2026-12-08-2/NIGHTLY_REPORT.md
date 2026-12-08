@@ -203,3 +203,12 @@ No product code changed apart from the deletion. The tests record what the code 
 - **Mutation spot checks:** about 30 builds of one test project at 15 to 20 s each.
 - **Engine line:** 176/176 in 10 min 33 s. **App line:** 278/278 in 3 min 3 s. Both were run once, after the test commits and before the review's correction; the correction touched one test file, which was rerun alone (9/9).
 - **Estimate against actual:** see the tally.
+
+## 10. Review, 2026-12-08
+
+- **Approved:** the deletion and all 26 tests (6 commits), with `main` fast-forwarded from `c8d7adaf` to the night branch.
+- **Answers:** q5 yes, pushed; T-25 leave the dial; T-20 use `TransmitAbort.Fire`; T-21 the suggested wording; T-23 retire in a day unit. All are in NIGHTSHIFT.md, Answers.
+- **Tests on main:** build 0 warnings; engine line 176/176.
+  - App line, first run: **273/278**. Five tests failed in `TheStopIsAlwaysOnScreenTests` and `ThePsk31OfferTests` (`review-app-line.txt`).
+  - Run alone, the same tests passed at both `c8d7adaf` and `main`. The rerun passed 278/278 (`review-app-line-2.txt`).
+  - The failures come and go with the order or the time of day, and were not caused by the night: the app line runs none of its tests, and its only product change was an empty file. Recorded as T-28.

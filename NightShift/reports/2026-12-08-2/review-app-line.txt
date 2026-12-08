@@ -1,0 +1,93 @@
+Test run for C:\Source\HamLet\tests\Hamlet.App.Tests\bin\Debug\net8.0\Hamlet.App.Tests.dll (.NETCoreApp,Version=v8.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:19.98]     Hamlet.App.Tests.ViewModels.ThePsk31OfferTests.TheOfferIsOneButtonAndItIsTheOneTheEngineNamed [FAIL]
+  Failed Hamlet.App.Tests.ViewModels.ThePsk31OfferTests.TheOfferIsOneButtonAndItIsTheOneTheEngineNamed [30 ms]
+  Error Message:
+   Assert.Contains() Failure: Item not found in collection
+Collection: []
+Not found:  "W1AW"
+  Stack Trace:
+     at Hamlet.App.Tests.ViewModels.ThePsk31OfferTests.TheOfferIsOneButtonAndItIsTheOneTheEngineNamed() in C:\Source\HamLet\tests\Hamlet.App.Tests\ViewModels\ThePsk31OfferTests.cs:line 121
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Standard Output Messages:
+ the card offers [Confirm]
+ drawn: 
+ visible buttons: 
+
+
+[xUnit.net 00:00:58.44]     Hamlet.App.Tests.Views.TheStopIsAlwaysOnScreenTests.AtEachOf354sNineSizesStopIsInTheStatusBarAndOnTheWindow [FAIL]
+[xUnit.net 00:00:59.33]     Hamlet.App.Tests.Views.TheStopIsAlwaysOnScreenTests.ArmedAtTheOpeningSizeAClickOnTheBarUnarmsItAsBefore [FAIL]
+[xUnit.net 00:00:59.44]     Hamlet.App.Tests.Views.TheStopIsAlwaysOnScreenTests.KeyedAtTheOpeningSizeAClickOnTheBarFiresTheAbortWhileItRuns [FAIL]
+  Failed Hamlet.App.Tests.Views.TheStopIsAlwaysOnScreenTests.AtEachOf354sNineSizesStopIsInTheStatusBarAndOnTheWindow [1 s]
+  Error Message:
+   the plain test window's IsBestBet held true on [20 m] after the restore, where the fixture declares no best bet
+  Stack Trace:
+     at Hamlet.App.Tests.Views.TheWorkingPanelsTests.Realized(Double width, Double height, Action`2 afterEachPass) in C:\Source\HamLet\tests\Hamlet.App.Tests\Views\TheWorkingPanelsTests.cs:line 824
+   at Hamlet.App.Tests.Views.TheStopIsAlwaysOnScreenTests.AtEachOf354sNineSizesStopIsInTheStatusBarAndOnTheWindow() in C:\Source\HamLet\tests\Hamlet.App.Tests\Views\TheStopIsAlwaysOnScreenTests.cs:line 98
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Standard Output Messages:
+ FT8 1920 x 1040 licensed: window 0,0 1920 x 1040; status bar 16,978 1888 x 46 (inside 36, 46 tall without Stop); Stop [Stop] 1817,983 74 x 36 in the bar True, visible True, whole on the window True, collapsible ancestors 0, buttons bound to the stop command 1
+ FT8 900 x 620 licensed: window 0,0 900 x 620; status bar 16,558 868 x 46 (inside 36, 46 tall without Stop); Stop [Stop] 797,563 74 x 36 in the bar True, visible True, whole on the window True, collapsible ancestors 0, buttons bound to the stop command 1
+ FT8 1100 x 780 licensed: window 0,0 1100 x 780; status bar 16,718 1068 x 46 (inside 36, 46 tall without Stop); Stop [Stop] 997,723 74 x 36 in the bar True, visible True, whole on the window True, collapsible ancestors 0, buttons bound to the stop command 1
+ FT8 1280 x 720 licensed: window 0,0 1280 x 720; status bar 16,658 1248 x 46 (inside 36, 46 tall without Stop); Stop [Stop] 1177,663 74 x 36 in the bar True, visible True, whole on the window True, collapsible ancestors 0, buttons bound to the stop command 1
+ FT8 1366 x 728 licensed: window 0,0 1366 x 728; status bar 16,666 1334 x 46 (inside 36, 46 tall without Stop); Stop [Stop] 1263,671 74 x 36 in the bar True, visible True, whole on the window True, collapsible ancestors 0, buttons bound to the stop command 1
+ FT8 1536 x 824 licensed: window 0,0 1536 x 824; status bar 16,762 1504 x 46 (inside 36, 46 tall without Stop); Stop [Stop] 1433,767 74 x 36 in the bar True, visible True, whole on the window True, collapsible ancestors 0, buttons bound to the stop command 1
+ FT8 1400 x 1040 licensed: window 0,0 1400 x 1040; status bar 16,978 1368 x 46 (inside 36, 46 tall without Stop); Stop [Stop] 1297,983 74 x 36 in the bar True, visible True, whole on the window True, collapsible ancestors 0, buttons bound to the stop command 1
+ FT8 1920 x 1017 licensed: window 0,0 1920 x 1017; status bar 16,955 1888 x 46 (inside 36, 46 tall without Stop); Stop [Stop] 1817,960 74 x 36 in the bar True, visible True, whole on the window True, collapsible ancestors 0, buttons bound to the stop command 1
+ FT8 2560 x 1400 licensed: window 0,0 2560 x 1400; status bar 16,1338 2528 x 46 (inside 36, 46 tall without Stop); Stop [Stop] 2457,1343 74 x 36 in the bar True, visible True, whole on the window True, collapsible ancestors 0, buttons bound to the stop command 1
+ PSK31 1920 x 1040 licensed: window 0,0 1920 x 1040; status bar 16,978 1888 x 46 (inside 36, 46 tall without Stop); Stop [Stop] 1817,983 74 x 36 in the bar True, visible True, whole on the window True, collapsible ancestors 0, buttons bound to the stop command 1
+ PSK31 900 x 620 licensed: window 0,0 900 x 620; status bar 16,558 868 x 46 (inside 36, 46 tall without Stop); Stop [Stop] 797,563 74 x 36 in the bar True, visible True, whole on the window True, collapsible ancestors 0, buttons bound to the stop command 1
+ PSK31 1100 x 780 licensed: window 0,0 1100 x 780; status bar 16,718 1068 x 46 (inside 36, 46 tall without Stop); Stop [Stop] 997,723 74 x 36 in the bar True, visible True, whole on the window True, collapsible ancestors 0, buttons bound to the stop command 1
+ PSK31 1280 x 720 licensed: window 0,0 1280 x 720; status bar 16,658 1248 x 46 (inside 36, 46 tall without Stop); Stop [Stop] 1177,663 74 x 36 in the bar True, visible True, whole on the window True, collapsible ancestors 0, buttons bound to the stop command 1
+ PSK31 1366 x 728 licensed: window 0,0 1366 x 728; status bar 16,666 1334 x 46 (inside 36, 46 tall without Stop); Stop [Stop] 1263,671 74 x 36 in the bar True, visible True, whole on the window True, collapsible ancestors 0, buttons bound to the stop command 1
+ PSK31 1536 x 824 licensed: window 0,0 1536 x 824; status bar 16,762 1504 x 46 (inside 36, 46 tall without Stop); Stop [Stop] 1433,767 74 x 36 in the bar True, visible True, whole on the window True, collapsible ancestors 0, buttons bound to the stop command 1
+ PSK31 1400 x 1040 licensed: window 0,0 1400 x 1040; status bar 16,978 1368 x 46 (inside 36, 46 tall without Stop); Stop [Stop] 1297,983 74 x 36 in the bar True, visible True, whole on the window True, collapsible ancestors 0, buttons bound to the stop command 1
+ PSK31 1920 x 1017 licensed: window 0,0 1920 x 1017; status bar 16,955 1888 x 46 (inside 36, 46 tall without Stop); Stop [Stop] 1817,960 74 x 36 in the bar True, visible True, whole on the window True, collapsible ancestors 0, buttons bound to the stop command 1
+ PSK31 2560 x 1400 licensed: window 0,0 2560 x 1400; status bar 16,1338 2528 x 46 (inside 36, 46 tall without Stop); Stop [Stop] 2457,1343 74 x 36 in the bar True, visible True, whole on the window True, collapsible ancestors 0, buttons bound to the stop command 1
+
+
+  Failed Hamlet.App.Tests.Views.TheStopIsAlwaysOnScreenTests.ArmedAtTheOpeningSizeAClickOnTheBarUnarmsItAsBefore [90 ms]
+  Error Message:
+   Assert.Null() Failure: Value of type 'Nullable<DateTime>' has a value
+Expected: null
+Actual:   2026-12-08T19:28:30.0000000Z
+  Stack Trace:
+     at Hamlet.App.Tests.Views.TheStopIsAlwaysOnScreenTests.ArmedAtTheOpeningSizeAClickOnTheBarUnarmsItAsBefore() in C:\Source\HamLet\tests\Hamlet.App.Tests\Views\TheStopIsAlwaysOnScreenTests.cs:line 180
+--- End of stack trace from previous location ---
+  Standard Output Messages:
+ armed: [Stop transmitting] live True at 865,723 206 x 36
+ after the click: Sending to W1ABC, "W1ABC KC3QIS -10" in the slot at 19:28:30 UTC.
+ wire: 
+
+
+  Failed Hamlet.App.Tests.Views.TheStopIsAlwaysOnScreenTests.KeyedAtTheOpeningSizeAClickOnTheBarFiresTheAbortWhileItRuns [102 ms]
+  Error Message:
+   the press left only FE FE 94 E0 1C 00 01 FD on the wire
+  Stack Trace:
+     at Hamlet.App.Tests.Views.TheStopIsAlwaysOnScreenTests.KeyedAtTheOpeningSizeAClickOnTheBarFiresTheAbortWhileItRuns() in C:\Source\HamLet\tests\Hamlet.App.Tests\Views\TheStopIsAlwaysOnScreenTests.cs:line 271
+--- End of stack trace from previous location ---
+  Standard Output Messages:
+ keyed: [Stop transmitting] enabled True at 865,723 206 x 36; wire FE FE 94 E0 1C 00 01 FD
+ wire the instant the press returns: FE FE 94 E0 1C 00 01 FD
+
+
+[xUnit.net 00:00:59.53]     Hamlet.App.Tests.Views.TheStopIsAlwaysOnScreenTests.WithNothingKeyedItSaysStopAndIsStillPressable [FAIL]
+  Failed Hamlet.App.Tests.Views.TheStopIsAlwaysOnScreenTests.WithNothingKeyedItSaysStopAndIsStillPressable [93 ms]
+  Error Message:
+   a click at Stop's centre 1034, 741 lands on nothing, not on Stop
+  Stack Trace:
+     at Hamlet.App.Tests.Views.TheStopIsAlwaysOnScreenTests.WithNothingKeyedItSaysStopAndIsStillPressable() in C:\Source\HamLet\tests\Hamlet.App.Tests\Views\TheStopIsAlwaysOnScreenTests.cs:line 140
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Standard Output Messages:
+ 1100 x 780, nothing armed: [Stop] live False, enabled True, can execute True, centre 1034, 741, hit (nothing)
+
+
+
+Failed!  - Failed:     5, Passed:   273, Skipped:     0, Total:   278, Duration: 2 m 43 s - Hamlet.App.Tests.dll (net8.0)
+
+real	2m47.618s
+user	0m0.000s
+sys	0m0.015s

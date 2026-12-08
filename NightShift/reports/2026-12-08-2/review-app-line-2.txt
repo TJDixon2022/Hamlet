@@ -1,0 +1,4 @@
+Test run for C:\Source\HamLet\tests\Hamlet.App.Tests\bin\Debug\net8.0\Hamlet.App.Tests.dll (.NETCoreApp,Version=v8.0)
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:   278, Skipped:     0, Total:   278, Duration: 2 m 34 s - Hamlet.App.Tests.dll (net8.0)

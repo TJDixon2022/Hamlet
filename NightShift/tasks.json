@@ -494,5 +494,24 @@
   },
   "estimate_minutes": 40,
   "status": "open"
+ },
+ {
+  "id": "T-28",
+  "title": "Five app-line tests fail intermittently inside the line and pass alone",
+  "night_type": "tests",
+  "files": [
+   "tests\\Hamlet.App.Tests\\Views\\TheStopIsAlwaysOnScreenTests.cs",
+   "tests\\Hamlet.App.Tests\\ViewModels\\ThePsk31OfferTests.cs"
+  ],
+  "why": "At the review of 2026-12-08 the app line on main failed 5 of 278 (TheStopIsAlwaysOnScreenTests x4: 'IsBestBet held true on [20 m] after the restore', a click landing on nothing, the abort not on the wire; ThePsk31OfferTests.TheOfferIsOneButtonAndItIsTheOneTheEngineNamed: offer list empty). The same code passed 278/278 before and after, and the 6 tests pass alone at c8d7adaf and on main. Something left by an earlier test in the line, or the time of day (19:28Z), leaks in. HM-DEC-267 fixed an earlier leak of this kind. A red line that is red by chance hides a real failure.",
+  "what": "Run the line several times; when it fails, find which earlier test's state (timers, dispatcher, best-bet clock) reaches these tests, and isolate it.",
+  "done_when": "The app line passes ten runs in a row.",
+  "from": {
+   "date": "2026-12-08",
+   "night_type": "review",
+   "report": "NightShift/reports/2026-12-08-2/NIGHTLY_REPORT.md"
+  },
+  "estimate_minutes": 90,
+  "status": "open"
  }
 ]
