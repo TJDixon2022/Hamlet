@@ -4,3 +4,4 @@ precheck.json
 precheck.log
 queue.json
 atlas/atlas.before-rebuild.json
+.cov/

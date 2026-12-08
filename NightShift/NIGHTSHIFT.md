@@ -46,7 +46,10 @@ Recorded by the Atlas night, 2026-12-08. Paths are in `NightShift\precheck.json`
 - **Maintainability index**: not measured; no working recipe yet.
 - **MSBuild** is missing from this machine. `dotnet build` (SDK 11.0.100, building net8.0) builds the whole solution, so it is not needed.
 - **Stryker.NET** and **AltCover** are installed by the pre-check and were not used by the Atlas night.
+- **AltCover** (recorded 2026-12-08, second night). Copy the test project's `bin\Debug\net8.0` to a folder **inside the repository**, `NightShift\.cov\` (gitignored), because about 90 app and engine tests look for `Hamlet.sln` above their binary. Instrument: `altcover -i <copy> -o <copy-out> --assemblyFilter='?^Hamlet\.RadioEngine$' -r coverage.xml` (or `Hamlet\.App`). Run: `altcover runner -x dotnet -r <copy-out> -w . -- vstest <copy-out>\<tests>.dll "--TestCaseFilter:<filter>"`; running `dotnet vstest` alone records nothing. The app line under coverage takes about 2 min 35 s, 278 of 278 passing. The report is OpenCover XML. Never instrument the real output folder.
 
 ## Answers
 
 _Questions nightshift asked once, with the answer and the date. Never asked again._
+
+- **q2, 2026-12-08:** delete the empty `CwPitchStripControl.cs`? Yes: the developer chose it as a task for that night (T-18); done in `f8cbc8f9`.

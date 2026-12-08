@@ -1,7 +1,7 @@
 {
  "product": "Hamlet",
- "generated": "2026-12-08T12:21:08",
- "commit": "18bc0f2c",
+ "generated": "2026-12-08",
+ "commit": "0ab506fa",
  "complete": true,
  "phases_done": [
   1,
@@ -947,10 +947,8 @@
   {
    "id": "retired",
    "name": "Retired",
-   "summary": "Files emptied by a ruling and still compiled.",
-   "files": [
-    "src\\Hamlet.App\\Controls\\CwPitchStripControl.cs"
-   ],
+   "summary": "Files emptied by a ruling and still compiled. Empty since 2026-12-08: its one file was deleted.",
+   "files": [],
    "layer": 1,
    "retired": true,
    "pos": [
@@ -4900,19 +4898,6 @@
    }
   },
   {
-   "path": "src\\Hamlet.App\\Controls\\CwPitchStripControl.cs",
-   "subsystem": "retired",
-   "features": [],
-   "built": true,
-   "lines": 3,
-   "functions": 0,
-   "tests": [],
-   "test_count": 0,
-   "baseline": {
-    "static_findings": 1
-   }
-  },
-  {
    "path": "src\\Hamlet.App\\Controls\\CwScopeControl.cs",
    "subsystem": "cw-screen",
    "features": [
@@ -7074,8 +7059,10 @@
    "built": true,
    "lines": 376,
    "functions": 4,
-   "tests": [],
-   "test_count": 0,
+   "tests": [
+    "tests\\Hamlet.App.Tests\\ViewModels\\AnAchievementCardSaysWhatItHoldsTests.cs"
+   ],
+   "test_count": 4,
    "baseline": {
     "cyclomatic_max": 4,
     "static_findings": 0
@@ -7174,8 +7161,10 @@
    "built": true,
    "lines": 100,
    "functions": 1,
-   "tests": [],
-   "test_count": 0,
+   "tests": [
+    "tests\\Hamlet.App.Tests\\ViewModels\\WhoIsWithinReachTests.cs"
+   ],
+   "test_count": 5,
    "baseline": {
     "cyclomatic_max": 16,
     "static_findings": 0
@@ -11556,7 +11545,10 @@
    "test_count": 3831,
    "baseline": {
     "cyclomatic_max": 35,
-    "static_findings": 42
+    "static_findings": 42,
+    "members": 711,
+    "member_decisions_max": 31,
+    "note": "Lizard cannot parse this file; members measured by brace matching, NightShift/reports/2026-12-08-2/mainwindowviewmodel-members.tsv"
    }
   },
   {
@@ -11655,7 +11647,9 @@
    "test_count": 0,
    "baseline": {
     "cyclomatic_max": 2,
-    "static_findings": 1
+    "static_findings": 1,
+    "line_coverage": 85.7,
+    "coverage_scope": "app line, 2026-12-08"
    }
   },
   {
@@ -11723,8 +11717,10 @@
    "built": true,
    "lines": 250,
    "functions": 9,
-   "tests": [],
-   "test_count": 0,
+   "tests": [
+    "tests\\Hamlet.App.Tests\\ViewModels\\TheReceiveHelpWritesWhatItSaysTests.cs"
+   ],
+   "test_count": 8,
    "baseline": {
     "cyclomatic_max": 4,
     "static_findings": 1
@@ -13834,7 +13830,9 @@
    "test_count": 4,
    "baseline": {
     "cyclomatic_max": 10,
-    "static_findings": 0
+    "static_findings": 0,
+    "line_coverage": 85.2,
+    "coverage_scope": "capture tests, 2026-12-08"
    }
   },
   {
@@ -13846,11 +13844,15 @@
    "built": true,
    "lines": 74,
    "functions": 5,
-   "tests": [],
-   "test_count": 0,
+   "tests": [
+    "tests\\Hamlet.RadioEngine.Tests\\Capture\\TheCapturePiecesHoldWhatArrivedTests.cs"
+   ],
+   "test_count": 9,
    "baseline": {
     "cyclomatic_max": 3,
-    "static_findings": 0
+    "static_findings": 0,
+    "line_coverage": 100.0,
+    "coverage_scope": "capture tests, 2026-12-08"
    }
   },
   {
@@ -13862,11 +13864,15 @@
    "built": true,
    "lines": 282,
    "functions": 10,
-   "tests": [],
-   "test_count": 0,
+   "tests": [
+    "tests\\Hamlet.RadioEngine.Tests\\Capture\\TheCapturePiecesHoldWhatArrivedTests.cs"
+   ],
+   "test_count": 9,
    "baseline": {
     "cyclomatic_max": 13,
-    "static_findings": 1
+    "static_findings": 1,
+    "line_coverage": 100.0,
+    "coverage_scope": "capture tests, 2026-12-08"
    }
   },
   {
@@ -13895,7 +13901,9 @@
    "test_count": 72,
    "baseline": {
     "cyclomatic_max": 20,
-    "static_findings": 3
+    "static_findings": 3,
+    "line_coverage": 83.4,
+    "coverage_scope": "capture tests, 2026-12-08"
    }
   },
   {
@@ -13907,11 +13915,15 @@
    "built": true,
    "lines": 192,
    "functions": 4,
-   "tests": [],
-   "test_count": 0,
+   "tests": [
+    "tests\\Hamlet.RadioEngine.Tests\\Capture\\TheCapturePiecesHoldWhatArrivedTests.cs"
+   ],
+   "test_count": 9,
    "baseline": {
     "cyclomatic_max": 8,
-    "static_findings": 0
+    "static_findings": 0,
+    "line_coverage": 100.0,
+    "coverage_scope": "capture tests, 2026-12-08"
    }
   },
   {
@@ -13930,7 +13942,9 @@
    "test_count": 5,
    "baseline": {
     "cyclomatic_max": 4,
-    "static_findings": 0
+    "static_findings": 0,
+    "line_coverage": 100.0,
+    "coverage_scope": "capture tests, 2026-12-08"
    }
   },
   {
@@ -13942,11 +13956,15 @@
    "built": true,
    "lines": 113,
    "functions": 5,
-   "tests": [],
-   "test_count": 0,
+   "tests": [
+    "tests\\Hamlet.RadioEngine.Tests\\Capture\\TheCapturePiecesHoldWhatArrivedTests.cs"
+   ],
+   "test_count": 9,
    "baseline": {
     "cyclomatic_max": 5,
-    "static_findings": 0
+    "static_findings": 0,
+    "line_coverage": 100.0,
+    "coverage_scope": "capture tests, 2026-12-08"
    }
   },
   {
@@ -16168,7 +16186,8 @@
    "test_count": 999,
    "baseline": {
     "cyclomatic_max": 71,
-    "static_findings": 17
+    "static_findings": 17,
+    "note": "BankFind (71) and HandOver (69) run only with the learned reader off (line 2121)"
    }
   },
   {
@@ -23787,8 +23806,8 @@
    "id": "q2",
    "text": "src\\Hamlet.App\\Controls\\CwPitchStripControl.cs has been an empty file since work instruction 478. Its comment says the session could not delete it and asks for it to be deleted by hand. Should a night delete it?",
    "suggestion": "Yes. A refactoring night deletes it as its own commit, reviewed on its own. Until then the Atlas shows it as the only file in the Retired subsystem.",
-   "answer": null,
-   "answered": null
+   "answer": "Yes: chosen as a task for the night of 2026-12-08 (T-18) and done in f8cbc8f9.",
+   "answered": "2026-12-08"
   },
   {
    "id": "q3",

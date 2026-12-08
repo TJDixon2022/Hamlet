@@ -1,0 +1,8 @@
+Test run for C:\Source\HamLet\tests\Hamlet.RadioEngine.Tests\bin\Debug\net8.0\Hamlet.RadioEngine.Tests.dll (.NETCoreApp,Version=v8.0)
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:   176, Skipped:     0, Total:   176, Duration: 10 m 33 s - Hamlet.RadioEngine.Tests.dll (net8.0)
+
+real	10m36.001s
+user	0m0.015s
+sys	0m0.046s

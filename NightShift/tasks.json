@@ -18,7 +18,9 @@
    "finding": 1
   },
   "estimate_minutes": 180,
-  "status": "open"
+  "status": "done",
+  "outcome": "Nine tests (TheCapturePiecesHoldWhatArrivedTests), each shown to fail against a deliberate break. ContinuousCapture, CaptureFeed, TroubleWatch and WavPieceWriter at 100% of lines, from 81-96%.",
+  "done_on": "2026-12-08"
  },
  {
   "id": "T-2",
@@ -34,7 +36,9 @@
    "finding": 4
   },
   "estimate_minutes": 120,
-  "status": "open"
+  "status": "done",
+  "outcome": "All 44 RCS1075 findings classified in the report: 41 deliberate (never-throw record, teardown, clipboard, shell), 3 real risks, turned into T-20, T-21 and T-22.",
+  "done_on": "2026-12-08"
  },
  {
   "id": "T-3",
@@ -46,7 +50,7 @@
    "src\\Hamlet.RadioEngine\\Cw\\CwSequenceReader.cs"
   ],
   "why": "Function complexity 71, 70 and 38, the two highest in the tree, in the code under the most active change.",
-  "what": "Report which functions carry the complexity, which are switch-like tables and which are tangled logic, and what each depends on.",
+  "what": "Report which functions carry the complexity, which are switch-like tables and which are tangled logic, and what each depends on. Also tell apart the switch-table files that score high and read easily (Civ\\CivDecode.cs, Rsid\\RsidCodes.cs, Licensing\\PrivilegeData.cs) from tangled logic (from T-9).",
   "done_when": "A report naming the worst functions with a recommendation per function.",
   "from": {
    "date": "2026-12-08",
@@ -54,7 +58,9 @@
    "finding": 3
   },
   "estimate_minutes": 120,
-  "status": "open"
+  "status": "done",
+  "outcome": "Measured and read in the report. BankFind (71) and HandOver (69) do not run while the learned reader is on, the shipped default. CivDecode, RsidCodes and PrivilegeData are flat parse tables.",
+  "done_on": "2026-12-08"
  },
  {
   "id": "T-4",
@@ -72,7 +78,9 @@
    "finding": 2
   },
   "estimate_minutes": 150,
-  "status": "open"
+  "status": "done",
+  "outcome": "Lizard cannot parse the file; measured by member instead. 711 members, 12,869 lines in members, 7,246 doc-comment lines. Weight by area in the report; worst members ShowPsk31Cards (31) and ShowPsk31Channels (30).",
+  "done_on": "2026-12-08"
  },
  {
   "id": "T-5",
@@ -93,7 +101,9 @@
    "finding": 1
   },
   "estimate_minutes": 150,
-  "status": "open"
+  "status": "done",
+  "outcome": "Seventeen tests in three files: ReceiveHelpViewModel (8), AchievementWithinReach (5), AchievementCard (4). PhrasebookViewModel was already at 86% through the app line and was left.",
+  "done_on": "2026-12-08"
  },
  {
   "id": "T-6",
@@ -102,9 +112,8 @@
   "files": [
    "src\\Hamlet.App\\Controls\\CwPitchStripControl.cs"
   ],
-  "why": "Emptied by work instruction 478 and still compiled; its own comment asks for it to be deleted by hand.",
+  "why": "Emptied by work instruction 478 and still compiled; its own comment asks for it to be deleted by hand. The developer chose q2 as a task for this night (T-18), taken as the yes.",
   "what": "Delete the file as one commit, reviewed on its own.",
-  "before": "Atlas question q2 answered yes.",
   "done_when": "The file is gone, the build is clean and the app line green.",
   "from": {
    "date": "2026-12-08",
@@ -112,6 +121,372 @@
    "finding": 5
   },
   "estimate_minutes": 15,
+  "status": "done",
+  "outcome": "Deleted in f8cbc8f9; cold review accepted.",
+  "done_on": "2026-12-08"
+ },
+ {
+  "id": "T-7",
+  "title": "Files no test names (Atlas finding 1)",
+  "night_type": "tests",
+  "files": [],
+  "why": "Duplicate of T-1 (capture files) and T-5 (app view models), which carry the same aim with files.",
+  "what": "Nothing of its own: Duplicate of T-1 (capture files) and T-5 (app view models), which carry the same aim with files.",
+  "done_when": "Its aim is met by the task named.",
+  "from": {
+   "date": "2026-12-08",
+   "night_type": "atlas"
+  },
+  "estimate_minutes": 0,
+  "status": "dropped"
+ },
+ {
+  "id": "T-8",
+  "title": "The main window view model (Atlas finding 2)",
+  "night_type": "complexity",
+  "files": [],
+  "why": "Duplicate of T-4.",
+  "what": "Nothing of its own: Duplicate of T-4.",
+  "done_when": "Its aim is met by the task named.",
+  "from": {
+   "date": "2026-12-08",
+   "night_type": "atlas"
+  },
+  "estimate_minutes": 0,
+  "status": "dropped"
+ },
+ {
+  "id": "T-9",
+  "title": "The most complex files (Atlas finding 3)",
+  "night_type": "complexity",
+  "files": [],
+  "why": "Folded into T-3, which now also tells the switch-table files (CivDecode, RsidCodes, PrivilegeData) apart from tangled logic.",
+  "what": "Nothing of its own: Folded into T-3, which now also tells the switch-table files (CivDecode, RsidCodes, PrivilegeData) apart from tangled logic.",
+  "done_when": "Its aim is met by the task named.",
+  "from": {
+   "date": "2026-12-08",
+   "night_type": "atlas"
+  },
+  "estimate_minutes": 0,
+  "status": "dropped"
+ },
+ {
+  "id": "T-10",
+  "title": "The most analyzer findings (Atlas finding 4)",
+  "night_type": "static",
+  "files": [],
+  "why": "Duplicate of T-2 (RCS1075) and T-4 (MainWindowViewModel's 42 findings).",
+  "what": "Nothing of its own: Duplicate of T-2 (RCS1075) and T-4 (MainWindowViewModel's 42 findings).",
+  "done_when": "Its aim is met by the task named.",
+  "from": {
+   "date": "2026-12-08",
+   "night_type": "atlas"
+  },
+  "estimate_minutes": 0,
+  "status": "dropped"
+ },
+ {
+  "id": "T-11",
+  "title": "An emptied file still compiled (Atlas finding 5)",
+  "night_type": "refactor",
+  "files": [],
+  "why": "Duplicate of T-6.",
+  "what": "Nothing of its own: Duplicate of T-6.",
+  "done_when": "Its aim is met by the task named.",
+  "from": {
+   "date": "2026-12-08",
+   "night_type": "atlas"
+  },
+  "estimate_minutes": 0,
+  "status": "dropped"
+ },
+ {
+  "id": "T-12",
+  "title": "Decide the fate of the six compiled-out test files",
+  "night_type": "refactor",
+  "files": [
+   "tests\\Hamlet.RadioEngine.Tests\\Hamlet.RadioEngine.Tests.csproj",
+   "tests\\Hamlet.App.Tests\\Hamlet.App.Tests.csproj"
+  ],
+  "why": "Six test files are kept in the tree and dropped from the build by Compile Remove. The Atlas finding said whether to delete them is the developer's; a night may not delete a test (night-common section 2).",
+  "what": "Ask whether they are a retirement record to keep, or to delete; a night deletes them only on a yes.",
+  "done_when": "The developer has answered, and a night has done what the answer asks.",
+  "before": "The developer's answer at the next /nightshift (Atlas confirmation).",
+  "from": {
+   "date": "2026-12-08",
+   "night_type": "atlas"
+  },
+  "estimate_minutes": 15,
+  "status": "open"
+ },
+ {
+  "id": "T-13",
+  "title": "Is tools\\Ft8FixtureMaker still used? (Atlas finding 7)",
+  "night_type": "refactor",
+  "files": [
+   "tools\\Ft8FixtureMaker\\Ft8FixtureMaker.csproj"
+  ],
+  "why": "A question for the developer (q3), not a change; a night may not change the solution file.",
+  "what": "Answer q3.",
+  "done_when": "The developer has answered, and a night has done what the answer asks.",
+  "before": "The developer's answer at the next /nightshift (Atlas confirmation).",
+  "from": {
+   "date": "2026-12-08",
+   "night_type": "atlas"
+  },
+  "estimate_minutes": 15,
+  "status": "open"
+ },
+ {
+  "id": "T-14",
+  "title": "The stray untracked CwSequenceReader.cs.new",
+  "night_type": "refactor",
+  "files": [
+   "src\\Hamlet.RadioEngine\\Cw\\CwSequenceReader.cs.new"
+  ],
+  "why": "Untracked and in the developer's working tree; a night never touches the developer's uncommitted files.",
+  "what": "The developer deletes it, or says it is wanted.",
+  "done_when": "The developer has answered, and a night has done what the answer asks.",
+  "before": "The developer's answer at the next /nightshift (Atlas confirmation).",
+  "from": {
+   "date": "2026-12-08",
+   "night_type": "atlas"
+  },
+  "estimate_minutes": 15,
+  "status": "open"
+ },
+ {
+  "id": "T-15",
+  "title": "Branch policy conflict (Atlas finding 9)",
+  "night_type": "refactor",
+  "files": [],
+  "why": "A ruling, not a change: NIGHTSHIFT.md's night branches against CLAUDE.md 9.5.1 and HM-DEC-113. Same as T-16.",
+  "what": "Rule on q5.",
+  "done_when": "The developer has answered, and a night has done what the answer asks.",
+  "before": "The developer's answer at the next /nightshift (Atlas confirmation).",
+  "from": {
+   "date": "2026-12-08",
+   "night_type": "atlas"
+  },
+  "estimate_minutes": 15,
+  "status": "open"
+ },
+ {
+  "id": "T-16",
+  "title": "q5: do nightshift's night branches have your ruling?",
+  "night_type": "refactor",
+  "files": [],
+  "why": "Only the developer can rule (CLAUDE.md 0.4). This night ran on night/2026-12-08 because the go command created it; it was kept local and not pushed until q5 is answered.",
+  "what": "Rule on q5; if yes, record it in DECISIONS.md and NIGHTSHIFT.md.",
+  "done_when": "The developer has answered, and a night has done what the answer asks.",
+  "before": "The developer's answer at the next /nightshift (Atlas confirmation).",
+  "from": {
+   "date": "2026-12-08",
+   "night_type": "atlas"
+  },
+  "estimate_minutes": 15,
+  "status": "open"
+ },
+ {
+  "id": "T-17",
+  "title": "q1: add a .graphifyignore",
+  "night_type": "refactor",
+  "files": [
+   ".graphifyignore"
+  ],
+  "why": "A night may change only product source, tests and NightShift files; .graphifyignore is a repository-root tool file, so it needs the developer's yes and a day session, or a NIGHTSHIFT.md rule allowing it.",
+  "what": "Answer q1; then add the file with the lines in q1.",
+  "done_when": "The developer has answered, and a night has done what the answer asks.",
+  "before": "The developer's answer at the next /nightshift (Atlas confirmation).",
+  "from": {
+   "date": "2026-12-08",
+   "night_type": "atlas"
+  },
+  "estimate_minutes": 15,
+  "status": "open"
+ },
+ {
+  "id": "T-18",
+  "title": "q2: delete the empty CwPitchStripControl.cs",
+  "night_type": "refactor",
+  "files": [],
+  "why": "Taken as the developer's yes to q2, and done as T-6.",
+  "what": "Nothing of its own: Taken as the developer's yes to q2, and done as T-6.",
+  "done_when": "Its aim is met by the task named.",
+  "from": {
+   "date": "2026-12-08",
+   "night_type": "atlas"
+  },
+  "estimate_minutes": 0,
+  "status": "dropped"
+ },
+ {
+  "id": "T-19",
+  "title": "q3: is tools\\Ft8FixtureMaker still used?",
+  "night_type": "refactor",
+  "files": [
+   "tools\\Ft8FixtureMaker\\Ft8FixtureMaker.csproj"
+  ],
+  "why": "Same as T-13: a question only the developer can answer.",
+  "what": "Answer q3.",
+  "done_when": "The developer has answered, and a night has done what the answer asks.",
+  "before": "The developer's answer at the next /nightshift (Atlas confirmation).",
+  "from": {
+   "date": "2026-12-08",
+   "night_type": "atlas"
+  },
+  "estimate_minutes": 15,
+  "status": "open"
+ },
+ {
+  "id": "T-20",
+  "title": "The CW keyer's Stop sends one silent frame, with no PTT-off fallback and no record",
+  "night_type": "bugfix",
+  "files": [
+   "src\\Hamlet.RadioEngine\\Cw\\KeyerCwSender.cs",
+   "src\\Hamlet.RadioEngine\\Rig\\Ic7300Rig.cs",
+   "src\\Hamlet.RadioEngine\\Civ\\TransmitAbort.cs"
+  ],
+  "why": "CLAUDE.md 0.2 asks for CI-V 17 FF with PTT off as the fallback on every keying path. The FT8 paths use TransmitAbort.Fire, which writes both and returns what became of each; the CW keyer's Abort calls Ic7300Rig.AbortCw, which writes the stop once, swallows any exception, and returns nothing. A Stop that never reached the radio looks the same as one that did. Transmit safety is the developer's to rule on.",
+  "what": "Ask whether KeyerCwSender.Abort should use TransmitAbort.Fire (stop and PTT off, with the record logged). If yes: a failing test with a transport that refuses the stop frame, then the change, reviewed on its own.",
+  "done_when": "A refused stop frame on the CW path is followed by PTT off and leaves a record; the transmit guards still pass.",
+  "before": "The developer's ruling (transmit, section 0.2).",
+  "from": {
+   "date": "2026-12-08",
+   "night_type": "tasks",
+   "report": "NightShift/reports/2026-12-08-2/NIGHTLY_REPORT.md"
+  },
+  "estimate_minutes": 90,
+  "status": "open"
+ },
+ {
+  "id": "T-21",
+  "title": "The CW catch scan says 'scan stopped' when putting the dial back failed",
+  "night_type": "bugfix",
+  "files": [
+   "src\\Hamlet.RadioEngine\\Scan\\CwCatchScan.cs"
+  ],
+  "why": "CLAUDE.md 0.2.1: the starting frequency is restored when a scan stops. CwCatchScan.RunAsync swallows a failed SetFrequencyHzAsync (radio NG or no answer), and neither the line under the header nor scan.json says the dial was not put back. BandScanner records this as ScanOutcome.Restored. The home note stays on disk and the next connect restores it, but until then the operator is told nothing. What the line should say is the developer's.",
+  "what": "Ask what the line should say. Then a failing test with a rig that refuses the restore, and the change: a restored flag in the summary and words on the line.",
+  "done_when": "A failed restore is in scan.json and on the line; a successful one reads as today.",
+  "before": "The developer's ruling on the wording (what the display asserts).",
+  "from": {
+   "date": "2026-12-08",
+   "night_type": "tasks",
+   "report": "NightShift/reports/2026-12-08-2/NIGHTLY_REPORT.md"
+  },
+  "estimate_minutes": 60,
+  "status": "open"
+ },
+ {
+  "id": "T-22",
+  "title": "A settings save that fails is silent and uncounted",
+  "night_type": "bugfix",
+  "files": [
+   "src\\Hamlet.App\\Settings\\AppSettings.cs"
+  ],
+  "why": "SettingsStore's save (AppSettings.cs line 1005) catches every exception with 'Preferences are best-effort'. CLAUDE.md 8 says a failed write is dropped and counted; this one is not counted, logged or shown, so a full disk or a locked file loses the operator's callsign, licence class and layout until the next save, and nothing records why.",
+  "what": "Count the failure and emit a telemetry event (no settings content), as the never-throw rule describes. A test with an unwritable path proves the count.",
+  "done_when": "A failed save is counted and recorded; a good save is unchanged.",
+  "from": {
+   "date": "2026-12-08",
+   "night_type": "tasks",
+   "report": "NightShift/reports/2026-12-08-2/NIGHTLY_REPORT.md"
+  },
+  "estimate_minutes": 45,
+  "status": "open"
+ },
+ {
+  "id": "T-23",
+  "title": "Retire or keep the bank finder and the lane handover, which no longer run by default",
+  "night_type": "refactor",
+  "files": [
+   "src\\Hamlet.RadioEngine\\Cw\\CwEnvelopeDetector.cs"
+  ],
+  "why": "BankFind (complexity 71) and HandOver (69), the two most complex functions in the tree, run only when the learned reader is off (CwEnvelopeDetector.cs line 2121). Since HM-DEC-304 it is on by default; they stay reachable through the switch. Whether to keep the switch is the developer's.",
+  "what": "Ask whether the sequence-reader era paths stay behind their switches. If retired, a day session removes them under its own unit; a night does not.",
+  "done_when": "The developer has ruled.",
+  "before": "The developer's ruling.",
+  "from": {
+   "date": "2026-12-08",
+   "night_type": "tasks",
+   "report": "NightShift/reports/2026-12-08-2/NIGHTLY_REPORT.md"
+  },
+  "estimate_minutes": 10,
+  "status": "open"
+ },
+ {
+  "id": "T-24",
+  "title": "Tests, then a refactor, for ShowPsk31Cards and ShowPsk31Channels",
+  "night_type": "tests",
+  "files": [
+   "src\\Hamlet.App\\ViewModels\\MainWindowViewModel.cs"
+  ],
+  "why": "The two most complex members of MainWindowViewModel.cs (31 and 30 decision points, about 200 lines each, lines 4773-5186). Their coverage through the app line was not measured member by member.",
+  "what": "Measure their coverage, write the tests that would notice a change, then a refactoring night splits each into its decisions.",
+  "done_when": "Each is reached by tests that fail when it breaks.",
+  "from": {
+   "date": "2026-12-08",
+   "night_type": "tasks",
+   "report": "NightShift/reports/2026-12-08-2/NIGHTLY_REPORT.md"
+  },
+  "estimate_minutes": 150,
+  "status": "open"
+ },
+ {
+  "id": "T-25",
+  "title": "The CW catch scan writes the dial back while the radio is transmitting",
+  "night_type": "bugfix",
+  "files": [
+   "src\\Hamlet.RadioEngine\\Scan\\CwCatchScan.cs"
+  ],
+  "why": "CLAUDE.md 0.2.1: tuning writes never while transmitting. CwCatchScan.RunAsync (around line 647) restores the dial for every end except LinkDropped and BandChanged, so a scan that stops because the radio is transmitting (CwScanEnd.Transmitting) calls SetFrequencyHzAsync at once, while the radio may still be keying. BandScanner does not move the dial in that case. Found by the cold review of the night; read from the code, not yet proven by a test. Transmit and tuning writes are the developer's.",
+  "what": "Ask for the ruling: leave the dial and the home note for the next restore when the scan ended on Transmitting, as BandScanner does. Then a failing test with a rig that reports transmitting, and the change, reviewed on its own.",
+  "done_when": "A scan stopped by a transmission writes no frequency; the home note is kept.",
+  "before": "The developer's ruling (section 0.2.1).",
+  "from": {
+   "date": "2026-12-08",
+   "night_type": "tasks",
+   "report": "NightShift/reports/2026-12-08-2/NIGHTLY_REPORT.md"
+  },
+  "estimate_minutes": 60,
+  "status": "open"
+ },
+ {
+  "id": "T-26",
+  "title": "A capture chunk that arrives back in time is written twice",
+  "night_type": "bugfix",
+  "files": [
+   "src\\Hamlet.RadioEngine\\Capture\\ContinuousCapture.cs"
+  ],
+  "why": "ContinuousCapture.Append counts only forward gaps. A chunk whose first sample is before the expected next one is appended as if it followed on, so the WAV holds those samples twice and the piece no longer adds up (first + samples + missing passes the clock). The class promises that a reader can add the pieces up. Found by the cold review.",
+  "what": "A failing test with an overlapping chunk, then decide with the developer whether the overlap is dropped or noted.",
+  "done_when": "An overlapping chunk leaves a piece that adds up, and the sheet says what happened.",
+  "from": {
+   "date": "2026-12-08",
+   "night_type": "tasks",
+   "report": "NightShift/reports/2026-12-08-2/NIGHTLY_REPORT.md"
+  },
+  "estimate_minutes": 45,
+  "status": "open"
+ },
+ {
+  "id": "T-27",
+  "title": "A capture chunk lost when a piece cannot be opened is counted nowhere",
+  "night_type": "bugfix",
+  "files": [
+   "src\\Hamlet.RadioEngine\\Capture\\ContinuousCapture.cs",
+   "src\\Hamlet.RadioEngine\\Capture\\CaptureFeed.cs"
+  ],
+  "why": "Append sets _expectedNext before Open, and CaptureFeed.Drain swallows the exception, so the lost samples are neither a drop nor a hole. CLAUDE.md 8: a failed write is dropped and counted. Found by the cold review.",
+  "what": "A failing test (TheFeedLivesThroughAPieceThatCannotBeOpened shows the case), then count the loss.",
+  "done_when": "The lost chunk shows as a hole or a drop.",
+  "from": {
+   "date": "2026-12-08",
+   "night_type": "tasks",
+   "report": "NightShift/reports/2026-12-08-2/NIGHTLY_REPORT.md"
+  },
+  "estimate_minutes": 40,
   "status": "open"
  }
 ]

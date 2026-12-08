@@ -82,5 +82,145 @@
   "tests_added": 0,
   "measures": [],
   "waiting": "Nothing to review. At the next /nightshift: confirm the 21 features and the build and test commands, and answer five questions, q5 first."
+ },
+ {
+  "date": "2026-12-08",
+  "product": "Hamlet",
+  "target": {
+   "type": "tasks",
+   "name": "19 tasks (T-1, T-2, T-3, T-4, T-5, T-6, T-7, T-8, T-9, T-10, T-11, T-12, T-13, T-14, T-15, T-16, T-17, T-18, T-19)",
+   "files": [
+    "src\\Hamlet.RadioEngine\\Capture\\ContinuousCapture.cs",
+    "src\\Hamlet.RadioEngine\\Capture\\TroubleWatch.cs",
+    "src\\Hamlet.RadioEngine\\Capture\\WavPieceWriter.cs",
+    "src\\Hamlet.RadioEngine\\Capture\\CaptureFeed.cs",
+    "src\\Hamlet.RadioEngine\\Cw\\CwEnvelopeDetector.cs",
+    "src\\Hamlet.RadioEngine\\Cw\\CwSenderGate.cs",
+    "src\\Hamlet.RadioEngine\\Cw\\CwSequenceReader.cs",
+    "src\\Hamlet.App\\ViewModels\\MainWindowViewModel.cs",
+    "src\\Hamlet.App\\ViewModels\\AchievementCard.cs",
+    "src\\Hamlet.App\\ViewModels\\ReceiveHelpViewModel.cs",
+    "src\\Hamlet.App\\ViewModels\\PhrasebookViewModel.cs",
+    "src\\Hamlet.App\\ViewModels\\AchievementWithinReach.cs",
+    "src\\Hamlet.App\\Controls\\CwPitchStripControl.cs"
+   ]
+  },
+  "night_type": "tasks",
+  "branch": "night/2026-12-08",
+  "based_on": "main",
+  "started": "2026-12-08T13:01:41",
+  "ended": "2026-12-08T13:39:02",
+  "ended_how": "done",
+  "estimate_minutes": 735,
+  "actual_minutes": 37,
+  "found": {
+   "bug_sev1": 0,
+   "bug_sev2": 0,
+   "bug_sev3": 0,
+   "failed_mutation": 0,
+   "missing_tests": 7,
+   "could_be_stronger": 0,
+   "potential_bugs": 2,
+   "too_complex": 26,
+   "shared_state": 0,
+   "never_exercised": 0,
+   "hidden_errors": 4,
+   "built_in_assumptions": 0,
+   "tests_prove_nothing": 0,
+   "threading_memory": 0
+  },
+  "closed": {
+   "missing_tests": 7
+  },
+  "changes": {
+   "total": 6,
+   "approved": 0,
+   "rejected": 0
+  },
+  "cold_reviews": {
+   "run": 3,
+   "objections_open": 0,
+   "night": {
+    "verdict": "accept",
+    "objections": 4,
+    "open": 0,
+    "line": "The night answered all four objections; rule on T-25 first, because it is a tuning write while transmitting."
+   }
+  },
+  "review_status": "pending",
+  "report": "NightShift/reports/2026-12-08-2/NIGHTLY_REPORT.md",
+  "tests_added": 26,
+  "summary": "Worked the Atlas's tasks: 26 tests for the capture path and three app view models, each shown to fail against a deliberate break, taking four capture files to 100% of lines; the empty CwPitchStripControl.cs deleted; the 44 swallowed-exception findings classified; and the CW receiver and main window view model measured. The cold review found the night's most serious finding: the CW catch scan writes the dial back while the radio is transmitting (T-25). The CW keyer's Stop also has no PTT-off fallback and no record of a failure (T-20). Engine and app lines green, 176 and 278.",
+  "highlights": [
+   {
+    "kind": "question",
+    "text": "T-25: the CW catch scan writes the dial back while the radio is transmitting (section 0.2.1); rule on the fix",
+    "file": "src\\Hamlet.RadioEngine\\Scan\\CwCatchScan.cs"
+   },
+   {
+    "kind": "question",
+    "text": "T-20: the CW keyer's Stop sends one frame, swallows a failure and has no PTT-off fallback; FT8 uses TransmitAbort.Fire",
+    "file": "src\\Hamlet.RadioEngine\\Cw\\KeyerCwSender.cs"
+   },
+   {
+    "kind": "question",
+    "text": "q5: the night branch is local and unpushed until you rule on night branches against HM-DEC-113"
+   },
+   {
+    "kind": "test",
+    "text": "26 tests: capture pieces, receive help, who is within reach, achievement cards; four capture files now at 100% of lines"
+   },
+   {
+    "kind": "fix",
+    "text": "Deleted the empty CwPitchStripControl.cs (q2)",
+    "file": "src\\Hamlet.App\\Controls\\CwPitchStripControl.cs"
+   },
+   {
+    "kind": "finding",
+    "text": "Two capture defects: a back-in-time chunk is written twice (T-26), a lost chunk is counted nowhere (T-27)",
+    "file": "src\\Hamlet.RadioEngine\\Capture\\ContinuousCapture.cs"
+   },
+   {
+    "kind": "finding",
+    "text": "BankFind (71) and HandOver (69), the most complex functions, do not run under the shipped defaults",
+    "file": "src\\Hamlet.RadioEngine\\Cw\\CwEnvelopeDetector.cs"
+   },
+   {
+    "kind": "finding",
+    "text": "A failed settings save is neither counted nor recorded (T-22)",
+    "file": "src\\Hamlet.App\\Settings\\AppSettings.cs"
+   }
+  ],
+  "waiting": "Two answers: one for the deletion, one for the 26 tests (with their correction). Then rulings on T-25, T-20 and q5.",
+  "measures": [
+   {
+    "label": "ContinuousCapture.cs",
+    "what": "line coverage",
+    "before": 80.8,
+    "after": 100,
+    "unit": "%"
+   },
+   {
+    "label": "WavPieceWriter.cs",
+    "what": "line coverage",
+    "before": 86.2,
+    "after": 100,
+    "unit": "%"
+   },
+   {
+    "label": "CaptureFeed.cs",
+    "what": "line coverage",
+    "before": 85.2,
+    "after": 100,
+    "unit": "%"
+   },
+   {
+    "label": "TroubleWatch.cs",
+    "what": "line coverage",
+    "before": 96.0,
+    "after": 100,
+    "unit": "%"
+   }
+  ]
  }
 ]
