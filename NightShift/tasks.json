@@ -1,0 +1,117 @@
+[
+ {
+  "id": "T-1",
+  "title": "Measure and fill test coverage of the capture path",
+  "night_type": "tests",
+  "files": [
+   "src\\Hamlet.RadioEngine\\Capture\\ContinuousCapture.cs",
+   "src\\Hamlet.RadioEngine\\Capture\\TroubleWatch.cs",
+   "src\\Hamlet.RadioEngine\\Capture\\WavPieceWriter.cs",
+   "src\\Hamlet.RadioEngine\\Capture\\CaptureFeed.cs"
+  ],
+  "why": "Four of the seven capture files are named by no test; they are driven indirectly through CwAutoCapture by 11 tests, but how much of them is reached is unknown, and capture is what makes a wrong decode diagnosable (CLAUDE.md 0.0.1).",
+  "what": "Measure coverage of the capture folder, then write tests for the pieces boundaries, the rolling buffer and the trouble triggers.",
+  "done_when": "Each of the four files is reached by a test that fails when its behaviour breaks; the engine line still green.",
+  "from": {
+   "date": "2026-12-08",
+   "night_type": "atlas",
+   "finding": 1
+  },
+  "estimate_minutes": 180,
+  "status": "open"
+ },
+ {
+  "id": "T-2",
+  "title": "Static analysis of swallowed exceptions (RCS1075) across the engine and app",
+  "night_type": "static",
+  "files": [],
+  "why": "Roslynator reports 44 RCS1075 findings, the rule for catch clauses that swallow every exception; some may be the never-throw logging rule (CLAUDE.md 8) and some may hide faults.",
+  "what": "Read each finding and sort it into deliberate (never-throw record, serial teardown) and risky, with the reason.",
+  "done_when": "Every RCS1075 finding is classified in a report, with the risky ones turned into tasks.",
+  "from": {
+   "date": "2026-12-08",
+   "night_type": "atlas",
+   "finding": 4
+  },
+  "estimate_minutes": 120,
+  "status": "open"
+ },
+ {
+  "id": "T-3",
+  "title": "Measure the complexity of the CW receiver's three largest files",
+  "night_type": "complexity",
+  "files": [
+   "src\\Hamlet.RadioEngine\\Cw\\CwEnvelopeDetector.cs",
+   "src\\Hamlet.RadioEngine\\Cw\\CwSenderGate.cs",
+   "src\\Hamlet.RadioEngine\\Cw\\CwSequenceReader.cs"
+  ],
+  "why": "Function complexity 71, 70 and 38, the two highest in the tree, in the code under the most active change.",
+  "what": "Report which functions carry the complexity, which are switch-like tables and which are tangled logic, and what each depends on.",
+  "done_when": "A report naming the worst functions with a recommendation per function.",
+  "from": {
+   "date": "2026-12-08",
+   "night_type": "atlas",
+   "finding": 3
+  },
+  "estimate_minutes": 120,
+  "status": "open"
+ },
+ {
+  "id": "T-4",
+  "title": "Measure where MainWindowViewModel.cs's 22,343 lines sit",
+  "night_type": "complexity",
+  "files": [
+   "src\\Hamlet.App\\ViewModels\\MainWindowViewModel.cs"
+  ],
+  "why": "One file of 22,343 lines and 554 functions holds most of the app's wiring and the most analyzer findings (42); Atlas question q4 waits on it.",
+  "what": "Group its members by the panel or feature they serve and measure each group's size and complexity.",
+  "done_when": "A report with the groups, their sizes and the seams a later split could use.",
+  "from": {
+   "date": "2026-12-08",
+   "night_type": "atlas",
+   "finding": 2
+  },
+  "estimate_minutes": 150,
+  "status": "open"
+ },
+ {
+  "id": "T-5",
+  "title": "Tests for the app view models no test names",
+  "night_type": "tests",
+  "files": [
+   "src\\Hamlet.App\\ViewModels\\AchievementCard.cs",
+   "src\\Hamlet.App\\ViewModels\\ReceiveHelpViewModel.cs",
+   "src\\Hamlet.App\\ViewModels\\PhrasebookViewModel.cs",
+   "src\\Hamlet.App\\ViewModels\\AchievementWithinReach.cs"
+  ],
+  "why": "Four view models are named by no test; some may be reached through the main window and some not at all.",
+  "what": "Measure coverage first, then test what the operator reads from each.",
+  "done_when": "Each is reached by a test that can fail; the app line still green.",
+  "from": {
+   "date": "2026-12-08",
+   "night_type": "atlas",
+   "finding": 1
+  },
+  "estimate_minutes": 150,
+  "status": "open"
+ },
+ {
+  "id": "T-6",
+  "title": "Delete the empty CwPitchStripControl.cs",
+  "night_type": "refactor",
+  "files": [
+   "src\\Hamlet.App\\Controls\\CwPitchStripControl.cs"
+  ],
+  "why": "Emptied by work instruction 478 and still compiled; its own comment asks for it to be deleted by hand.",
+  "what": "Delete the file as one commit, reviewed on its own.",
+  "before": "Atlas question q2 answered yes.",
+  "done_when": "The file is gone, the build is clean and the app line green.",
+  "from": {
+   "date": "2026-12-08",
+   "night_type": "atlas",
+   "finding": 5
+  },
+  "estimate_minutes": 15,
+  "status": "open"
+ }
+]

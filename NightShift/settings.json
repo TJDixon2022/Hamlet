@@ -5,7 +5,7 @@
   "remote": "origin",
   "branch_prefix": "night/",
   "default_hours": 6,
-  "tools_dir": "%USERPROFILE%\.nightshift\tools",
+  "tools_dir": "%USERPROFILE%\\.nightshift\\tools",
   "atlas_confirmed": false,
   "created": "2026-12-08"
 }

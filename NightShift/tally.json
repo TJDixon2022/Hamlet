@@ -1,1 +1,86 @@
-[]
+[
+ {
+  "date": "2026-12-08",
+  "product": "Hamlet",
+  "target": {
+   "type": "atlas",
+   "name": "Atlas",
+   "files": []
+  },
+  "night_type": "atlas",
+  "branch": "main",
+  "based_on": "main",
+  "started": "2026-12-08T12:00:00",
+  "ended": "2026-12-08T12:23:07",
+  "ended_how": "done",
+  "estimate_minutes": 350,
+  "actual_minutes": 23,
+  "found": {
+   "bug_sev1": 0,
+   "bug_sev2": 0,
+   "bug_sev3": 0,
+   "failed_mutation": 0,
+   "missing_tests": 29,
+   "could_be_stronger": 0,
+   "potential_bugs": 0,
+   "too_complex": 19,
+   "shared_state": 0,
+   "never_exercised": 1,
+   "hidden_errors": 0,
+   "built_in_assumptions": 0,
+   "tests_prove_nothing": 0,
+   "threading_memory": 0
+  },
+  "closed": {},
+  "changes": {
+   "total": 0,
+   "approved": 0,
+   "rejected": 0
+  },
+  "cold_reviews": {
+   "run": 2,
+   "objections_open": 0,
+   "night": {
+    "verdict": "accept",
+    "objections": 7,
+    "open": 0,
+    "line": "The Atlas night's mapping and report hold up after the fixes; rule on q5 (night branches against HM-DEC-113) before any night that changes code."
+   }
+  },
+  "review_status": "none",
+  "report": "NightShift/reports/2026-12-08/NIGHTLY_REPORT.md",
+  "summary": "Mapped Hamlet's 472 product files into 28 subsystems and 21 features, with complexity and analyzer baselines for every file. The build and the repository's own engine and app test lines are green (176 and 278 tests). 29 files are named by no test, and the main window view model alone is 22,343 lines. The first cold review raised 7 objections; all were put right or answered and the second review accepted.",
+  "highlights": [
+   {
+    "kind": "question",
+    "text": "Rule on q5 first: nightshift's night/<date> branches conflict with HM-DEC-113 (main only) until you rule"
+   },
+   {
+    "kind": "finding",
+    "text": "MainWindowViewModel.cs is 22,343 lines and 554 functions, with the most analyzer findings (42)",
+    "file": "src\\Hamlet.App\\ViewModels\\MainWindowViewModel.cs"
+   },
+   {
+    "kind": "finding",
+    "text": "The CW receiver holds the two most complex files: CwEnvelopeDetector (71) and CwSenderGate (70)",
+    "file": "src\\Hamlet.RadioEngine\\Cw\\CwEnvelopeDetector.cs"
+   },
+   {
+    "kind": "finding",
+    "text": "29 product files are named by no test, including four capture files reached only indirectly"
+   },
+   {
+    "kind": "finding",
+    "text": "44 RCS1075 findings: catch clauses that swallow every exception, worth sorting"
+   },
+   {
+    "kind": "finding",
+    "text": "CwPitchStripControl.cs is empty since work instruction 478 and still compiled",
+    "file": "src\\Hamlet.App\\Controls\\CwPitchStripControl.cs"
+   }
+  ],
+  "tests_added": 0,
+  "measures": [],
+  "waiting": "Nothing to review. At the next /nightshift: confirm the 21 features and the build and test commands, and answer five questions, q5 first."
+ }
+]

@@ -18,7 +18,16 @@ Created 2026-12-08. Version control: git.
 
 ## Build and test
 
-_Filled in by the Atlas night, then confirmed by the developer._
+Proved by the Atlas night, 2026-12-08, at commit `18bc0f2c`. All commands run from `C:\Source\HamLet` in Git Bash; .NET SDK 11.0.100 builds the net8.0 projects. Waiting for the developer's confirmation.
+
+**Run budget.** This repository's own rule (HM-DEC-301, `UNIT_RUN_BUDGET.md`) allows one engine line and one app line per work unit, at the end. A night keeps to it: one build, then at most one engine line and one app line as its baseline, plus the specific tests it writes or touches, each run alone by filter. It never runs a whole test project. `Hamlet.RadioEngine.Tests` has thousands of tests and no whole run has ever finished (HM-DEC-155), and `Ft8Sharp.Tests` takes about fourteen minutes. Take the lock first: `tools\arbiter\lock.bat take C:\Source\HamLet`; release it with `tools\arbiter\lock.bat release C:\Source\HamLet`.
+
+- **Build:** `dotnet build Hamlet.sln -c Debug -nologo -v q`. 33 s (incremental), 0 warnings, 0 errors. Warnings are errors in this solution.
+- **Engine line:** line 9 of `docs\carry-forward-tests.txt`, run as written with `--no-build` added after the build. 176 of 176 passed in 10 min 19 s.
+- **App line:** line 7 of `docs\carry-forward-tests.txt`, likewise. 278 of 278 passed in 2 min 52 s.
+- **A test a night writes or touches:** `dotnet test <project> --no-build --filter "FullyQualifiedName~<Class>"`, foreground, with a timeout.
+- **Never on a line:** the CW survey, `TheCwSurveyTests` (category `Survey`). It reads every CW recording and runs only by its own filter (line 15 of `docs\carry-forward-tests.txt`).
+- `docs\carry-forward-tests.txt` is the source of truth for the two lines; read it fresh each night rather than copying the filters here.
 
 ## Before go
 
@@ -29,7 +38,14 @@ Standing steps for the developer before saying go:
 
 ## Tools
 
-_Filled in by the Atlas night: what was installed, where, and which version._
+Recorded by the Atlas night, 2026-12-08. Paths are in `NightShift\precheck.json`.
+
+- **Graphify** (Python Scripts, `graphify.EXE`): `graphify . --code-only` then `graphify cluster-only "C:\Source\HamLet"`, about 70 s and 25 s. 24,150 nodes. Its 806 communities are fragmented on this tree (282 hold product files), so subsystems were drawn from the folder layout, which matches how `CLAUDE.md` §6 describes the solution. No `.graphifyignore` yet (Atlas question q1). `graphify-out\` is already in `.gitignore`.
+- **Lizard 1.26.1**: `python -m lizard --csv -f <list of product .cs files>`, 3 s, 4,082 functions in 424 files. `.axaml` files have no functions to measure.
+- **Roslynator CLI 1.0.1.0** (`%USERPROFILE%\.nightshift\tools\roslynator\roslynator.exe`) with **Roslynator.Analyzers 5.0.1**, downloaded from nuget.org into `%USERPROFILE%\.nightshift\tools\analyzers\roslynator.analyzers.5.0.1\`. Run from the root: `roslynator analyze Hamlet.sln -a <that folder>\analyzers\dotnet\roslyn4.7\cs --ignored-projects Hamlet.RadioEngine.Tests Hamlet.App.Tests Ft8Sharp.Tests Ft8Sharp.Deep.Tests --severity-level info -o <out.xml>`, about 38 s. Exit code 1 means diagnostics were found, not a failure. **Count only analyzer ids (CA, RCS, SYSLIB, IDE), never `CS` ids**: Roslynator's design-time load does not see Avalonia's generated code, so it reports about 170 compiler errors (CS0103, CS1061 and others) that the real build does not have. 490 analyzer findings at baseline.
+- **Maintainability index**: not measured; no working recipe yet.
+- **MSBuild** is missing from this machine. `dotnet build` (SDK 11.0.100, building net8.0) builds the whole solution, so it is not needed.
+- **Stryker.NET** and **AltCover** are installed by the pre-check and were not used by the Atlas night.
 
 ## Answers
 
