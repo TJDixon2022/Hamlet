@@ -23792,8 +23792,8 @@
    "id": "q5",
    "text": "NIGHTSHIFT.md says each night works on its own branch, night/<date>, and that within a night it wins over CLAUDE.md. CLAUDE.md 9.5.1 and HM-DEC-113 say no session creates or works on a branch without your ruling. Do nightshift's night branches have your ruling?",
    "suggestion": "Yes, as the one named exception: night/<date> branches, created and pushed only by nightshift, never merged except through the review. The Atlas night used no branch, so nothing has broken the rule yet; the first night that changes code would. If not, nights that change code cannot run in this repository and only report-only nights (complexity, static analysis) can.",
-   "answer": null,
-   "answered": null
+   "answer": "Yes: nightshift creates and pushes night/<date> branches; they reach main only through the review.",
+   "answered": "2026-12-08"
   },
   {
    "id": "q1",

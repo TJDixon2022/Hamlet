@@ -53,3 +53,9 @@ Recorded by the Atlas night, 2026-12-08. Paths are in `NightShift\precheck.json`
 _Questions nightshift asked once, with the answer and the date. Never asked again._
 
 - **q2, 2026-12-08:** delete the empty `CwPitchStripControl.cs`? Yes: the developer chose it as a task for that night (T-18); done in `f8cbc8f9`.
+
+- **q5, 2026-12-08:** may nightshift create and push `night/<date>` branches, despite HM-DEC-113? **Yes, and push them.** They are the one exception: created and pushed only by nightshift, and they reach `main` only through the review.
+- **T-25, 2026-12-08:** when the CW catch scan stops because the radio transmitted, **leave the dial**: write no frequency and keep the home note for the next restore, as `BandScanner` does.
+- **T-20, 2026-12-08:** the CW keyer's Stop **uses `TransmitAbort.Fire`** (stop, then PTT off, with the record), as the FT8 paths do.
+- **T-21, 2026-12-08:** when the CW scan could not put the dial back, the line says `scan stopped · the dial could not be put back; it goes back on the next connect`, and `scan.json` carries `restored: false`.
+- **T-23, 2026-12-08:** **retire** `BankFind`, `HandOver` and the code only they use, in a day work unit (not a night). There is no `before-learned-reader` tag: that unit tags the tree first.

@@ -1,0 +1,19 @@
+nightshift package 150 (2026-12-08)
+Extract over the root of the repository. It adds or updates one folder, NightShift, and nothing else.
+Then run NightShift\precheck-csharp.bat or NightShift\precheck-c.bat.
+
+NightShift\
+  START-HERE.md          setting nightshift up on a project for the first time
+  README.md              one page for a developer
+  start-claude.bat       starts Claude Code in the repository with permission prompts off
+  precheck-csharp.bat    pre-check for a C# repository: installs the skill, checks and installs tools
+  precheck-c.bat         pre-check for a C or C++ repository
+  status.bat             status of the running night, without starting Claude
+  atlas.bat              opens the Atlas, drawn fresh, without starting Claude
+  results.bat            opens the Atlas on its Results view: what the nights found and did
+  manifest.txt           this file
+  skill\                 the nightshift skill: SKILL.md, VERSION, reference\ (15 files), scripts\ (6 files), templates\ (1 file)
+
+The package holds none of a repository records (Atlas, tally, reports, settings). Extracting it over an existing NightShift folder leaves them untouched.
+
+Changed since zip 149: release package. START-HERE.md for the person setting up a project, start-claude.bat, and the examples in the skill no longer name any one product. No change to how a night works.

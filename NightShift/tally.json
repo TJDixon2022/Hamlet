@@ -134,7 +134,7 @@
   },
   "changes": {
    "total": 6,
-   "approved": 0,
+   "approved": 6,
    "rejected": 0
   },
   "cold_reviews": {
@@ -147,24 +147,24 @@
     "line": "The night answered all four objections; rule on T-25 first, because it is a tuning write while transmitting."
    }
   },
-  "review_status": "pending",
+  "review_status": "reviewed",
   "report": "NightShift/reports/2026-12-08-2/NIGHTLY_REPORT.md",
   "tests_added": 26,
   "summary": "Worked the Atlas's tasks: 26 tests for the capture path and three app view models, each shown to fail against a deliberate break, taking four capture files to 100% of lines; the empty CwPitchStripControl.cs deleted; the 44 swallowed-exception findings classified; and the CW receiver and main window view model measured. The cold review found the night's most serious finding: the CW catch scan writes the dial back while the radio is transmitting (T-25). The CW keyer's Stop also has no PTT-off fallback and no record of a failure (T-20). Engine and app lines green, 176 and 278.",
   "highlights": [
    {
-    "kind": "question",
-    "text": "T-25: the CW catch scan writes the dial back while the radio is transmitting (section 0.2.1); rule on the fix",
+    "kind": "finding",
+    "text": "T-25: the CW catch scan writes the dial back while the radio is transmitting (section 0.2.1) (ruled at the review)",
     "file": "src\\Hamlet.RadioEngine\\Scan\\CwCatchScan.cs"
    },
    {
-    "kind": "question",
-    "text": "T-20: the CW keyer's Stop sends one frame, swallows a failure and has no PTT-off fallback; FT8 uses TransmitAbort.Fire",
+    "kind": "finding",
+    "text": "T-20: the CW keyer's Stop sends one frame, swallows a failure and has no PTT-off fallback; FT8 uses TransmitAbort.Fire (ruled at the review)",
     "file": "src\\Hamlet.RadioEngine\\Cw\\KeyerCwSender.cs"
    },
    {
-    "kind": "question",
-    "text": "q5: the night branch is local and unpushed until you rule on night branches against HM-DEC-113"
+    "kind": "finding",
+    "text": "q5: the night branch is local and unpushed until you rule on night branches against HM-DEC-113 (ruled at the review)"
    },
    {
     "kind": "test",
@@ -191,7 +191,7 @@
     "file": "src\\Hamlet.App\\Settings\\AppSettings.cs"
    }
   ],
-  "waiting": "Two answers: one for the deletion, one for the 26 tests (with their correction). Then rulings on T-25, T-20 and q5.",
+  "waiting": "Nothing: reviewed, all approved.",
   "measures": [
    {
     "label": "ContinuousCapture.cs",

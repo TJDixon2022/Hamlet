@@ -269,7 +269,9 @@
    "night_type": "atlas"
   },
   "estimate_minutes": 15,
-  "status": "open"
+  "status": "done",
+  "done_on": "2026-12-08",
+  "outcome": "q5 answered at the review of 2026-12-08: night branches are allowed and pushed."
  },
  {
   "id": "T-16",
@@ -285,7 +287,9 @@
    "night_type": "atlas"
   },
   "estimate_minutes": 15,
-  "status": "open"
+  "status": "done",
+  "done_on": "2026-12-08",
+  "outcome": "q5 answered at the review of 2026-12-08: night branches are allowed and pushed."
  },
  {
   "id": "T-17",
@@ -350,14 +354,14 @@
   "why": "CLAUDE.md 0.2 asks for CI-V 17 FF with PTT off as the fallback on every keying path. The FT8 paths use TransmitAbort.Fire, which writes both and returns what became of each; the CW keyer's Abort calls Ic7300Rig.AbortCw, which writes the stop once, swallows any exception, and returns nothing. A Stop that never reached the radio looks the same as one that did. Transmit safety is the developer's to rule on.",
   "what": "Ask whether KeyerCwSender.Abort should use TransmitAbort.Fire (stop and PTT off, with the record logged). If yes: a failing test with a transport that refuses the stop frame, then the change, reviewed on its own.",
   "done_when": "A refused stop frame on the CW path is followed by PTT off and leaves a record; the transmit guards still pass.",
-  "before": "The developer's ruling (transmit, section 0.2).",
   "from": {
    "date": "2026-12-08",
    "night_type": "tasks",
    "report": "NightShift/reports/2026-12-08-2/NIGHTLY_REPORT.md"
   },
   "estimate_minutes": 90,
-  "status": "open"
+  "status": "open",
+  "ruling": "2026-12-08: use TransmitAbort.Fire (stop, then PTT off, with the record)."
  },
  {
   "id": "T-21",
@@ -369,14 +373,14 @@
   "why": "CLAUDE.md 0.2.1: the starting frequency is restored when a scan stops. CwCatchScan.RunAsync swallows a failed SetFrequencyHzAsync (radio NG or no answer), and neither the line under the header nor scan.json says the dial was not put back. BandScanner records this as ScanOutcome.Restored. The home note stays on disk and the next connect restores it, but until then the operator is told nothing. What the line should say is the developer's.",
   "what": "Ask what the line should say. Then a failing test with a rig that refuses the restore, and the change: a restored flag in the summary and words on the line.",
   "done_when": "A failed restore is in scan.json and on the line; a successful one reads as today.",
-  "before": "The developer's ruling on the wording (what the display asserts).",
   "from": {
    "date": "2026-12-08",
    "night_type": "tasks",
    "report": "NightShift/reports/2026-12-08-2/NIGHTLY_REPORT.md"
   },
   "estimate_minutes": 60,
-  "status": "open"
+  "status": "open",
+  "ruling": "2026-12-08: line: 'scan stopped · the dial could not be put back; it goes back on the next connect'; scan.json restored: false."
  },
  {
   "id": "T-22",
@@ -413,7 +417,9 @@
    "report": "NightShift/reports/2026-12-08-2/NIGHTLY_REPORT.md"
   },
   "estimate_minutes": 10,
-  "status": "open"
+  "status": "done",
+  "done_on": "2026-12-08",
+  "outcome": "Ruled at the review: retire BankFind and HandOver. The removal is a day work unit, not a night; it tags the tree first."
  },
  {
   "id": "T-24",
@@ -443,14 +449,14 @@
   "why": "CLAUDE.md 0.2.1: tuning writes never while transmitting. CwCatchScan.RunAsync (around line 647) restores the dial for every end except LinkDropped and BandChanged, so a scan that stops because the radio is transmitting (CwScanEnd.Transmitting) calls SetFrequencyHzAsync at once, while the radio may still be keying. BandScanner does not move the dial in that case. Found by the cold review of the night; read from the code, not yet proven by a test. Transmit and tuning writes are the developer's.",
   "what": "Ask for the ruling: leave the dial and the home note for the next restore when the scan ended on Transmitting, as BandScanner does. Then a failing test with a rig that reports transmitting, and the change, reviewed on its own.",
   "done_when": "A scan stopped by a transmission writes no frequency; the home note is kept.",
-  "before": "The developer's ruling (section 0.2.1).",
   "from": {
    "date": "2026-12-08",
    "night_type": "tasks",
    "report": "NightShift/reports/2026-12-08-2/NIGHTLY_REPORT.md"
   },
   "estimate_minutes": 60,
-  "status": "open"
+  "status": "open",
+  "ruling": "2026-12-08: leave the dial and keep the home note when the scan ended on Transmitting."
  },
  {
   "id": "T-26",
