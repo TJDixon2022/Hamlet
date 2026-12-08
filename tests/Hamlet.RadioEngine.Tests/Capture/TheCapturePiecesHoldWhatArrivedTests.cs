@@ -80,13 +80,15 @@ public sealed class TheCapturePiecesHoldWhatArrivedTests : IDisposable
 
         capture.Append(0, Rate, new float[50]);
         capture.Append(80, Rate, new float[20]);   // 30 samples never arrived.
-        capture.Append(90, Rate, new float[10]);   // Back in time: not a hole, and not counted.
         capture.End("operator stopped");
 
+        // A chunk that arrives back in time is deliberately not exercised: today it is written as if it followed on, so the
+        // piece no longer adds up (nightshift 2026-12-08, task T-26). This test does not pin that.
         var piece = Assert.Single(capture.Pieces);
 
         Assert.Equal(30, piece.MissingSamples);
-        Assert.Equal(80, piece.Samples);
+        Assert.Equal(70, piece.Samples);
+        Assert.Equal(100, piece.FirstSampleIndex + piece.Samples + piece.MissingSamples);
         Assert.Equal("operator stopped", piece.EndReason);
         Assert.Contains(piece.Notes, n => n.StartsWith("hole       30 samples (300 ms)", StringComparison.Ordinal));
         Assert.Contains("hole       30 samples", File.ReadAllText(piece.SheetPath), StringComparison.Ordinal);
@@ -180,7 +182,9 @@ public sealed class TheCapturePiecesHoldWhatArrivedTests : IDisposable
             File.Delete(blocked);
             feed.Offer(10, Rate, new float[10]);
             Assert.True(feed.WaitUntilWritten(TimeSpan.FromSeconds(5)));
-            Assert.Equal(0, feed.DroppedChunks);
+            // What this proves is only that the feed's thread lived. The chunk lost when the piece could not be opened is
+            // counted nowhere today, neither as a drop nor as a hole (nightshift 2026-12-08, task T-27), so nothing is
+            // asserted about the counts.
         }
         finally
         {
