@@ -94,6 +94,14 @@ public sealed class Ic7300Rig : IRig, IDisposable
     /// for the CI-V log. Raised on the read loop thread.</summary>
     public event Action<bool, CivFrame>? FrameTrace;
 
+    /// <summary>What became of the CW Stop's two frames, raised after both were tried (CLAUDE.md 8.1).</summary>
+    /// <remarks>
+    /// Raised on the thread that pressed Stop, once per <see cref="AbortCw"/>, so the app's record can say whether
+    /// anything reached the radio. It is told what happened and has no say in it: the frames have gone by then, and a
+    /// handler that throws is swallowed.
+    /// </remarks>
+    public event Action<AbortRecord>? CwAborted;
+
     /// <summary>
     /// One part of a spectrum sweep, as the radio pushed it (HM-DEC-062).
     /// </summary>
@@ -455,25 +463,40 @@ public sealed class Ic7300Rig : IRig, IDisposable
     /// politeness on a slow bus and wrong for this: a stop queued behind the
     /// send it is stopping would arrive after the message finished, which is not
     /// a stop at all.</para>
+    /// <para>**THE STOP CODE AND THEN PTT OFF, NEITHER WAITING ON THE OTHER**
+    /// (T-20, ruled 2026-12-08), through the same <see cref="TransmitAbort"/> the
+    /// FT8 paths use.</para>
     /// <para>It never throws. An abort that could fail is not an abort, so a
     /// closed port, a disposed rig and a port that refuses the write all end the
-    /// same way: nothing happens and nothing propagates (§8).</para>
+    /// same way: nothing propagates, and <see cref="CwAborted"/> says what
+    /// became of each frame (§8).</para>
+    /// <para>**THE LOGS COME AFTER BOTH WRITES.** The trace used to be raised
+    /// before the write, so a handler that threw cost the operator his stop.</para>
     /// </remarks>
     public void AbortCw()
     {
-        try
-        {
-            var frame = new CivFrame(
-                _radioAddress, _controllerAddress, CivConstants.CmdSendCwMessage,
-                new[] { CivConstants.CwStopByte });
+        var abort = TransmitAbort.Fire(_port, _radioAddress, _controllerAddress);
 
-            FrameTrace?.Invoke(true, frame);
-            _port.Write(frame.ToWireBytes());
-        }
-        catch (Exception)
+        Tell(FrameTrace, trace => trace(true, abort.CwStop.Frame));
+        Tell(FrameTrace, trace => trace(true, abort.PttOff.Frame));
+        Tell(CwAborted, record => record(abort));
+    }
+
+    /// <summary>Call each listener on its own, so one that throws neither propagates nor silences the next.</summary>
+    private static void Tell<T>(T? listeners, Action<T> call)
+        where T : Delegate
+    {
+        foreach (var listener in listeners?.GetInvocationList() ?? [])
         {
-            // Nothing here is worth taking the app down for, least of all on
-            // the path somebody reaches for when something has gone wrong.
+            try
+            {
+                call((T)listener);
+            }
+            catch (Exception)
+            {
+                // A broken log is not worth taking the app down for, least of all
+                // on the path somebody reaches for when something has gone wrong.
+            }
         }
     }
 

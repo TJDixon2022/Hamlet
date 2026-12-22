@@ -12982,6 +12982,7 @@ public partial class MainWindowViewModel : ObservableObject
         BuildTheArmedSend(rigPort);
 
         AppEvents.ConnectOk(_telemetry, SelectedPort, rigType);
+        RecordTheCwStop(rig, _telemetry);
         rig.FrequencyChanged += OnRigFrequencyChanged;
         IsConnected = true;
         ConnectButtonText = "Disconnect";
@@ -21897,6 +21898,17 @@ public partial class MainWindowViewModel : ObservableObject
 
             IsConnected = false;
             ConnectButtonText = "Connect";
+        }
+    }
+
+    /// <summary>Put every CW Stop in the app's record, with what became of both its frames (T-20).</summary>
+    /// <param name="rig">The radio just connected. A simulated one has no transmitter and nothing to record.</param>
+    /// <param name="telemetry">Sink, or null.</param>
+    internal static void RecordTheCwStop(IRig rig, ITelemetry? telemetry)
+    {
+        if (rig is Ic7300Rig radio)
+        {
+            radio.CwAborted += abort => AppEvents.CwStopFired(telemetry, abort);
         }
     }
 

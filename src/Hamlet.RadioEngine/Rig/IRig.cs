@@ -159,10 +159,11 @@ public interface IRig
     Task<bool> SendCwAsync(string message, CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Stop a keyer message in progress, on this thread, awaiting nothing.
+    /// Stop a keyer message in progress and unkey, on this thread, awaiting nothing.
     /// </summary>
     /// <remarks>
-    /// COMMAND 17 WITH FF (p. 19-11), written straight at the port rather than
+    /// COMMAND 17 WITH FF (p. 19-11) AND THEN PTT OFF (p. 19-7), whether or not
+    /// the first got out (T-20), written straight at the port rather than
     /// behind the command gate, because a stop that waits its turn behind the
     /// send it is stopping is not a stop (§0.2). Safe when nothing is sending,
     /// safe twice, and it never throws.

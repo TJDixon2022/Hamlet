@@ -2,6 +2,7 @@
 using Hamlet.App.Settings;
 using Hamlet.App.Telemetry;
 using Hamlet.App.ViewModels;
+using Hamlet.RadioEngine.Civ;
 using Hamlet.RadioEngine.Telemetry;
 using Xunit;
 
@@ -16,7 +17,7 @@ public sealed class CallsignPrivacyTests : IDisposable
     /// <summary>Every public event-writing method on <see cref="AppEvents"/>.
     /// If this number moves, a new event was added and the walk below has to
     /// grow with it — that is the point.</summary>
-    private const int ExpectedEventMethodCount = 83;
+    private const int ExpectedEventMethodCount = 84;
 
     private const string Callsign = "KC3QIS";
     // "Timothy", not "Tim": a three-letter needle matches "timer", which is a
@@ -180,6 +181,11 @@ public sealed class CallsignPrivacyTests : IDisposable
         // length goes in the record and the words never do.
         AppEvents.SendStarted(telemetry, 27, 1, 7_030_000, "CW");
         AppEvents.SendFinished(telemetry, 27, "Sent", 1, 1, 18.6, 7_030_000);
+
+        // The CW Stop (T-20): which of its two frames got out, never what was being sent.
+        var frame = new CivFrame(0x94, 0xE0, 0x17, new byte[] { 0xFF });
+        AppEvents.CwStopFired(telemetry, new AbortRecord(
+            new AbortAttempt(frame, false, "the port is closed"), new AbortAttempt(frame, true, null)));
 
         // The whole chain of a transmission (HM-DEC-082): every link, and not
         // one of them a callsign or a word of the message.

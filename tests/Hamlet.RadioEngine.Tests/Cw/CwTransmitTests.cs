@@ -308,7 +308,8 @@ public sealed class CwTransmitTests
     /// <remarks>
     /// THE STOP ON THE WIRE. Command 17 carrying FF, which the manual states as
     /// a message rather than a sub-command: "FF stops sending CW messages"
-    /// (p. 19-11).
+    /// (p. 19-11). **PTT OFF FOLLOWS IT** (T-20, ruled 2026-12-08): this asserted
+    /// the stop code alone until unit 603, which was the fault.
     /// </remarks>
     [Fact]
     public async Task TheStopFrameIsCommand17CarryingFf()
@@ -335,9 +336,11 @@ public sealed class CwTransmitTests
 
         rig.AbortCw();
 
-        var frame = Assert.Single(sent);
-        Assert.Equal(CivConstants.CmdSendCwMessage, frame.Command);
-        Assert.Equal(new byte[] { 0xFF }, frame.Data);
+        Assert.Equal(2, sent.Count);
+        Assert.Equal(CivConstants.CmdSendCwMessage, sent[0].Command);
+        Assert.Equal(new byte[] { 0xFF }, sent[0].Data);
+        Assert.Equal(CivConstants.CmdTransceiverControl, sent[1].Command);
+        Assert.Equal(new[] { CivConstants.SubPtt, CivConstants.PttOff }, sent[1].Data);
     }
 
     // ---- Nothing unattended -------------------------------------------

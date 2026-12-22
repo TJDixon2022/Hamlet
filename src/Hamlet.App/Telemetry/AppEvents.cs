@@ -1,5 +1,6 @@
 ﻿using System.Globalization;
 using Hamlet.RadioEngine.Audio;
+using Hamlet.RadioEngine.Civ;
 using Hamlet.RadioEngine.Contacts;
 using Hamlet.RadioEngine.Cw;
 using Hamlet.RadioEngine.Rig;
@@ -2092,6 +2093,41 @@ public static class AppEvents
                     ? StartupSnapshot.Unknown
                     : detail,
             });
+
+    /// <summary>The CW Stop's two frames, and which of them got out (T-20, CLAUDE.md 0.2 and 8.1).</summary>
+    /// <param name="telemetry">Sink, or null.</param>
+    /// <param name="abort">What became of the stop code and of PTT off.</param>
+    /// <remarks>
+    /// An error where neither got out, a warning where one did not. **No message text and no callsign**: it says which
+    /// frames were taken, never what was being sent.
+    /// </remarks>
+    public static void CwStopFired(ITelemetry? telemetry, AbortRecord abort)
+    {
+        var (outcome, reason) = (abort.CwStop.Written, abort.PttOff.Written) switch
+        {
+            (true, true) => (Outcome.Proceeded, "stop_and_ptt_off_sent"),
+            (false, true) => (Outcome.Degraded, "cw_stop_not_sent"),
+            (true, false) => (Outcome.Degraded, "ptt_off_not_sent"),
+            _ => (Outcome.Failed, "nothing_reached_the_radio"),
+        };
+
+        var decided = new OutcomeEvent(outcome, reason,
+        [
+            DeterminedBy.Fact("CwStopFrame", abort.CwStop.Written ? 1 : 0),
+            DeterminedBy.Fact("PttOffFrame", abort.PttOff.Written ? 1 : 0),
+        ]);
+
+        telemetry?.Write(
+            TelemetryCategory.Transmit, "cw_stop",
+            decided.ToBag(new Dictionary<string, object?>
+            {
+                ["cwStopSent"] = abort.CwStop.Written,
+                ["pttOffSent"] = abort.PttOff.Written,
+                ["cwStopFailure"] = abort.CwStop.Failure,
+                ["pttOffFailure"] = abort.PttOff.Failure,
+            }),
+            decided.Level);
+    }
 
     /// <summary>
     /// A message went to the radio (HM-DEC-079).

@@ -14,10 +14,9 @@ public sealed record AbortAttempt(CivFrame Frame, bool Written, string? Failure)
 /// What the abort did — both halves, whether or not either worked.
 /// </summary>
 /// <remarks>
-/// **IT RETURNS SOMETHING BECAUSE A SILENT ABORT CANNOT BE DIAGNOSED.**
-/// <c>Ic7300Rig.AbortCw</c> returns void and swallows its exception, so an abort
-/// that did nothing and an abort that worked leave the same trace, which is
-/// nothing (§0.0.1). Every caller from step 3 onward logs this.
+/// **IT RETURNS SOMETHING BECAUSE A SILENT ABORT CANNOT BE DIAGNOSED.** An abort
+/// that did nothing and an abort that worked must not leave the same trace
+/// (§0.0.1). Every caller logs this; <c>Ic7300Rig.AbortCw</c> announces it.
 /// </remarks>
 public sealed record AbortRecord(AbortAttempt CwStop, AbortAttempt PttOff)
 {
@@ -50,9 +49,8 @@ public sealed record AbortRecord(AbortAttempt CwStop, AbortAttempt PttOff)
 /// lead and a driver that refuses the write all end the same way: the attempt is
 /// recorded as failed, the other half is still tried, and nothing propagates.
 /// An abort that could fail is not an abort.</para>
-/// <para>**Nothing in this repository calls it.** Unit 253 built it before any
-/// code exists that can key a transmitter, which is the whole point of step 1.
-/// </para>
+/// <para>**Every stop in Hamlet goes through it**: the FT8 and FT4 paths, and
+/// the CW Stop since unit 603 (T-20).</para>
 /// </remarks>
 public static class TransmitAbort
 {
