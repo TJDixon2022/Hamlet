@@ -1,13 +1,13 @@
 PROTOCOL: 2
 PROJECT: Hamlet
-STATE: EXECUTING
-TASK: 4 of 5
+STATE: COMPLETED
+TASK: 5 of 5
 WORK_INSTRUCTION: 601 - the check-up
-BALL: code
+BALL: tim
 NEXT_PASTE: none
 RULES_AT: HM-DEC-165 (2026-09-19)
-UPDATED: 2026-12-21T21:14:16-05:00
-NOTE: Findings listed, request sent to ProjectStandard; test lines still running (limit 33 min)
+UPDATED: 2026-12-21T21:21:12-05:00
+NOTE: Check-up done, NOT READY: ft8_lib missing on this PC, branch rules conflict, README-FIRST mostly unfilled; build clean, 0 failures
 MACHINE: LABMACHINE
 
 ---
