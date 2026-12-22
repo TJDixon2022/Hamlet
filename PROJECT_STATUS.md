@@ -1,13 +1,13 @@
 PROTOCOL: 2
 PROJECT: Hamlet
 STATE: EXECUTING
-TASK: 3 of 5
+TASK: 4 of 5
 WORK_INSTRUCTION: 604 - DeepCW is Hamlet's CW reader
 BALL: code
 NEXT_PASTE: none
 RULES_AT: HM-DEC-307 (2026-12-21)
-UPDATED: 2026-12-22T12:00:32-05:00
-NOTE: Task 3 - round 1, 15 of 17 recordings match the reference exactly; the boards are running (step 0 of 7 min)
+UPDATED: 2026-12-22T12:05:48-05:00
+NOTE: Task 4 - DeepCW clears the bar (297 against 286, W1AW 2133), turned on; measuring the guards (step 0 of 9 min)
 MACHINE: LABMACHINE
 
 ---
