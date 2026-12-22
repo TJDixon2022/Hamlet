@@ -2,11 +2,11 @@
 
 ```
 PROJECT:  Hamlet. Master copy: github.com/TJDixon2022/Hamlet (public)
-CURRENT:  1.13.288, unit 603
-UPDATED:  2026-12-21
+CURRENT:  1.13.289, unit 604
+UPDATED:  2026-12-22
 OWNER:    Tim Dixon
 KEPT BY:  the Hamlet project. This file is updated in the same commit as every unit and every night.
-STANDARD: 8.6.0
+STANDARD: 8.7.0
 STATE:    idle
 ```
 
@@ -89,8 +89,10 @@ the fault is in the signal, the radio or Hamlet.
 | `src/Ft8Sharp.Deep` | Decoding improvements beyond the port, kept apart from it (HM-DEC-153) |
 | `data/` | Cited facts: band conventions, US licence privileges, calling frequencies, word lists |
 
-**CW reading** is done by a trained neural network, `CwLearnedReader`, on since HM-DEC-304. The earlier sequence
-reader is kept, switched off.
+**CW reading** is done by DeepCW, a published neural network by `e04` (MIT), ported as `CwDeepReader` and on since
+HM-DEC-308. Hamlet's own network, `CwLearnedReader`, hears the same audio: it names the prosigns, gives the panel its
+pitch and speed, and prints instead when the radio's CW pitch is under 450 Hz. One line, `CwRules.DeepCw`, switches back
+to it. The older sequence reader is kept, switched off.
 
 **How a unit runs.** The planner commits `WORK_INSTRUCTIONS.md` to `main`. A Claude Code session runs it there,
 unattended (HM-DEC-307), pushes status as it goes, and ends with one `report: unit <n> <outcome>` commit holding
@@ -100,7 +102,7 @@ unattended (HM-DEC-307), pushes status as it goes, and ends with one `report: un
 |---|---|
 | Build | `dotnet build Hamlet.sln` (warnings are errors) |
 | App line | line 7 of `docs/carry-forward-tests.txt` (278 tests, about 3 min) |
-| Engine line | line 9 of the same file (176 tests, 10 to 12 min) |
+| Engine line | line 9 of the same file (211 tests, about 15 min) |
 | One test | `dotnet test <project> --no-build --filter "FullyQualifiedName~<name>"` |
 | Run the app | `dotnet run --project src/Hamlet.App` (not run by this unit). A simulated "Training radio" needs no hardware (HM-DEC-026) |
 
@@ -167,6 +169,9 @@ scans. None of it belongs in this public repository.
 | The CW Stop sent one silent frame, with no PTT-off fallback (T-20, fixed in unit 603) | Send every stop through `TransmitAbort.Fire`, and raise logs only after both frames have gone |
 | Both scanners could move the dial while the radio was transmitting (T-25, fixed in unit 603) | Before any tuning write a scan makes, ask the radio with `IsTransmittingNowAsync`; the last poll is not enough |
 | A scan that left the dial keeps a note, and the next scan overwrites it (unit 603) | Not changed. A question for Tim in `output.md` |
+| DeepCW is sure of itself when it is wrong (unit 604) | Do not take a bright letter as proof. The dimming line catches almost none of its errors; where it sits is Tim's to rule |
+| Two board references that DeepCW disagrees with look wrong, `MIKROWAVE` and `H RD` (unit 604) | Do not tune to them. The list is in `output.md`, for Tim |
+| `sed -i` and `grep -r` over `bin` folders time out while tests run (unit 604) | Search with `git grep` |
 | Three sessions worked on a branch, and Tim ran his radio against code without their work (HM-DEC-113) | Commit and push to `main` |
 | Three sessions died waiting in polling loops (HM-DEC-155) | Run tests in the foreground with a time limit; no whole suite |
 | The FT8 guard skipped quietly in unit 601, because `ft8_lib` was missing | Read the skipped count, not only "Passed" |
@@ -178,19 +183,19 @@ scans. None of it belongs in this public repository.
 | `SESSION.lock` is not in `.gitignore` | Never commit it |
 | The sync leaves `PLANNING_PROMPT.md` alone when the version is unchanged (unit 602) | After changing the card or a `CC-RULE:` line, regenerate it as unit 602's `output.md` says |
 
-## 9. Where things stand (2026-12-21)
+## 9. Where things stand (2026-12-22)
 
 | Item | Value |
 |---|---|
 | State | idle; **ready** for the next unit |
 | Phase | CW requirements: steps 0 to 2 done; 3 to 7, 9 and 11 partial; 8 and 12 not started (`PHASE_STATUS.md`) |
-| Last unit | 603, complete: the CW Stop unkeys, and scans leave the dial alone while the radio transmits |
+| Last unit | 604, complete: DeepCW is the CW reader |
 | Last night | 2026-12-08, second night: reviewed, approved and on `main` |
-| Tests (passed / failed / skipped) | Unit 603: app line 278 / 0 / 0 on its second run, the first having crashed at 114; engine line 176 / 0 / 0. Two scan tests on neither line fail, and did before (HM-OPEN-093, HM-OPEN-094) |
-| Open defects | Night findings T-22, T-26, T-27 and T-28 (`NightShift/tasks.json`); HM-OPEN-091 to 094. HM-OPEN-092 concerns the dial |
-| Open questions for Tim | The asks at the end of `output.md`, and 41 of the 70 open entries in `OPEN_ISSUES.md` |
-| Waiting on others | Requests Hamlet-001 and Hamlet-002, in ProjectStandard |
-| Next | Suggested: HM-OPEN-092 and HM-OPEN-091, then phase step 3 |
+| Tests (passed / failed / skipped) | Unit 604: app line 278 / 0 / 0; engine line 176 / 0 / 0, before 35 new tests joined it, which pass by themselves. Five tests on neither line fail, and did before (HM-OPEN-093, 094 and 096) |
+| Open defects | Night findings T-22, T-26, T-27 and T-28 (`NightShift/tasks.json`); HM-OPEN-091 to 096. HM-OPEN-092 concerns the dial |
+| Open questions for Tim | The asks at the end of `output.md`, and 41 of the 72 open entries in `OPEN_ISSUES.md` |
+| Waiting on others | Requests Hamlet-001, 002 and 003, in ProjectStandard |
+| Next | Suggested: judge DeepCW at the radio, then words and callsigns for hands like Ken's |
 
 ## 10. Version history
 
@@ -199,6 +204,7 @@ One row per change in behaviour since the CW reader was last replaced; `DECISION
 
 | Version or unit | Date | What changed |
 |---|---|---|
+| 1.13.289, unit 604 | 2026-12-22 | DeepCW reads CW (HM-DEC-308): 297 from 286 on the owner's recordings. The capture sheet and the record name the reader that printed |
 | 1.13.288, unit 603 | 2026-12-21 | The CW Stop sends PTT off after the stop code and records both; no scan moves the dial while the radio transmits, and a CW scan says when the dial was not put back |
 | Unit 602 | 2026-12-21 | No product change. Units are unattended (HM-DEC-307); the FT8 guard runs on LABMACHINE; this file written |
 | Unit 601 | 2026-12-21 | No product change. Standard 8.6.0; Hamlet stays on `main` only (HM-DEC-306) |

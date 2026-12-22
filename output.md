@@ -1,97 +1,167 @@
-UNIT:       603 - complete at task 5 of 5 (the CW Stop unkeys, and a scan leaves the dial alone while the radio transmits) - 2026-12-21 23:48
-STANDARD:   8.6.0 current
+UNIT:       604 - complete at task 5 of 5 (DeepCW is Hamlet's CW reader) - 2026-12-22 13:21
+STANDARD:   8.6.0 -> 8.7.0 updated, pushed to main
 PHASE GOAL: Hamlet meets the CW requirements.
-UNIT GOAL:  Close T-20 and T-25, the two open transmit-safety faults, each proved by a test that failed first.
-ADVANCED:   no - it closed two safety faults; no CW requirement moved
-NUMBER:     open transmit-safety night findings: 2 -> 0
-DRIFT:      3 consecutive units without advance (was 2)
+UNIT GOAL:  Make DeepCW Hamlet's CW reader, with the learned reader kept behind a switch.
+ADVANCED:   yes - Hamlet reads more of the owner's own recordings
+NUMBER:     the twelve-plus-three score: 286 -> 297
+DRIFT:      0 consecutive units without advance (was 3)
 
 ## 1. What Claude did
 
-**Complete, all five tasks, the drop candidate T-21 included.** LABMACHINE, project Hamlet, branch `main`, starting from `9d60fb1`. Every test used a fake radio, so nothing here is evidence about the real one.
+**DeepCW is on.** LABMACHINE, project Hamlet, branch `main`, from `6ef6622b`; the gate was checked against `PROJECT_CARD.md`, `Hamlet.sln` and the namespaces. No radio is attached, so nothing here is evidence about one.
 
 | Task | Result |
 |---|---|
-| 1. Trace | `docs/unit603-cold-read.md` (`de7feffd`) |
-| 2. T-20, the CW Stop | Done (`df91136d`). Stop code, then PTT off, through `TransmitAbort.Fire`, on the calling thread. PTT off goes out even if the stop code failed, and a trace or record handler that throws can no longer lose either |
-| 3. T-25, the dial | Done (`f94c51aa`). Both scanners ask the radio before every tuning write. A transmission ends the scan, the dial is left, and the home note is kept |
-| 4. T-21, say so | Done (`0f93ae75`). The ruled line, word for word, and `restored` true or false in `scan.json`. Older files still load |
-| 5. Proof and records | Version 1.13.287 to 1.13.288 (`c15f09ae`). T-20, T-21 and T-25 marked done |
+| 1. Cold read | `docs/unit604-cold-read.md` (`13328973`) |
+| 2. The port | `CwDeepReader`, `9490e659`. All three vector tests pass: the spectrogram, the net's best index, and the text. It takes any audio rate the learned reader takes |
+| 3. The rules and the record | The quiet rule and the prosign join, live and at the end. The capture sheet has a `reader` line, and `cw_listen` has `reader` and `readerReason` (`849cc922`) |
+| 4. Turned on | Every condition held (`37caf297`) |
+| 5. Proof and records | HM-DEC-308, scoreboard, `CW_SPEC.md` section 15, `THIRD_PARTY_NOTICES.md`, version 1.13.288 to 1.13.289. The license is copied beside the model in the build |
 
-**The Stop's record.** Each CW Stop writes a `cw_stop` row with one of four reasons: `stop_and_ptt_off_sent`, `cw_stop_not_sent`, `ptt_off_not_sent`, or, at error level, `nothing_reached_the_radio`. It holds no message text and no callsign.
+**The conditions for turning it on**
+
+| Condition | Measured |
+|---|---|
+| Twelve-plus-three above 286 | 297 |
+| W1AW at least 2123 | 2133 |
+| Letters in silences at most 11 | 11, exactly at the limit |
+| Loud noise prints nothing | Nothing, in all four cases |
+| A second of audio under 0.25 s on one thread | 0.14 s for both readers; the learned reader alone is 0.07 s |
+
+**Against DeepCW's own reference texts:** one round of measuring. Of the 17 short recordings, 15 match character for character and two differ by one letter each (`143906`, `143951`). No word is missing. W1AW's four pieces were not compared with their reference texts, only scored on the board.
+
+**Guards restated at DeepCW's figures**
+
+| Guard | Learned reader | DeepCW |
+|---|---|---|
+| Twelve-plus-three | 286; 13 wrong, 3 invented | 297; 17 wrong, 13 invented |
+| Its spaces | 70 of 110, 4 added | 87 of 110, 7 added |
+| W1AW | 2128 | 2133 |
+| First recording | `FER CHAT<BT> BEST 7V 73 <SK> KC4ZP DE WA` | `FER C HAT<BT> BEST 7V 73 <SK> KC4ZGP DEWA` |
+| Easy fixtures, of 90 | 87 | 90 |
+| 5 dB CQs, of 84 | 83 | 84 |
+| Letters in the noise after them | 1 | 0 |
+| Fist bank rows 1.6 / 2.0 / 2.5 / 3.0 | 1212 / 1359 / 1372 / 1346 | 1330 / 1419 / 1424 / 1433 |
+| Fist bank, fading half | 2544 | 2763 |
+
+Wrong, invented and added spaces are looser limits than before, because DeepCW makes more of those errors. The silence limit of 11 and the straight-key floor of 48 of 60 stand.
+
+**The switch back** is one line, `CwRules.DeepCw` put back among the rules that are off by default. A test proves the first recording's old text returns.
 
 **Tests**
 
 | Run | Result |
 |---|---|
-| New tests before the code | Failed as intended: 9 of 10 for T-20, all 7 for T-25, all 3 for T-21. The tenth checks that the training radio leaves no row, which was already so |
-| The eight named classes, plus three this unit touched or that sit beside its changes | App 20 of 20. Engine 103 of 104; the failure is older than this unit, see below |
-| App line | **First run crashed at 114 of 278, with 1 failure. Second run 278 of 278** |
-| Engine line, run once | 176 of 176, in 12 minutes. It was 175 with the FT8 guard skipped; that guard now runs |
-| Other scan test classes | 14 of 15; the failure is older than this unit, see below |
+| Survey, once | Finished in 16.5 minutes |
+| App line, once | 278 of 278 |
+| Engine line, once | 176 of 176, in 13.8 minutes |
+| New tests, run again on the final code | All pass: 21 for the reader, 14 for the rules, 9 for the record. The own-sending test was seen to fail without its guard |
 
-**Two older failures:** `TheCatchScanTests.ThreePeaksAreVisitedAndCaught` (HM-OPEN-093) and `ScannerEndToEndTests.ADwellReachesTheDecoderAndTheVerdictCarriesItsConfidence` (HM-OPEN-094). Both fail the same way on a clean copy of `9d60fb1`. Neither is on the app or engine line.
+**Four things done beyond the letter of the instruction**
+- The 35 reader and rule tests joined the engine line after its run, so a whole run is now 211. They were run by themselves, 35 of 35.
+- DeepCW prints seconds late, so your own sending could have printed once you stopped transmitting. Letters are now dropped by when they were sent (HM-DEC-147).
+- The sheet's `senders` and `weak` lines credited the sequence reader, which had not been running since unit 599. They now say what is true.
+- The survey, the fist guard and two traces read eight hands at a time instead of three. No figure depends on it.
 
-**The app line's first run.** The test host crashed in the telemetry file's shutdown, code last changed on 2026-08-13 (HM-OPEN-091). `TheOliviaRowsTests.EachRowIsRetiredWithinItsWindowAndStaysListedAsEnded` had also failed on timing: 48.5 s against a limit of 38.5 s. It is not one of T-28's five. I ran the line a second time because 164 tests had not run at all. That is one run more than the instruction allows.
-
-**The gap that remains on the dial.** The radio is asked, answers, and then the tuning command goes out. That is normally one short exchange. If other commands are already waiting their turn, it is up to 750 ms for each. A transmission that starts inside the gap can still have the dial moved under it once.
-
-**Where the work parted from the instruction**
-- The transmit state is asked of the radio, not re-read from the last poll. The poll is at least a quarter of a second old and stops while the window is hidden.
-- The guard also covers three writes the instruction did not name: every tune inside a running scan, `BandScanner`'s moves between places, and the restore on connect.
-- `BandScanner` said "the dial is back where you left it" even when it was not. It now says that only when it is true, and otherwise uses the ruled T-21 words.
-- `CwTransmitTests.TheStopFrameIsCommand17CarryingFf` asserted exactly one frame. It now asserts both, in order. Its name is kept because the traceability table cites it. `CallsignPrivacyTests` now covers the new row.
-- The line that connects the Stop's record to a live radio has no test, because running it would open a port.
-
-T-21 and the `BandScanner` half were added to this unit by the planner, not by Tim. No decision was recorded, as instructed.
+**Rules read:** `CLAUDE.md` 0.0, 0.0.1, 8.1 and the CW rulings, and `AI_CODE_GUARDRAILS.md`. Hamlet has no `rules\` folder. **Recorded:** HM-DEC-308, Tim's ruling of 2026-12-22; its full text is at the top of `DECISIONS.md`. **The quiet rule and the prosign join are the planner's, not Tim's.**
 
 ## 2. What the owner should expect
 
-- CW Stop now also tells the radio to stop transmitting, not only to stop its keyer.
-- If a serial port has hung, Stop can hold the calling thread for up to 4 seconds, 2 for each frame. It was 2. The FT8 Stop already behaves this way.
-- Ending an automatic calling cycle now sends PTT off too. Pressing Stop during one sends the pair twice, which does no harm.
-- Looks wrong but isn't: after a transmission ends a scan, the dial stays where the scan had it. It goes back on the next connect.
+- Text appears later than before, because DeepCW waits for its window to settle. A lone letter waits about two seconds more, and may then not print at all.
+- **Most wrong letters look sure.** See section 3.
+- With the radio's CW pitch under 450 Hz the learned reader prints instead, and the record says so. DeepCW hears nothing under 400 Hz.
+- Nothing was added to the screen.
+- Looks wrong but isn't: a carrier keyed at random prints letters at all 20 seeds, as before. By its rhythm it is a hand.
+- Red and on neither line: two own-sending tests and `TheListenRowTests.AMinuteOfRows`. All three fail the same way on unit 603's code. None gives the reader the radio's pitch and filter, so DeepCW is never built in them (HM-OPEN-096).
 
 ## 3. What you should see
 
-**Yes: both faults are closed, against fake radios.** A CW Stop sends PTT off as well, and no scan moves your dial once the radio says it is transmitting, apart from the short gap above. When a CW scan could not put the dial back, its line reads:
+**Yes, DeepCW is on.** On the twelve-plus-three it scores 297 where the learned reader scored 286: 327 letters right of 353, from 302, and 87 spaces right of 110, from 70.
 
-> scan stopped · the dial could not be put back; it goes back on the next connect
+| | Learned reader | DeepCW |
+|---|---|---|
+| Wrong letters on the twelve-plus-three | 13 | 17 |
+| Invented letters, most of them an `E` | 3 | **13** |
+| W1AW | 2128 | 2133 |
+| Ken, right of 76 | 51 (19 wrong) | **50 (22 wrong)** |
+| Bryan, right of 144 | 124 (12 wrong, 0 invented) | 127 (9 wrong, 6 invented) |
+| Made 0 dB CQs, right of 84 | 52 | 84 |
+| Made hands of the wild bank | 3271 | **3130** |
 
-Neither has been tried on the IC-7300.
+The bold figures are worse. The wild bank's loss is mostly the `bug` hand, 357 from 444. Ken's and Bryan's truths are drafts. The learned reader's figures for them, the 0 dB CQs and the wild bank come from the record, not from a run in this unit.
+
+**What each stretch printed.** The board counts 14 at medium confidence or better, one more than the instruction's 13.
+
+| Stretch | Before | After |
+|---|---|---|
+| `200157` | 26 of 27 `FER CHAT<BT> BEST 7V 73 <SK> KC4ZP DE WA` | 27 `FER C HAT<BT> BEST 7V 73 <SK> KC4ZGP DEWA` |
+| `144020`, 500 Hz | 9 of 9 `ES OK ON PA<BT>` | **8** `S OK ON PA <BT>` |
+| `144020`, 600 Hz | 16 of 19 `WX IN NETAGET IAN TEMP` | 16 `WX IN NETAGET IAN TEMP` |
+| `144045` | 22 of 23 `TEMP 57 57<BT> BTU BOB DE KG8V K` | 23 `NTEMP 5 7 57<BT> BTU BOB DE KG8V K` |
+| `221530`, 492 Hz | 11 of 11 `6 CHA MPION BKE` | 11 `6 CHA MPIONBKE` |
+| `221530`, 598 Hz | 27 of 34 `NFB WHENIQS AG12ILEARE CW USINGRV` | 30 `NFB WHENI.S AGE 12I LEARED CW USINGA V` |
+| `221548`, 498 Hz | 14 of 18 `YRHEE MYSCOET TSTR` | 15 `YR HEE MY SCOET T QSTER` |
+| `221745` | 22 of 29 `AND ON40M TONITE EURORE HRD TOE` | 22 `ELAND ON 40M TONITE .UROWTE HARD TOOE` |
+| `221805` | 27 of 33 `T ON4TESE DAYS. TNX FER ANOTHER F` | 30 `T ON 40M U THESE DAYS . TNX FER ANOTH ER FT` |
+| `221828` | 31 of 41 `FRNOTER QSO ES OPE UHAVE AGN ED SBEST HSV<AR>W` | 38 `T FER ANOTH ER FB QSO ES HOPE U HAVE AGN ED ESBESTTH3RW3` |
+| `212015`, W1AW | 42 of 44 `PE II AND TYPEIV RADIO MIS SIONS HOWEVER, THIS NME IS` | 43 `EPE II AND TYPE IV RADIO EMISSIONS HOWEVER, THIS NME IS` |
+| `121324` | 19 of 19 `POTADE KM3STUK KQ4PAK` | 19 `POTA DE KM3STU KKQ4PAK` |
+| `121357` | 12 of 14 `RR UR 55D 55N VA VAK BKT` | 14 `RR UR 55N 55N VA VA BK BK TI` |
+| `121414` | 24 of 32 `R55N5K BK TURON VA S72 K M3STU` | 31 `TR 55N 55N VA VA BK BK TURON VAS72 KM3S TU EE TE` |
+
+**The dimming line catches almost nothing now**
+
+| | Under one half: right / wrong | At or over: right / wrong |
+|---|---|---|
+| Twelve-plus-three | 0 / 0 | 331 / 17 |
+| W1AW | 0 / 0 | 2141 / 8 |
+| Ken | 0 / 1 | 53 / 21 |
+| Bryan | 0 / 2 | 130 / 10 |
+
+With the learned reader, 2 of 13 wrong letters on the twelve-plus-three were dimmed. The counts differ slightly from the board's 327 because it scores letters differently at the edges of a stretch.
+
+**Letters on noise:** none, in 30 s and three minutes of loud noise at two seeds each, and none in the 20 s of noise after each weak CQ. The recordings' own silences hold 11 letters, as before though not the same ones, and none of them is dimmed.
 
 ## 4. What's blocking us
 
-**Nothing blocks the next unit.** No step was skipped for needing a person. Three questions for Tim, most important first. None is built.
+**Nothing blocks the next unit.** Two questions for Tim, neither built.
 
-**1. A new scan replaces a kept home note.** After a transmission stops a scan, your original frequency is on disk. If you scan again before reconnecting, the note is overwritten with wherever the dial is then, and the original is lost. Both scanners share the one note.
-- *Recommended ruling:* a scan that finds a kept note keeps it, and goes back to that frequency when it ends. A hand on the dial between scans clears the note.
-- *Why:* the first note is the only record of where you left the radio. Clearing it on a hand on the dial also stops a later reconnect from moving a dial you have since tuned yourself.
-- *Rejected:* refusing to scan while a note is kept, which blocks you for something Hamlet can handle. Leaving it as it is, which loses the frequency.
+**1. Where the dimming line goes for DeepCW.** 14 of its 17 wrong letters on the twelve-plus-three carry a probability of 0.9 or more, so one half marks nothing.
+- *Recommended ruling:* the line stays for now, and the next unit measures another sign of doubt, such as the two readers disagreeing on a letter.
+- *Why:* raising the line to three quarters would dim 2 of the 17 wrong letters and 2 right ones, which is no real help.
+- *Rejected:* raising the line on these numbers. Leaving it unmentioned, because a wrong letter shown as sure is what the prime directive forbids.
 
-**2. The CW screen says "Stopped." whatever happened.** The FT8 Stop says so when nothing reached the radio.
-- *Recommended ruling:* when neither frame got out, the CW screen says: "Hamlet told the radio to stop and neither command got out. If it is still transmitting, stop it at the radio."
-- *Why:* that is the one case where you must act, and the screen says the opposite.
-- *Rejected:* also reporting when only one of the two failed. The other normally stops the radio, and the record has it.
+**2. Three references look wrong.** Checked against the tone's own marks and gaps, with no reader involved. Changed: none.
 
-**3. The line shown on reconnect is not always true.** It says "A scan was running when Hamlet last closed". The note can now be there because the radio was transmitting.
-- *Recommended ruling:* "The last scan could not put the dial back, so it has gone back to 7.031 MHz now, where you left it."
-- *Why:* it is true for every way the note can be left behind.
-- *Rejected:* a different line for each cause, since the note does not store the cause.
+| Where | Reference | What the sound holds | Should it change? |
+|---|---|---|---|
+| W1AW `piece-04`, about 27 s | `MIKROWAVE` | dah dit dah dit, then a clear gap: a `C` | Yes, to `MICROWAVE` |
+| `221745`, about 22 s | `H RD` | between `H` and `R`, a dit and a broken, fading dah: an `A` | Yes, to `HARD`; worth your ear, since it is weak |
+| W1AW `piece-02`, about 37 s | nothing | a plain `K9`, then a run of dahs with no letter gap | Not to `K9OM`. `K9` is proved, `OM` is not |
 
-**Suggested next:** HM-OPEN-092, then HM-OPEN-091, then phase step 3.
+**At the radio, to judge it**
+1. Tune a CW station you can copy by ear, and compare what prints.
+2. Watch for lone `E`s, and for wrong letters that look sure.
+3. If it reads wrong, press Record; the sheet names the reader that printed.
 
-**Found on the way past, logged and left alone**
-- **HM-OPEN-092:** a hand on the dial in the middle of a `BandScanner` dwell may be undone, while the screen says the dial was left where you put it. Read from the code, not yet proven.
-- **HM-OPEN-091:** closing the telemetry file can crash the process. The app closes it the same way.
-- **HM-OPEN-093:** a CW scan's catch lists no stations, though its text reads.
-- **HM-OPEN-094:** a test in which the tuning scanner's dwell should hear something hears nothing. Cause not looked for.
+**Limits met and steps not finished**
+- A first run of the old readers' figures met its 7-minute limit at the start. The two board guards gave the before-figures instead.
+- The comparison with the reference texts met its limit once, and so did the fist bank, both on three threads. Each ran once more on eight and finished.
+- The machine ran short of memory during the survey, and the session's background commands were stopped. The survey's own process carried on and finished.
+- The fist bank was not counted against the dimming line.
+- Several pushes failed on the network; all went up on a later try.
 
-**Standard:** the sync printed `STANDARD: 8.6.0 current`. No requests are waiting in Hamlet. The sync also printed that `CLAUDE.md` is too big, 1,573 lines, as unit 601 listed.
+**Logged and left alone**
+- **HM-OPEN-095:** the learned reader can print the last second or two of your own sending. Read from the code, not shown.
+- **HM-OPEN-096:** the three red tests in section 2.
+
+**Suggested next:** judge DeepCW at the radio, then words and callsigns for hands like Ken's.
+
+**Standard:** the sync printed `STANDARD: 8.6.0 -> 8.7.0 updated, pushed to main`. It also printed that `CLAUDE.md` is too big, and refused some older scripts, as unit 601 listed. **Requests:** one in the inbox, `ProjectStandard-002`, already done. Sent and open: Hamlet-001, 002 and 003.
 
 ### Asks still outstanding
 
-Carried unchanged from the work instruction.
+Carried unchanged from unit 603's report.
 
 - **Unit 587, 2026-10-22:** the IC-7300's CW rise time, the owner's setting and the manual's default. `KeyingEdgeMs` is 4 ms, the default as the author recalls it from `A7292-4EX-6` p. 4-21, not re-read; the owner's setting is on no sheet. Waiting on the owner. The constant sits in `CwColumnFinder`, marked.
 - **Unit 575, 2026-10-19:** what could part a hand's letter gaps from his word gaps, since they overlap in length and no line drawn from his dit alone parts every hand. Waiting on the owner. `CwRules.StraddleSplit` sits in the tree, off.
