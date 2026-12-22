@@ -47,3 +47,29 @@ Noise with nobody sending, 48 min of made noise: 33 false letters without the qu
 with the line at 0.9 where it is now 0.97: 14 and 1. The two rules cost no letter on any set above.
 
 Known: `<AR>` sent fast can come out as other letters (`3RW3`), which the join cannot mend.
+
+## 5. The check readings: which letters to doubt (work instruction 605)
+DeepCW gives nearly every letter a probability of 1, right or wrong, so its probability cannot say which to doubt. Reading
+the same sound at another speed can. When a letter is right, the network reads it at every speed; when it is wrong, the
+readings often part.
+
+**The rule.** The sound is read twice more by the same network, played 0.90 and 1.25 times as fast (resampled, so the pitch
+moves with it), each reading streamed as in section 2 and its times put back on the sound's own clock. A letter is *backed*
+where both readings have the same letter within 0.2 s of it, start to start. A letter that is not backed is shown dimmed. It
+is never dropped or changed. A joined prosign is backed where both its letters are.
+
+The check readings print nothing. `reference.py checks` is the reference; `tests/fixtures/deepcw/deepcw-checks.csv` holds
+every letter of the October recordings and W1AW piece 2, before the rules of section 3, and whether it is backed.
+
+**Measured, 2026-12-22, in Python.** *Wrong* is by the board's references, some of which are themselves wrong.
+| Sound | Right letters dimmed | Wrong letters dimmed |
+|---|---|---|
+| The set the speeds were chosen on: 13 hand-sent stretches, Ken, Bryan, W1AW pieces 2 and `212015` | 3 of 901 | 15 of 58 |
+| W1AW pieces 1 and 4, not used in choosing | 0 of 939 | 1 of 3 |
+| Made calls, 0 dB in 500 Hz | 0 of 141 | none wrong |
+| Made calls, -5 dB | 16 of 99 | 6 of 11 |
+| Made calls, -7 dB | 21 of 34 | 15 of 19 |
+
+Dimming by the probability catches almost none (HM-DEC-308). Dimming where the learned reader disagrees would dim 52 of 290
+right letters on the hands for 10 of 19 wrong. Any figure from 0.1 to 0.5 s for *near* gives the same result within one
+letter each way. A third and fourth speed, 0.80 and 1.12, catch 5 more wrong letters and dim 12 more right ones.

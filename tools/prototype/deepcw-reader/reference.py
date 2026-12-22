@@ -24,6 +24,7 @@ NET = ort.InferenceSession(str(MODELS / "cwnet.onnx"))
 ALPHABET = [None, " ", "<SK>", "<AS>", "<KN>", "<AR>", ",", ".", "/", *"0123456789", "<BT>", "?", *"ABCDEFGHIJKLMNOPQRSTUVWXYZ"]
 PROSIGNS = {"<BT>": "BT", "<SK>": "SK", "<AR>": "AR", "<AS>": "AS", "<KN>": "KN"}
 GROUP, GROUP_GAP, SURE, JOIN = 3, 2.0, 0.97, 0.5
+SPEEDS, NEAR = ((9, 10), (5, 4)), 0.2  # the check readings, as times the speed; how near a letter must be, in seconds
 
 
 def load(path):
@@ -111,10 +112,34 @@ def join(letters, net):
     return letters
 
 
+def check_readings(x48):
+    """The same sound read at other speeds: played n/d times as fast, its times put back on the sound's own clock."""
+    return [[(c, t * n / d, p) for c, t, p in deepcw(resample_poly(x48, d, 15 * n).astype(np.float32))] for n, d in SPEEDS]
+
+
+def backed(letter, readings):
+    """Whether every check reading has the same letter within NEAR s of this one."""
+    return all(any(o[0] == letter[0] and abs(o[1] - letter[1]) <= NEAR for o in r) for r in readings)
+
+
 def text(letters): return " ".join("".join(l[0] for l in letters).split())
 
 
-if __name__ == "__main__":
+def write_checks():
+    """deepcw-checks.csv: every letter DeepCW reads, before the two rules, and whether the check readings back it."""
+    names = sorted(p.stem for p in CAP.glob("cw-2026-10-*.wav")) + ["w1aw-2026-10-07/piece-02"]
+    with open(OUT / "deepcw-checks.csv", "w", newline="") as f:
+        out = csv.writer(f, lineterminator="\n"); out.writerow(["recording", "seconds", "letter", "backed"])
+        for n in names:
+            _, a = load(CAP / f"{n}.wav")
+            r = check_readings(a)
+            for l in deepcw(resample_poly(a, 1, 15).astype(np.float32)):
+                if l[0] != " ": out.writerow([n, f"{l[1]:.2f}", l[0], int(backed(l, r))])
+
+
+if __name__ == "__main__" and sys.argv[1:] == ["checks"]:
+    write_checks()
+elif __name__ == "__main__":
     OUT.mkdir(exist_ok=True)
     _, a = load(CAP / "cw-2026-10-08-121414.wav")
     v = np.clip(np.round(resample_poly(a, 1, 15) * 32768), -32768, 32767).astype("<i2")
