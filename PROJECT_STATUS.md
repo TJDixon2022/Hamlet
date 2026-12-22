@@ -6,8 +6,8 @@ WORK_INSTRUCTION: 605 - Hamlet shows which letters to doubt
 BALL: code
 NEXT_PASTE: none
 RULES_AT: HM-DEC-308 (2026-12-22)
-UPDATED: 2026-12-22T18:20:12-05:00
-NOTE: Survey running, records being written (step 6 of 60 min)
+UPDATED: 2026-12-22T18:32:46-05:00
+NOTE: Records pushed; survey running, then the app and engine lines (step 14 of 60 min)
 MACHINE: LABMACHINE
 
 ---
