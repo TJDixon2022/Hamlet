@@ -6,8 +6,8 @@ WORK_INSTRUCTION: 605 - Hamlet shows which letters to doubt
 BALL: code
 NEXT_PASTE: none
 RULES_AT: HM-DEC-308 (2026-12-22)
-UPDATED: 2026-12-22T17:22:54-05:00
-NOTE: Check readings built; testing them against the reference letters
+UPDATED: 2026-12-22T17:26:11-05:00
+NOTE: Check readings pushed, off; now counting dimmed letters on the record and measuring the boards
 MACHINE: LABMACHINE
 
 ---
