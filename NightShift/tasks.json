@@ -360,7 +360,9 @@
    "report": "NightShift/reports/2026-12-08-2/NIGHTLY_REPORT.md"
   },
   "estimate_minutes": 90,
-  "status": "open",
+  "status": "done",
+  "done_on": "2026-12-21",
+  "outcome": "Unit 603: both frames go out through TransmitAbort.Fire, and a cw_stop row says what became of each.",
   "ruling": "2026-12-08: use TransmitAbort.Fire (stop, then PTT off, with the record)."
  },
  {
@@ -379,7 +381,9 @@
    "report": "NightShift/reports/2026-12-08-2/NIGHTLY_REPORT.md"
   },
   "estimate_minutes": 60,
-  "status": "open",
+  "status": "done",
+  "done_on": "2026-12-21",
+  "outcome": "Unit 603: the ruled line, and restored true or false in scan.json.",
   "ruling": "2026-12-08: line: 'scan stopped · the dial could not be put back; it goes back on the next connect'; scan.json restored: false."
  },
  {
@@ -455,7 +459,9 @@
    "report": "NightShift/reports/2026-12-08-2/NIGHTLY_REPORT.md"
   },
   "estimate_minutes": 60,
-  "status": "open",
+  "status": "done",
+  "done_on": "2026-12-21",
+  "outcome": "Unit 603: both scanners ask the radio before every tuning write, leave the dial while it transmits, and keep the note.",
   "ruling": "2026-12-08: leave the dial and keep the home note when the scan ended on Transmitting."
  },
  {

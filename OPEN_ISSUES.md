@@ -4,6 +4,56 @@ Questions with owner and severity. `owner` is who must act next. Format in
 `CLAUDE.md` §3.
 
 ---
+id: HM-OPEN-093
+status: open
+owner: claude
+raised: 2026-12-21
+severity: slows
+blocks: a red test nobody runs on a line. It hides whether a scan's catch names its stations
+refs: tests/Hamlet.RadioEngine.Tests/Scan/TheCatchScanTests.cs (ThreePeaksAreVisitedAndCaught), HM-DEC-304, unit 603
+---
+
+`ThreePeaksAreVisitedAndCaught` fails: the positive catch lists no station, though its text reads.
+
+It fails the same way on a clean export of `9d60fb1`, before unit 603. The likely cause, not proven, is that a
+catch's stations come from the sequence reader's senders and the learned reader, on since HM-DEC-304, holds none. If
+so, `scan.json` catches name no station in the app either. Left alone under `CLAUDE.md` 12.6.
+
+---
+id: HM-OPEN-092
+status: open
+owner: claude
+raised: 2026-12-21
+severity: slows
+blocks: nothing on a line. Read from the code, not yet proven by a test
+refs: src/Hamlet.RadioEngine/Scan/BandScanner.cs (RunAsync's cancel handler, GoHome), CLAUDE.md 0.2.1, unit 603
+---
+
+A hand on the dial in the middle of a dwell may be undone by `BandScanner`.
+
+Touching the dial cancels the dwell. The cancel handler then calls `GoHome` with `DialTouched`, which writes the
+starting frequency back, while the sentence says the scan "left it where you put it". The path between dwells is
+right: it calls `Leave`, which writes nothing. The existing test's listener does not honor the cancel, so it only
+sees that second path. Left alone under `CLAUDE.md` 12.6: unit 603 kept every ending but a transmission as it was.
+
+---
+id: HM-OPEN-091
+status: open
+owner: claude
+raised: 2026-12-21
+severity: slows
+blocks: the app line, now and then: the test host crashed after 114 of 278 tests on 2026-12-21
+refs: src/Hamlet.RadioEngine/Telemetry/JsonlTelemetry.cs (Dispose, WriteLoop), unit 603
+---
+
+Closing the telemetry file can crash the process.
+
+`Dispose` waits two seconds for the writer thread and then disposes its queue whether or not the thread has finished.
+A writer still busy on a slow disk then throws `ObjectDisposedException` outside its own `try`, on a background
+thread, which ends the process. Seen once in the app line on a loaded PC; the next run passed 278 of 278. The app
+disposes the same object when it closes, so it could be hit there too. Left alone under `CLAUDE.md` 12.6.
+
+---
 id: HM-OPEN-090
 status: open
 owner: claude
