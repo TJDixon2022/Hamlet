@@ -1,13 +1,13 @@
 PROTOCOL: 2
 PROJECT: Hamlet
 STATE: EXECUTING
-TASK: 0 of 5
+TASK: 1 of 5
 WORK_INSTRUCTION: 605 - Hamlet shows which letters to doubt
 BALL: code
 NEXT_PASTE: none
 RULES_AT: HM-DEC-308 (2026-12-22)
-UPDATED: 2026-12-22T17:06:21-05:00
-NOTE: cold read of the work instruction
+UPDATED: 2026-12-22T17:19:59-05:00
+NOTE: Process change and trace done; writing the two check readings
 MACHINE: LABMACHINE
 
 ---
