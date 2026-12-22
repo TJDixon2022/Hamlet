@@ -6,8 +6,8 @@ WORK_INSTRUCTION: 604 - DeepCW is Hamlet's CW reader
 BALL: code
 NEXT_PASTE: none
 RULES_AT: HM-DEC-307 (2026-12-21)
-UPDATED: 2026-12-22T12:35:00-05:00
-NOTE: Task 5 - DeepCW is on and its guards restated; committing, then the survey
+UPDATED: 2026-12-22T12:44:38-05:00
+NOTE: Task 5 - the survey is reading every recording (step 9 of 60 min)
 MACHINE: LABMACHINE
 
 ---
