@@ -6,8 +6,8 @@ WORK_INSTRUCTION: 603 - the CW Stop unkeys, and a scan leaves the dial alone whi
 BALL: code
 NEXT_PASTE: none
 RULES_AT: HM-DEC-307 (2026-12-21)
-UPDATED: 2026-12-21T23:08:51-05:00
-NOTE: Task 3 - T-20 pushed; writing the failing tests for the scans that move the dial while transmitting
+UPDATED: 2026-12-21T23:13:55-05:00
+NOTE: Task 3 - new scan tests failed as they should; the transmit check before every scan dial write is written, testing it
 MACHINE: LABMACHINE
 
 ---
