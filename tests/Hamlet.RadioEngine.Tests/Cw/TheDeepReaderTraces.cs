@@ -166,4 +166,75 @@ public sealed class TheDeepReaderTraces(ITestOutputHelper output)
             output.WriteLine(string.Create(Inv, $"COST a second of audio: the learned reader alone {Time(false):0.0000} s, both {Time(true):0.0000} s"));
         }
     }
+
+    /// <remarks>
+    /// Where DeepCW and a reference part, what the sound itself holds, with no reader in it: the tone's level at the letters' own pitch every 5 ms,
+    /// cut halfway in decibels between its key-up and key-down levels, as marks and gaps in milliseconds beside DeepCW's letters.
+    /// </remarks>
+    [Theory]
+    [InlineData("cw-2026-10-03-221745", "HARD")]
+    [InlineData("w1aw-2026-10-07/piece-01", "K9OM")]
+    [InlineData("w1aw-2026-10-07/piece-02", "K9OM")]
+    [InlineData("w1aw-2026-10-07/piece-03", "K9OM")]
+    [InlineData("w1aw-2026-10-07/piece-04", "K9OM")]
+    [InlineData("w1aw-2026-10-07/piece-04", "MICROWAVE")]
+    public void TheSoundUnderAWord(string recording, string word)
+    {
+        var audio = WavAudio.Read(TheOwnersRecordingReadsTests.Wav(recording));
+        var reader = new CwDeepReader(audio.SampleRate);
+
+        Array.ForEach(audio.Samples, reader.Push);
+        reader.Finish();
+
+        var letters = reader.Committed.Where(l => !l.IsSpace).ToList();
+        var text = string.Concat(letters.Select(l => l.Text));
+
+        for (var at = text.IndexOf(word, StringComparison.Ordinal); at >= 0; at = text.IndexOf(word, at + 1, StringComparison.Ordinal))
+        {
+            var mine = letters.Skip(at).Take(word.Length).ToList();
+            var pitch = mine.Select(l => l.PitchHz).Order().ElementAt(mine.Count / 2);
+            var from = Math.Max(0, mine[0].Seconds - 1);
+            var to = Math.Min(audio.Samples.Length / (double)audio.SampleRate, mine[^1].Seconds + 0.4);
+            var half = (int)(0.008 * audio.SampleRate);
+            var levels = new List<(double At, double Db)>();
+
+            for (var s = from; s < to; s += 0.005)
+            {
+                var middle = (int)(s * audio.SampleRate);
+                var (re, im) = (0.0, 0.0);
+
+                for (var i = Math.Max(0, middle - half); i < Math.Min(audio.Samples.Length, middle + half); i++)
+                {
+                    var angle = 2 * Math.PI * pitch * i / audio.SampleRate;
+                    var weight = 0.5 + (0.5 * Math.Cos(Math.PI * (i - middle) / half));
+
+                    re += weight * audio.Samples[i] * Math.Cos(angle);
+                    im += weight * audio.Samples[i] * Math.Sin(angle);
+                }
+
+                levels.Add((s, 10 * Math.Log10((re * re) + (im * im) + 1e-12)));
+            }
+
+            var sorted = levels.Select(l => l.Db).Order().ToList();
+            var line = (sorted[sorted.Count / 10] + sorted[sorted.Count * 9 / 10]) / 2;
+            var runs = new List<(bool Down, double From, int Hops)>();
+
+            foreach (var (s, db) in levels)
+            {
+                if (runs.Count > 0 && runs[^1].Down == (db > line))
+                {
+                    runs[^1] = runs[^1] with { Hops = runs[^1].Hops + 1 };
+                }
+                else
+                {
+                    runs.Add((db > line, s, 1));
+                }
+            }
+
+            output.WriteLine(string.Create(Inv, $"{recording} `{word}` at {pitch:0} Hz, {sorted[sorted.Count * 9 / 10] - sorted[sorted.Count / 10]:0} dB between key-up and key-down: ") + string.Join(" ", mine.Select(l => string.Create(Inv, $"{l.Text}@{l.Seconds:0.00}({l.Probability:0.00})"))));
+            output.WriteLine("  sound: " + string.Join(" ", runs.Select(r => string.Create(Inv, $"{(r.Down ? "+" : "-")}{r.Hops * 5}"))) + string.Create(Inv, $", from {from:0.00} s"));
+        }
+
+        output.WriteLine($"{recording}: {word} looked for in {letters.Count} letters");
+    }
 }

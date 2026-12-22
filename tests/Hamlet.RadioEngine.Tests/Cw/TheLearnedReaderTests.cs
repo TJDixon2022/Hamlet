@@ -57,7 +57,7 @@ public sealed class TheLearnedReaderTests
     public void ReadsTheVector()
     {
         var audio = WavAudio.Read(Vector("cwnet-vector.wav"));
-        using var on = CwRules.Choose(CwRules.LearnedReader);
+        using var on = CwRules.Off(CwRules.DeepCw);
         using var chain = new CwChain(audio.SampleRate);
         var text = new System.Text.StringBuilder();
 
@@ -84,7 +84,7 @@ public sealed class TheLearnedReaderTests
     private static List<(double Seconds, double PitchHz, int? Wpm, CwSpeedProof Proof, bool Lit, CwShapeLight Light)> Panel()
     {
         var audio = WavAudio.Read(Vector("cwnet-vector.wav"));
-        using var on = CwRules.Choose(CwRules.LearnedReader);
+        using var on = CwRules.Off(CwRules.DeepCw);
         using var chain = new CwChain(audio.SampleRate);
         var seen = new List<(double, double, int?, CwSpeedProof, bool, CwShapeLight)>();
 
@@ -171,6 +171,8 @@ public sealed class TheLearnedReaderTests
     public void TheProbabilityReachesTheScoreboard()
     {
         const string recording = "cw-2026-10-02-200157";
+
+        using var pinned = CwRules.Off(CwRules.DeepCw);
         var learned = TheRecordingsScoreboardTests.ReadLive(recording).Letters;
 
         Assert.NotEmpty(learned);

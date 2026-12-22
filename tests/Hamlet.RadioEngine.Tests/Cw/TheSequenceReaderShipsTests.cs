@@ -11,7 +11,8 @@ namespace Hamlet.RadioEngine.Tests.Cw;
 /// (<see cref="TheCwSurveyTests.Truthful"/>). **HM-DEC-304** (work instruction 599, the owner's ruling of 2026-11-06): the learned reader
 /// ships on, so these read the chain as it now ships and hold what it reads: <c>two-station</c> 27 of 27, unchanged, and the easy fixtures
 /// 87 of 90 (were 90). <see cref="TheReaderIsOnByDefault"/> holds the sequence reader's own switch, which is unchanged; the learned reader's
-/// switch decides which of the two is built.
+/// switch decides which of the two is built. **HM-DEC-308** (work instruction 604, the owner's ruling of 2026-12-22): DeepCW ships on and
+/// reads <c>two-station</c> 27 of 27, unchanged, and the easy fixtures 90 of 90 (were 87).
 /// </summary>
 public sealed class TheSequenceReaderShipsTests(ITestOutputHelper output)
 {
@@ -47,6 +48,6 @@ public sealed class TheSequenceReaderShipsTests(ITestOutputHelper output)
         }
 
         Assert.Equal(90, outOf);
-        Assert.True(total >= 87, $"the easy fixtures read {total} of 90, under the learned reader's 87");
+        Assert.True(total >= 90, $"the easy fixtures read {total} of 90, under DeepCW's 90");
     }
 }

@@ -12,16 +12,18 @@ namespace Hamlet.RadioEngine.Tests.Cw;
 /// read at the ship less 5%. It supersedes the guard on the 1.6 and 2.0 rows alone, set by the owner's ruling on HM-DEC-285 at
 /// 569 and 624 when the short dah shipped; the reader reads those rows at 990 and 1182. **Restated by HM-DEC-304** (work instruction 599,
 /// the owner's ruling of 2026-11-06): the learned reader ships on, and every row holds at what it reads less 5%, the four rows 1212, 1359,
-/// 1372 and 1346 (were 990, 1182, 1143 and 1146) and the fading half 2544 (was 1771).
+/// 1372 and 1346 (were 990, 1182, 1143 and 1146) and the fading half 2544 (was 1771). **Restated by HM-DEC-308** (work instruction 604, the owner's ruling of 2026-12-22): DeepCW ships on,
+/// and every row holds at what it reads less 5%, the four rows 1330, 1419, 1424 and 1433 (were 1212, 1359, 1372 and 1346) and the fading half
+/// 2763 (was 2544).
 /// </summary>
 /// <remarks>Each fist is generated from its recipe and read and scored as the survey reads it (<see cref="TheCwSurveyTests.Fist"/>).</remarks>
 public sealed class TheFistBankGuardsTests(ITestOutputHelper output)
 {
     /// <summary>Each row's letters right of 1440 at the ship.</summary>
-    internal static readonly IReadOnlyDictionary<double, int> Shipped = new Dictionary<double, int> { [1.6] = 1212, [2.0] = 1359, [2.5] = 1372, [3.0] = 1346 };
+    internal static readonly IReadOnlyDictionary<double, int> Shipped = new Dictionary<double, int> { [1.6] = 1330, [2.0] = 1419, [2.5] = 1424, [3.0] = 1433 };
 
     /// <summary>The fading half's letters right of 2880 at the ship.</summary>
-    internal const int FadingShipped = 2544;
+    internal const int FadingShipped = 2763;
 
     /// <summary>A figure's floor: less 5%, rounded down.</summary>
     internal static int Floor(int shipped) => (int)Math.Floor(0.95 * shipped);
@@ -31,7 +33,7 @@ public sealed class TheFistBankGuardsTests(ITestOutputHelper output)
     {
         var rows = new ConcurrentBag<(CwFist Fist, int Right)>();
 
-        Parallel.ForEach(CwFistBank.All, new ParallelOptions { MaxDegreeOfParallelism = 3 }, fist => rows.Add((fist, TheCwSurveyTests.Fist(fist).Right ?? 0)));
+        Parallel.ForEach(CwFistBank.All, new ParallelOptions { MaxDegreeOfParallelism = 8 }, fist => rows.Add((fist, TheCwSurveyTests.Fist(fist).Right ?? 0)));
 
         foreach (var (ratio, shipped) in Shipped)
         {

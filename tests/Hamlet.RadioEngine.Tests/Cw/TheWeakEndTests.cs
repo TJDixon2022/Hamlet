@@ -581,6 +581,7 @@ public sealed class TheWeakEndTests(ITestOutputHelper output)
     /// The owner's ruling on HM-DEC-295, 2026-10-27: the sequence reader ships on and reads the four 84 of 84; they hold at 84 less one.
     /// HM-DEC-304 (work instruction 599, the owner's ruling of 2026-11-06): the learned reader ships on and reads the four 83 of 84, 20,
     /// 21, 21 and 21; they hold at 83, its own figure, which is the floor this test already had.
+    /// **Restated by HM-DEC-308** (work instruction 604, the owner's ruling of 2026-12-22): DeepCW ships on and reads all four whole, held at 84.
     /// </remarks>
     [Fact]
     public void TheWeakCqsReadAtHalfOrBetter()
@@ -610,7 +611,7 @@ public sealed class TheWeakEndTests(ITestOutputHelper output)
         }
 
         output.WriteLine($"total {total} of 84");
-        Assert.True(total >= 83, $"the four read {total} of 84");
+        Assert.True(total >= 84, $"the four read {total} of 84");
     }
 
     /// <remarks>
@@ -646,6 +647,7 @@ public sealed class TheWeakEndTests(ITestOutputHelper output)
     /// its own shaping at its own level, read through the chain as it ships. Nothing prints in the 20 s: no letter whose last mark
     /// ends after the CQ's last key-up. **Restated by HM-DEC-304** (work instruction 599, the owner's ruling of 2026-11-06): the learned
     /// reader ships on and prints one letter in the four 20 s, an `E` 25.1 s into the 18 WPM CQ's file; the four together hold at one.
+    /// **Restated by HM-DEC-308** (work instruction 604, the owner's ruling of 2026-12-22): DeepCW ships on and prints none, held at none.
     /// </remarks>
     [Fact]
     public void NothingPrintsInTheSilenceAfterAWeakStation()
@@ -687,7 +689,7 @@ public sealed class TheWeakEndTests(ITestOutputHelper output)
             printed += after.Count;
         }
 
-        Assert.True(printed <= 1, $"{printed} letters printed in the silences after the four, over the learned reader's one");
+        Assert.True(printed == 0, $"{printed} letters printed in the silences after the four, over DeepCW's none");
     }
 
     /// <summary>One file's row.</summary>

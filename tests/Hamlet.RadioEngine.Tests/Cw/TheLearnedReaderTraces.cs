@@ -24,7 +24,7 @@ public sealed class TheLearnedReaderTraces(ITestOutputHelper output)
     [Fact]
     public void TheTexts()
     {
-        using var on = CwRules.Choose(CwRules.LearnedReader);
+        using var on = CwRules.Off(CwRules.DeepCw);
         var ken = TheRecordingsScoreboardTests.ReadLive(CwWildHands.Recording).Letters;
 
         Write("KEN 0-120 s: `" + Between(ken, 0, 120) + "`");
@@ -52,7 +52,7 @@ public sealed class TheLearnedReaderTraces(ITestOutputHelper output)
     [Fact]
     public void TheEmptyRows()
     {
-        using var on = CwRules.Choose(CwRules.LearnedReader);
+        using var on = CwRules.Off(CwRules.DeepCw);
 
         foreach (var recording in new[] { "cw-2026-10-08-121324", "cw-2026-10-08-121357", "cw-2026-10-08-121414" })
         {
@@ -66,7 +66,7 @@ public sealed class TheLearnedReaderTraces(ITestOutputHelper output)
     [Fact]
     public void TheHands()
     {
-        using var on = CwRules.Choose(CwRules.LearnedReader);
+        using var on = CwRules.Off(CwRules.DeepCw);
         var audio = WavAudio.Read(TheOwnersRecordingReadsTests.Wav(CwWildHands.Recording));
         var (pitch, width) = TheRecordingsScoreboardTests.RadioState(CwWildHands.Recording);
         var (letters, _) = CwWildHands.Read(audio.Samples, audio.SampleRate, pitch, width, []);
@@ -88,10 +88,10 @@ public sealed class TheLearnedReaderTraces(ITestOutputHelper output)
     public void TheQuickMeasure()
     {
         var rows = new System.Collections.Concurrent.ConcurrentBag<(Fixtures.CwWildHand Hand, TheCwSurveyTests.Row Row)>();
-        using var on = CwRules.Choose(CwRules.LearnedReader);
+        using var on = CwRules.Off(CwRules.DeepCw);
         var rules = CwRules.Current;
 
-        Parallel.ForEach(Fixtures.CwWildBank.All, new ParallelOptions { MaxDegreeOfParallelism = 3 }, hand =>
+        Parallel.ForEach(Fixtures.CwWildBank.All, new ParallelOptions { MaxDegreeOfParallelism = 8 }, hand =>
         {
             using var here = CwRules.Use(rules);
 
@@ -124,7 +124,7 @@ public sealed class TheLearnedReaderTraces(ITestOutputHelper output)
     [Fact]
     public void TheBoardRows()
     {
-        using var on = CwRules.Choose(CwRules.LearnedReader);
+        using var on = CwRules.Off(CwRules.DeepCw);
         var board = TheRecordingsScoreboardTests.Score(limits: false);
 
         foreach (var s in board.Stretches)
@@ -149,7 +149,7 @@ public sealed class TheLearnedReaderTraces(ITestOutputHelper output)
     [Fact]
     public void TheFixtures()
     {
-        using var on = CwRules.Choose(CwRules.LearnedReader);
+        using var on = CwRules.Off(CwRules.DeepCw);
         var root = CwFixtures.Folder;
 
         foreach (var wav in Directory.GetFiles(Path.Combine(root, "synthetic-cq"), "*.wav").Order())
@@ -173,11 +173,11 @@ public sealed class TheLearnedReaderTraces(ITestOutputHelper output)
     [Fact]
     public void TheGuards()
     {
-        using var on = CwRules.Choose(CwRules.LearnedReader);
+        using var on = CwRules.Off(CwRules.DeepCw);
         var rules = CwRules.Current;
         var fists = new System.Collections.Concurrent.ConcurrentBag<(Fixtures.CwFist Fist, int Right)>();
 
-        Parallel.ForEach(Fixtures.CwFistBank.All, new ParallelOptions { MaxDegreeOfParallelism = 3 }, fist =>
+        Parallel.ForEach(Fixtures.CwFistBank.All, new ParallelOptions { MaxDegreeOfParallelism = 8 }, fist =>
         {
             using var here = CwRules.Use(rules);
 
@@ -262,7 +262,7 @@ public sealed class TheLearnedReaderTraces(ITestOutputHelper output)
 
         double Time(bool on)
         {
-            using var chosen = on ? CwRules.Choose(CwRules.LearnedReader) : CwRules.Off(CwRules.LearnedReader);
+            using var chosen = on ? CwRules.Off(CwRules.DeepCw) : CwRules.Off(CwRules.LearnedReader);
             var process = System.Diagnostics.Process.GetCurrentProcess();
             var cpu = process.TotalProcessorTime;
 
@@ -329,32 +329,6 @@ public sealed class TheLearnedReaderTraces(ITestOutputHelper output)
         Write(string.Create(Inv, $"the twelve-plus-three {board.Score}: {board.Total} of {board.OutOf}, {board.Wrong} wrong, {board.Invented} invented; first `{board.FirstReads}`; letters in silences {board.SilencePrints.Count}"));
         Counts("the twelve-plus-three", twelve);
 
-        // The fist bank: every hand read as the survey reads it and aligned to the text it sent, as the bank's rows score it.
-        var rules = CwRules.Current;
-        var fists = new System.Collections.Concurrent.ConcurrentBag<(Fixtures.CwFist Fist, List<Judged> Letters)>();
-
-        Parallel.ForEach(Fixtures.CwFistBank.All, new ParallelOptions { MaxDegreeOfParallelism = 3 }, fist =>
-        {
-            using var here = CwRules.Use(rules);
-            var audio = Fixtures.CwFistBank.Audio(fist);
-            var (letters, _) = TheRecordingsScoreboardTests.ReadLive(audio.Samples, audio.SampleRate, 600, 500);
-            var marks = TheRecordingsScoreboardTests.MarksOf(TheRecordingsScoreboardTests.Text(letters), Fixtures.CwFistBank.Text);
-
-            fists.Add((fist, letters.Select((l, i) => new Judged(l.Probability, RightOf(marks[i]))).ToList()));
-        });
-
-        Counts("the fist bank, every row", fists.SelectMany(f => f.Letters).ToList());
-
-        foreach (var ratio in Fixtures.CwFistBank.Ratios)
-        {
-            Counts(string.Create(Inv, $"  the fist bank row {ratio:0.0}"), fists.Where(f => f.Fist.Ratio == ratio).SelectMany(f => f.Letters).ToList());
-        }
-
-        var w1aw = TheW1awTableTests.Score();
-
-        Write(string.Create(Inv, $"W1AW {w1aw.Score}: {w1aw.Right} of {w1aw.OutOf}, {w1aw.Wrong} wrong, {w1aw.Invented} invented"));
-        Counts("W1AW", w1aw.Stretches.Where(s => s.Stretch.Confidence >= TheRecordingsScoreboardTests.Confidence.Medium).SelectMany(Of).ToList());
-
         // The two real hands against the draft truth, as the survey scores them: a `?` matches anything and is not scored.
         var hands = WavAudio.Read(TheOwnersRecordingReadsTests.Wav(CwWildHands.Recording));
         var (pitch, width) = TheRecordingsScoreboardTests.RadioState(CwWildHands.Recording);
@@ -403,5 +377,41 @@ public sealed class TheLearnedReaderTraces(ITestOutputHelper output)
 
             Write(string.Create(Inv, $"  {low:0.0}-{high:0.0} | {twelve.Count(j => j.Right == true && In(j))} | {twelve.Count(j => j.Right == false && In(j))}"));
         }
+    }
+
+    /// <remarks>The same count on the fist bank, apart so that the parts run side by side.</remarks>
+    [Fact]
+    public void TheDimmingLineOnTheFistBank()
+    {
+        // The fist bank: every hand read as the survey reads it and aligned to the text it sent, as the bank's rows score it.
+        var rules = CwRules.Current;
+        var fists = new System.Collections.Concurrent.ConcurrentBag<(Fixtures.CwFist Fist, List<Judged> Letters)>();
+
+        Parallel.ForEach(Fixtures.CwFistBank.All, new ParallelOptions { MaxDegreeOfParallelism = 8 }, fist =>
+        {
+            using var here = CwRules.Use(rules);
+            var audio = Fixtures.CwFistBank.Audio(fist);
+            var (letters, _) = TheRecordingsScoreboardTests.ReadLive(audio.Samples, audio.SampleRate, 600, 500);
+            var marks = TheRecordingsScoreboardTests.MarksOf(TheRecordingsScoreboardTests.Text(letters), Fixtures.CwFistBank.Text);
+
+            fists.Add((fist, letters.Select((l, i) => new Judged(l.Probability, RightOf(marks[i]))).ToList()));
+        });
+
+        Counts("the fist bank, every row", fists.SelectMany(f => f.Letters).ToList());
+
+        foreach (var ratio in Fixtures.CwFistBank.Ratios)
+        {
+            Counts(string.Create(Inv, $"  the fist bank row {ratio:0.0}"), fists.Where(f => f.Fist.Ratio == ratio).SelectMany(f => f.Letters).ToList());
+        }
+    }
+
+    /// <remarks>The same count on W1AW.</remarks>
+    [Fact]
+    public void TheDimmingLineOnW1aw()
+    {
+        var w1aw = TheW1awTableTests.Score();
+
+        Write(string.Create(Inv, $"W1AW {w1aw.Score}: {w1aw.Right} of {w1aw.OutOf}, {w1aw.Wrong} wrong, {w1aw.Invented} invented"));
+        Counts("W1AW", w1aw.Stretches.Where(s => s.Stretch.Confidence >= TheRecordingsScoreboardTests.Confidence.Medium).SelectMany(Of).ToList());
     }
 }

@@ -149,6 +149,21 @@ public sealed class TheDeepReaderTests
         Assert.Equal("CQ CQ DE W1AW W1AWK", text);
     }
 
+    /// <remarks>DeepCW is on by default, the owner's ruling of 2026-12-22, and nothing is chosen here.</remarks>
+    [Fact]
+    public void ItShipsOn() => Assert.True(CwRules.On(CwRules.DeepCw), "DeepCW is not on by default");
+
+    /// <remarks>
+    /// **THE SWITCH BACK IS ONE LINE** (work instruction 604, task 4): with it the owner's first recording reads what it read under HM-DEC-304.
+    /// </remarks>
+    [Fact]
+    public void TheSwitchBackBringsTheOldTextBack()
+    {
+        using var back = CwRules.Off(CwRules.DeepCw);
+
+        Assert.Equal("FER CHAT<BT> BEST 7V 73 <SK> KC4ZP DE WA", TheRecordingsScoreboardTests.TheFirst());
+    }
+
     /// <remarks>On, through the chain: every letter carries its elements, its time, its pitch and the net's probability.</remarks>
     [Fact]
     public void OnItPrintsThroughTheChain()

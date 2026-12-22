@@ -570,12 +570,14 @@ public sealed class TheRecordingsScoreboardTests
     /// `DEWA` as one unreadable letter. **Restated again by HM-DEC-304** (work instruction 599, the owner's ruling of 2026-11-06): the
     /// learned reader ships on and the first recording reads as it reads it, `FER` whole, `C HAT` run together, the `G` of `KC4ZGP`
     /// lost and `DEWA` read as `DE WA`: 26 of its 27 letters. It was `FF C HAT<BT> BEST 7V 73 <SK> KC4ZGP ■` under the sequence reader.
+    /// **Restated by HM-DEC-308** (work instruction 604, the owner's ruling of 2026-12-22): DeepCW ships on and reads all 27 letters, `C HAT` apart as
+    /// the hand sent it. It was `FER CHAT<BT> BEST 7V 73 <SK> KC4ZP DE WA` under the learned reader.
     /// </summary>
-    internal const string FirstRecordingReads = "FER CHAT<BT> BEST 7V 73 <SK> KC4ZP DE WA";
+    internal const string FirstRecordingReads = "FER C HAT<BT> BEST 7V 73 <SK> KC4ZGP DEWA";
 
     /// <summary>
     /// Letters printed in a silence of two seconds or more, at most (the owner's ruling on HM-DEC-295): the one on 221502, a letter
-    /// whose last two marks the reader laid 340 ms into a pause. Restated by HM-DEC-304 at the learned reader's 11 (was 1).
+    /// whose last two marks the reader laid 340 ms into a pause. Restated by HM-DEC-304 at the learned reader's 11 (was 1). DeepCW prints 11 as well (HM-DEC-308), not the same ones, so it stands.
     /// </summary>
     internal const int SilencePrintsAllowed = 11;
 

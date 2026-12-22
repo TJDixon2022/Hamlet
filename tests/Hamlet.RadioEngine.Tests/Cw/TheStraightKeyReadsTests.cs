@@ -470,6 +470,7 @@ public sealed class TheStraightKeyReadsTests(ITestOutputHelper output)
     /// <remarks>
     /// **EVERY STRAIGHT-KEY HAND READS 48 OF 60** (the owner's ruling on HM-DEC-285, 2026-10-20): with the short dah on by default
     /// the 1.7, 2.0 and 2.5 hands at each of the three seeds read 60 of 60 at the ship; each is held at 48.
+    /// Under DeepCW (HM-DEC-308) all nine read 60 of 60; the owner's floor of 48 stands.
     /// </remarks>
     [Fact]
     public void EveryHandReadsFortyEight()

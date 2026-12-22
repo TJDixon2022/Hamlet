@@ -195,10 +195,10 @@ internal static class CwRules
     /// **DEEPCW READS** (work instruction 604, HM-DEC-308): a published net, DeepCW, reads the audio (<see cref="CwDeepReader"/>), and every
     /// letter printed is its own; the learned reader hears the same audio for the prosigns' names, the panel's pitch and speed and the light
     /// (<see cref="CwDeepPrinter"/>). It needs <see cref="LearnedReader"/> on, and under a CW pitch of 450 Hz the learned reader prints
-    /// instead. Off, nothing of it runs.
+    /// instead. Off, nothing of it runs. **On by default**, the owner's ruling of 2026-12-22; the switch back is one line,
+    /// <see cref="Off"/> of this, and the learned reader then prints what it printed before.
     /// </summary>
     public const string DeepCw = "DeepCW";
-
 
     /// <summary>Every rule kept, in the order the work instruction names them.</summary>
     /// <remarks>
@@ -221,7 +221,7 @@ internal static class CwRules
     /// The rules that ship off, built and measured and not taken: off unless a test chooses one on this thread with
     /// <see cref="Choose"/> (work instruction 565).
     /// </summary>
-    public static readonly IReadOnlySet<string> OffByDefault = new HashSet<string>(StringComparer.Ordinal) { BetweenClusters, StraddleSplit, GridStepsAside, HoldWaitsAndFits, FollowsTheFade, HeldLaneMarksAreItsStations, BankFinds, Columns, GapLearning, DeepCw };
+    public static readonly IReadOnlySet<string> OffByDefault = new HashSet<string>(StringComparer.Ordinal) { BetweenClusters, StraddleSplit, GridStepsAside, HoldWaitsAndFits, FollowsTheFade, HeldLaneMarksAreItsStations, BankFinds, Columns, GapLearning };
 
     [ThreadStatic]
     private static HashSet<string>? _chosen;

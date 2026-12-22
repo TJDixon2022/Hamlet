@@ -180,7 +180,7 @@ public sealed class TheCwSurveyTests(ITestOutputHelper output)
         // How long each group's reads took, a read's own thread being busy throughout, for the report (work instruction 592, section 5).
         var seconds = new System.Collections.Concurrent.ConcurrentDictionary<string, double>(StringComparer.Ordinal);
 
-        Parallel.ForEach(jobs, new ParallelOptions { MaxDegreeOfParallelism = 3 }, job =>
+        Parallel.ForEach(jobs, new ParallelOptions { MaxDegreeOfParallelism = 8 }, job =>
         {
             try
             {
@@ -604,7 +604,7 @@ public sealed class TheCwSurveyTests(ITestOutputHelper output)
         sb.AppendLine();
         sb.AppendLine("Run again with: `timeout 1800 dotnet test tests/Hamlet.RadioEngine.Tests/Hamlet.RadioEngine.Tests.csproj --filter \"FullyQualifiedName~TheCwSurveyTests.EveryRecordingInTheTree\"` (it writes this file).");
         sb.AppendLine();
-        sb.AppendLine("Rerun: 2026-11-06, work instruction 599, HM-DEC-304: *learned reader on*, every figure in this file read with `CwRules.LearnedReader` as it now ships, on: the learned reader, second model, is what Hamlet reads with. The sequence reader, now off, read the boards at 308 and 2101 and the wild bank at 2859.");
+        sb.AppendLine("Rerun: 2026-12-22, work instruction 604, HM-DEC-308: *DeepCW on*, every figure in this file read with `CwRules.DeepCw` as it now ships, on. The learned reader, now behind that switch, read the boards at 286 and 2128 and the wild bank at 3271.");
         sb.AppendLine();
         sb.AppendLine("**The yardstick.** Score is letters right less wrong less invented, as on the boards. Invented is a letter over no keying on the board's keying map of the same audio; silence is a letter printed inside a silence of two seconds or more on that map. Where a file carries no truth, its read stands beside the earlier read in its sheet or its `.json`, scored by nothing, with the stray-letter figure: lone `E T I A N M` printed as words, per ten seconds.");
         sb.AppendLine();
