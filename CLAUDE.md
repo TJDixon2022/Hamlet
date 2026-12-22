@@ -72,7 +72,7 @@ on stale rules and will do so confidently.
 |---|---|
 | `ANNUNCIATOR.md` | **How status is reported to the panel** — the two files, the six status fields, and when a session writes them. Summarized inline in §13, because a companion file is read only if something points at it (HM-DEC-132) |
 | `PROJECT_CARD.md` | **Standing facts, measured and quoted rather than composed**: where the repository is, what it can do to the physical world, the ratings it may never infer, the commands, and the prime directive verbatim from §0.0 (HM-DEC-131) |
-| `PROJECT_STATUS.md` | **Volatile state, written at each state transition and at no other time**: who must act next, what is measured, and what is being assumed while nobody has ruled (HM-DEC-131) |
+| `PROJECT_STATUS.md` | **Volatile state, written by `tools\standard\status.ps1` and never by hand** (§13.2): what is running, who must act next, and what is moving (HM-DEC-131, HM-DEC-132) |
 | `SHACK_FACTS.md` | **Standing ground truth about the operator's own station.** Read before writing a word about the radio's menus; a fact here outranks any inference a session draws from its own reading (HM-DEC-093) |
 | `SESSION_PROTOCOL.md` | **How a work unit is scoped and how a session reports.** The four-part test for what a session may record itself, the three mandatory report headings, and the phase discipline (§12, HM-DEC-096) |
 | `OPEN_ISSUES.md` | Questions, with owner and severity |
@@ -1479,7 +1479,9 @@ automatically and a companion file is read only if something points at it.
 `PROJECT_CARD.md` — standing facts, five lines, **changed only by ruling**:
 `PROJECT`, `ONE_LINE`, `REPO_PATH`, `REMOTE`, `TRUNK`.
 
-`PROJECT_STATUS.md` — volatile state, **overwritten whole**, six lines:
+`PROJECT_STATUS.md` — volatile state. **`tools\standard\status.ps1` writes it and nobody types it** (process change
+PC-001, `STANDARD_RULES.md` §3). The fields below are what they mean; the script fills `UPDATED` and `MACHINE` itself
+and keeps the lines it does not own:
 
 | Field | Values |
 |---|---|
@@ -1499,6 +1501,13 @@ line with `#`. Prose goes below a `---`; nothing reads it.
 does not.
 
 ### 13.2 When a session writes — supersedes HM-DEC-131 on the triggers
+
+**With the script, at every trigger below.** It commits the file alone and pushes it; `-End` puts the report and the
+last status in the one `report: unit <n> <outcome>` commit. By hand only where the script itself fails, and the report
+says so.
+
+    tools\standard\status.ps1 -Write -State EXECUTING -Unit "<n> - <title>" -Task "<n of m>" -Note "<what is moving>"
+    tools\standard\status.ps1 -End <complete|blocked|failed|stopped> -Unit <n> -Report output.md -Note "<one line>"
 
 - when it starts work
 - at each phase boundary
@@ -1545,7 +1554,7 @@ missing the closing line `ANNUNCIATOR.md` already required of it.
   prompt without its gate is defective too, because the failure it prevents is one
   the session cannot detect from inside.
 - **A defective order does not excuse the session.** It writes the status on
-  §13.2's triggers regardless, reports the missing line in section one, and gets
+  §13.2's triggers with §13.2's script regardless, reports the missing line in section one, and gets
   on with the work.
 - Nothing here changes what is written. HM-DEC-132's five triggers and six fields
   stand exactly as §13.1 and §13.2 have them.

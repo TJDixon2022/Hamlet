@@ -1,6 +1,9 @@
 # -*- coding: utf-8 -*-
 """Write PROJECT_STATUS.md, the header the annunciator reads.
 
+A UNIT DOES NOT USE THIS. Since process change PC-001 every status is written by
+tools/standard/status.ps1, which also commits and pushes it.
+
 WHY THIS EXISTS RATHER THAN write-status.bat
 
     That script writes six lines -- STATE, PHASE, BALL, NEXT_PASTE, UPDATED,

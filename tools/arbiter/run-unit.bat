@@ -760,9 +760,9 @@ rem ============================================================
 >>"%PROMPT%" echo.
 >>"%PROMPT%" echo Status cadence, for this and every session:
 >>"%PROMPT%" echo.
->>"%PROMPT%" echo After each task, before starting the next, update PROJECT_STATUS.md per
->>"%PROMPT%" echo CLAUDE.md - STATE, TASK: n of m, BALL, UPDATED from the clock, and
->>"%PROMPT%" echo NOTE saying what is moving inside the task, not restating the task name.
+>>"%PROMPT%" echo Never type a status by hand. After each task, before starting the next, run
+>>"%PROMPT%" echo tools\standard\status.ps1 -Write -State EXECUTING -Unit "%UNIT%" -Task "n of m"
+>>"%PROMPT%" echo -Note "what is moving inside the task, not the task name".
 >>"%PROMPT%" echo.
 >>"%PROMPT%" echo Do the same every ten minutes while a task is running.
 >>"%PROMPT%" echo.
@@ -780,7 +780,7 @@ rem  them, carried where it works rather than edited into their file.
 >>"%PROMPT%" echo whether any of it bears on A or B. Complete, blocked, failed or stopped early are
 >>"%PROMPT%" echo all reported the same way and there is no exit that leaves the file
 >>"%PROMPT%" echo unwritten. If you are stopping with tasks remaining, name them and
->>"%PROMPT%" echo say why in section 1.
+>>"%PROMPT%" echo say why in section 1. Then end the unit with tools\standard\status.ps1 -End.
 goto :eof
 
 rem ============================================================

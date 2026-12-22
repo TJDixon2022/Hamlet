@@ -41,7 +41,8 @@ TRUNK: main
 what makes the off-trunk check possible — without it the panel can see the branch
 but cannot say whether it is the wrong one.
 
-**`PROJECT_STATUS.md` — volatile state.** Overwritten whole. Eight lines:
+**`PROJECT_STATUS.md` — volatile state.** Written by `tools\standard\status.ps1`, never by hand (process change PC-001;
+`STANDARD_RULES.md` §3 is the contract). These are the fields and what they mean:
 
 ```
 STATE: PREPARING_PROMPT | ANSWERING_QUESTIONS | EXECUTING | COMPLETED | BLOCKED
@@ -125,6 +126,11 @@ lamp that will tell you if it did not.
 
 ## When a Code session writes
 
+Every write below is made with the script, which reads the PC and the clock, commits the file alone and pushes it:
+
+    tools\standard\status.ps1 -Write -State EXECUTING -Unit "<n> - <title>" -Task "<n of m>" -Note "<what is moving>"
+    tools\standard\status.ps1 -End <complete|blocked|failed|stopped> -Unit <n> -Report output.md -Note "<one line>"
+
 - **when it has verified the gate**, before any task — `TASK: 0 of m`, `NOTE`
   saying preflight. Phases are numbered from 1, so nought means *gate checked,
   nothing started*. Without this the window shows the previous run while a
@@ -171,7 +177,7 @@ meaningless.
 >    at its head, say so in your report and state where you placed the row.
 > 3. Write `PROJECT_CARD.md` — measure `REPO_PATH`, `REMOTE` and `TRUNK` from git;
 >    take `ONE_LINE` from this project's own `CLAUDE.md` header.
-> 4. Write `PROJECT_STATUS.md` from measurement, now, before you report.
+> 4. Write `PROJECT_STATUS.md` with `tools\standard\status.ps1 -Write`, now, before you report.
 >
 > Commit and push to trunk. Report in four sections: what you did, what the owner
 > should expect, what to do next, what is blocking.
@@ -210,7 +216,7 @@ is what makes it happen.**
 
 **Every Claude Code prompt ends with this block**, in the prompt's own text —
 not as a reference to a file, because a reference is the thing that did not
-work. It is `CLAUDE_CODE.md` §6 verbatim:
+work. `CLAUDE_CODE.md` §6 has the whole prompt; its status lines are:
 
 > ```
 > PROJECT: <name>
@@ -218,9 +224,9 @@ work. It is `CLAUDE_CODE.md` §6 verbatim:
 >
 > Status cadence, for this and every session:
 >
-> After each task, before starting the next, update PROJECT_STATUS.md per
-> CLAUDE.md — STATE, TASK: n of m, BALL, UPDATED from the clock, and
-> NOTE saying what is moving inside the task, not restating the task name.
+> Never type a status by hand. After each task, before starting the next, run
+> tools\standard\status.ps1 -Write -State EXECUTING -Unit "<n> - <title>"
+> -Task "<n> of <m>" -Note "<what is moving inside the task, not its name>".
 >
 > Do the same every ten minutes while a task is running.
 > 

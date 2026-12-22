@@ -2,6 +2,10 @@
 rem ============================================================
 rem  write-status.bat  -  write PROJECT_STATUS.md, CLAUDE.md 13.1
 rem
+rem  A UNIT DOES NOT USE THIS. Since process change PC-001 every
+rem  status is written by tools\standard\status.ps1, which also
+rem  commits and pushes it. Kept for the arbiter's older tools.
+rem
 rem  THIS IS NOW A SHIM. It forwards to tools\write-status.py and
 rem  keeps no copy of the answer.
 rem
@@ -67,6 +71,8 @@ echo.
 echo Optional, after NOTE:  --prompt N  --rules-at "HM-DEC-nnn (date)"
 echo.
 echo UPDATED is read from the clock and is not an argument.
+echo.
+echo A unit writes its status with tools\standard\status.ps1, not this.
 echo.
 echo NOTE: this script's OLD five-argument form
 echo   write-status.bat STATE PHASE BALL NEXT_PASTE "NOTE"
