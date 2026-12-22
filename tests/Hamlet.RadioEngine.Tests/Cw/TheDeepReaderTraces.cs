@@ -237,4 +237,38 @@ public sealed class TheDeepReaderTraces(ITestOutputHelper output)
 
         output.WriteLine($"{recording}: {word} looked for in {letters.Count} letters");
     }
+
+    /// <remarks>
+    /// Work instruction 605: what waiting for the check readings adds to a letter, in seconds of audio, over the hands and one minute of W1AW;
+    /// and one thread's own time for a second of audio with everything running in step.
+    /// </remarks>
+    [Fact]
+    public void TheWaitAndTheCostOfTheChecks()
+    {
+        var waits = new List<double>();
+        var asked = 0L;
+
+        foreach (var recording in new[] { "cw-2026-10-02-200157", "cw-2026-10-03-143951", "cw-2026-10-03-221745", "cw-2026-10-08-121414" })
+        {
+            var audio = WavAudio.Read(TheOwnersRecordingReadsTests.Wav(recording));
+            var clock = Stopwatch.StartNew();
+            var off = TheCheckReadingsTests.PrintAt(audio.Samples, false, null, out _, audio.SampleRate);
+            var alone = clock.Elapsed.TotalSeconds;
+
+            clock.Restart();
+
+            var on = TheCheckReadingsTests.PrintAt(audio.Samples, true, null, out var printer, audio.SampleRate);
+            var all = clock.Elapsed.TotalSeconds;
+            var seconds = audio.Samples.Length / (double)audio.SampleRate;
+
+            asked += printer.LettersUnchecked;
+
+            // The last letters come out together at the end of the recording and waited for nothing.
+            waits.AddRange(off.Zip(on).Where(p => p.First.PrintedAt < seconds - 5).Select(p => p.Second.PrintedAt - p.First.PrintedAt));
+            output.WriteLine(string.Create(Inv, $"{recording}: {on.Count} letters, {on.Count(l => l.Letter.Confidence == CwConfidence.Low)} dimmed; COST a second of audio {alone / seconds:0.000} s without, {all / seconds:0.000} s with"));
+        }
+
+        waits.Sort();
+        output.WriteLine(string.Create(Inv, $"WAIT added over {waits.Count} letters: middle {waits[waits.Count / 2]:0.00} s, mean {waits.Average():0.00} s, nine in ten under {waits[waits.Count * 9 / 10]:0.00} s, longest {waits[^1]:0.00} s; printed without an answer {asked}"));
+    }
 }

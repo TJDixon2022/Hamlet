@@ -16,6 +16,9 @@ internal readonly record struct CwDeepLetter(string Text, double Seconds, double
 {
     /// <summary>Whether this is a word space.</summary>
     public bool IsSpace => Text == MorseAlphabet.WordGap;
+
+    /// <summary>The two letters a joined prosign was read as and when each starts; null on any other.</summary>
+    public IReadOnlyList<(string Text, double Seconds)>? Of { get; init; }
 }
 
 /// <summary>
@@ -117,6 +120,14 @@ internal sealed class CwDeepReader
         _resampler = new CwRationalResampler(sampleRate, NetRate, passHz: 1200, stopHz: 1600);
         _originSeconds = originSeconds;
     }
+
+    /// <summary>Creates a reader that hears its audio played <paramref name="times"/> / <paramref name="over"/> as fast, its clock running with it from nought.</summary>
+    /// <param name="sampleRate">The rate of the audio it will be pushed.</param>
+    /// <param name="times">The speed, its upper number.</param>
+    /// <param name="over">The speed, its lower number.</param>
+    public CwDeepReader(int sampleRate, int times, int over)
+        // Both rates and both edges times the lower number, so a rate the speed does not divide stays whole.
+        => _resampler = new CwRationalResampler(sampleRate * times, NetRate * over, passHz: 1200.0 * over, stopHz: 1600.0 * over);
 
     /// <summary>The letters and spaces committed and not yet taken, oldest first.</summary>
     public List<CwDeepLetter> Committed { get; } = [];

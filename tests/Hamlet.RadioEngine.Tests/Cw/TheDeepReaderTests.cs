@@ -264,7 +264,7 @@ public sealed class TheDeepReaderTests
         => string.Join(' ', string.Concat(letters).Split(' ', StringSplitOptions.RemoveEmptyEntries));
 
     // A call at 18 words a minute and 650 Hz over quiet noise, with a second before it and two after.
-    private static float[] Call(int rate)
+    internal static float[] Call(int rate, string text = "CQ CQ DE W1AW W1AW K")
     {
         const double Dit = 1.2 / 18;
         var random = new Random(604);
@@ -284,7 +284,7 @@ public sealed class TheDeepReaderTests
             }
         }
 
-        foreach (var letter in "CQ CQ DE W1AW W1AW K")
+        foreach (var letter in text)
         {
             if (letter == ' ')
             {

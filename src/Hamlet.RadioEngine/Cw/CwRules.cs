@@ -200,6 +200,13 @@ internal static class CwRules
     /// </summary>
     public const string DeepCw = "DeepCW";
 
+    /// <summary>
+    /// **THE CHECK READINGS SAY WHICH LETTERS TO DOUBT** (work instruction 605, HM-DEC-309): the same sound read at two more speeds
+    /// (<see cref="CwCheckReadings"/>), and a letter DeepCW prints dims where either does not have it. Read when DeepCW is built; off,
+    /// nothing of it runs and a letter dims under one half as before.
+    /// </summary>
+    public const string CheckReadings = "the check readings";
+
     /// <summary>Every rule kept, in the order the work instruction names them.</summary>
     /// <remarks>
     /// **THREE RULES EARNED THEIR PLACE; TEN LEFT THE TREE** (work instruction 541, HM-DEC-245): of the thirteen work
@@ -221,7 +228,7 @@ internal static class CwRules
     /// The rules that ship off, built and measured and not taken: off unless a test chooses one on this thread with
     /// <see cref="Choose"/> (work instruction 565).
     /// </summary>
-    public static readonly IReadOnlySet<string> OffByDefault = new HashSet<string>(StringComparer.Ordinal) { BetweenClusters, StraddleSplit, GridStepsAside, HoldWaitsAndFits, FollowsTheFade, HeldLaneMarksAreItsStations, BankFinds, Columns, GapLearning };
+    public static readonly IReadOnlySet<string> OffByDefault = new HashSet<string>(StringComparer.Ordinal) { BetweenClusters, StraddleSplit, GridStepsAside, HoldWaitsAndFits, FollowsTheFade, HeldLaneMarksAreItsStations, BankFinds, Columns, GapLearning, CheckReadings };
 
     [ThreadStatic]
     private static HashSet<string>? _chosen;

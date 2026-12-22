@@ -168,7 +168,7 @@ internal sealed class CwDeepRules
         {
             _prosigns.RemoveAt(named);
 
-            return Print(printed, first with { Text = prosign, Probability = Math.Min(first.Probability, second.Probability), EndSeconds = second.EndSeconds }, 2);
+            return Print(printed, first with { Text = prosign, Probability = Math.Min(first.Probability, second.Probability), EndSeconds = second.EndSeconds, Of = [(first.Text, first.Seconds), (second.Text, second.Seconds)] }, 2);
         }
 
         return learnedFinal > second.Seconds + JoinSeconds && Print(printed, first, 1);

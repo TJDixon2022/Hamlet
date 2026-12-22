@@ -110,6 +110,9 @@ public sealed record CwCharacter(
     /// </remarks>
     public double? NetProbability { get; init; }
 
+    /// <summary>The rule that dimmed this letter, a stable token of <see cref="CwDimming"/>; null where a net did not dim it (work instruction 605).</summary>
+    public string? DimmedBy { get; init; }
+
     /// <summary>True when this is the gap between two words rather than a character.</summary>
     public bool IsWordGap => Text == MorseAlphabet.WordGap;
 

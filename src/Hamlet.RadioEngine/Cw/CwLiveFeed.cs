@@ -84,6 +84,9 @@ public sealed class CwLiveFeed : IDisposable
         _decoder = decoder ?? throw new ArgumentNullException(nameof(decoder));
         _detector = detector ?? throw new ArgumentNullException(nameof(detector));
         _clock = clock ?? Stopwatch.GetTimestamp;
+
+        // The check readings cost more than the reading itself, so live they never hold the chain up (work instruction 605).
+        _detector.CheckInBackground();
     }
 
     /// <summary>The source listened to, or null.</summary>

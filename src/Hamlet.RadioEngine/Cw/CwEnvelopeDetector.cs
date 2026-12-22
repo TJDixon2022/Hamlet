@@ -342,6 +342,31 @@ public sealed class CwEnvelopeDetector
     /// </summary>
     public CwReaderInForce ReaderInForce => Volatile.Read(ref _readerInForce);
 
+    /// <summary>What dims a letter now, and why that rule (work instruction 605, §8.1). Safe to read from any thread.</summary>
+    public CwDimming DimmingInForce => _deep?.Dimming ?? CwDimming.NotDeepCw;
+
+    /// <summary>Letters DeepCW printed by the old line because the check readings had no answer in time, since it was last built.</summary>
+    public long LettersUnchecked => _deep?.LettersUnchecked ?? 0;
+
+    /// <summary>The check readings, for a test; null where they do not run.</summary>
+    internal CwCheckReadings? Checks => _deep?.Checks;
+
+    private bool _checksInBackground;
+
+    /// <summary>Do the check readings on work of their own, as live listening does; once called it stays (work instruction 605).</summary>
+    internal void CheckInBackground()
+    {
+        lock (_gate)
+        {
+            _checksInBackground = true;
+
+            if (Checks is { } checks)
+            {
+                checks.InBackground = true;
+            }
+        }
+    }
+
     private CwReaderInForce _readerInForce = CwReaderInForce.Grid;
 
     /// <summary>The learned reader, for a test; null with its switch off, where it is never built.</summary>
@@ -1778,6 +1803,12 @@ public sealed class CwEnvelopeDetector
             var deepReads = learnedReads && CwRules.On(CwRules.DeepCw);
 
             _deep = deepReads && pitchHz >= CwDeepPrinter.LeastPitchHz ? _deep ?? new CwDeepPrinter(SampleRate, _samplesSeen / (double)SampleRate) : null;
+
+            if (_checksInBackground && Checks is { } checks)
+            {
+                checks.InBackground = true;
+            }
+
             _sequence = fromRig && !learnedReads ? new CwSequenceReader(SampleRate, low, high) : null;
             Volatile.Write(
                 ref _readerInForce,

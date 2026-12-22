@@ -530,6 +530,7 @@ public sealed class CwLearnedReader
             {
                 Stage = CwReadingStage.Settled,
                 NetProbability = score,
+                DimmedBy = score >= 0.5 ? null : CwDimming.UnderHalf,
             },
             Marks = [new CwMark(0, from, to, pitch, levelDb, levelDb) { Keyed = true, Stood = true }],
         });

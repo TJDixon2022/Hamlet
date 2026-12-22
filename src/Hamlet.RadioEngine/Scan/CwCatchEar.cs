@@ -546,6 +546,9 @@ public sealed class CwCatchEar : IDisposable
                 gate.RunRead += (c, run) => _letters.Add(new CatchLetter(run[^1].ToSeconds, c.Text));
             }
 
+            // The ear keeps the text and never how sure it was, so the check readings do not run for it (work instruction 605).
+            using var noChecks = CwRules.Off(CwRules.CheckReadings);
+
             // **THE PASSBAND IS THE RADIO'S**, read as the app reads it on every scope tick: its CW pitch and filter in CW, the
             // whole band otherwise. Without a view of the radio, the pitch and width the ear was given.
             if (_radio?.Invoke() is { } state)
