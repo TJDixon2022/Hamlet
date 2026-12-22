@@ -327,6 +327,23 @@ public sealed class CwEnvelopeDetector
     // The learned reader (work instruction 597): built only with CwRules.LearnedReader on, and then the sequence reader is not.
     private CwLearnedReader? _learned;
 
+    // When the learned reader's first sample was heard, on this detector's clock.
+    private double _learnedOriginSeconds;
+
+    // DeepCW (work instruction 604): built only with CwRules.DeepCw and CwRules.LearnedReader on and the radio's CW pitch where it hears.
+    private CwDeepPrinter? _deep;
+
+    /// <summary>Whether DeepCW prints: its letters carry the time they were sent on this detector's clock, and print seconds after it.</summary>
+    internal bool DeepReads => _deep is not null;
+
+    /// <summary>
+    /// **WHICH READER PRINTS, AND WHY** (work instruction 604, §0.0.1): for the record, the capture sheet and the <c>cw_listen</c> row.
+    /// Safe to read from any thread.
+    /// </summary>
+    public CwReaderInForce ReaderInForce => Volatile.Read(ref _readerInForce);
+
+    private CwReaderInForce _readerInForce = CwReaderInForce.Grid;
+
     /// <summary>The learned reader, for a test; null with its switch off, where it is never built.</summary>
     internal CwLearnedReader? Learned => _learned;
 
@@ -348,7 +365,7 @@ public sealed class CwEnvelopeDetector
         {
             if (_learned is { } learned)
             {
-                return learned.Take(final);
+                return _deep is { } deep ? deep.Take(learned, _learnedOriginSeconds, final) : learned.Take(final);
             }
 
             return SequenceReading ? _sequence!.Take(final) : [];
@@ -1750,8 +1767,25 @@ public sealed class CwEnvelopeDetector
             // **ONE READER PRINTS** (work instruction 597): the net hears the audio before any pitch or lane, so a new passband does not restart it.
             var learnedReads = fromRig && CwRules.On(CwRules.LearnedReader);
 
+            if (_learned is null)
+            {
+                _learnedOriginSeconds = _samplesSeen / (double)SampleRate;
+            }
+
             _learned = learnedReads ? _learned ?? new CwLearnedReader(SampleRate) : null;
+
+            // **DEEPCW PRINTS WHERE IT CAN HEAR** (work instruction 604): it hears nothing under 400 Hz, so under a CW pitch of 450 the learned reader prints.
+            var deepReads = learnedReads && CwRules.On(CwRules.DeepCw);
+
+            _deep = deepReads && pitchHz >= CwDeepPrinter.LeastPitchHz ? _deep ?? new CwDeepPrinter(SampleRate, _samplesSeen / (double)SampleRate) : null;
             _sequence = fromRig && !learnedReads ? new CwSequenceReader(SampleRate, low, high) : null;
+            Volatile.Write(
+                ref _readerInForce,
+                _deep is not null ? CwReaderInForce.DeepCw
+                    : deepReads ? CwReaderInForce.LearnedPitchTooLow
+                    : learnedReads ? CwReaderInForce.Learned
+                    : fromRig ? CwReaderInForce.Sequence
+                    : CwReaderInForce.Grid);
             _bankLane = null;
             _held.Clear();
             _pausedAt.Clear();
@@ -1872,6 +1906,7 @@ public sealed class CwEnvelopeDetector
             var columns = ColumnsFinding;
             var sequence = SequenceReading;
             var learned = _learned;
+            var deep = _deep;
 
             foreach (var s in samples)
             {
@@ -1904,6 +1939,7 @@ public sealed class CwEnvelopeDetector
                 {
                     // **THE LEARNED READER** (work instruction 597): the audio as it arrives, before any pitch, lane or mark.
                     learned.Push(s);
+                    deep?.Push(s);
                 }
                 else
                 {

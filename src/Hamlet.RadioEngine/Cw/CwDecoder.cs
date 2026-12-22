@@ -133,6 +133,15 @@ public sealed class CwDecoder
     internal Func<CwLearnedReader?>? Learned { get; set; }
 
     /// <summary>
+    /// Whether the detector's letters are DeepCW's, which print seconds after they were sent (work instruction 604); null where no detector
+    /// is wired.
+    /// </summary>
+    internal Func<bool>? DeepReads { get; set; }
+
+    // What was heard while nothing might be decoded, so that a letter sent then is not printed later.
+    private readonly CwOwnSending _ownSending = new();
+
+    /// <summary>
     /// **THE PITCH THE PANEL SAYS IT IS DECODING AT** (work instruction 598, task 3): the learned reader's letters' median pitch where it
     /// reads, the printed sender's (<see cref="RunsPrintingHz"/>) otherwise. The detector still follows <see cref="RunsPrintingHz"/> alone.
     /// </summary>
@@ -312,7 +321,7 @@ public sealed class CwDecoder
     {
         // **THE AUDIO CLOCK A SETTLED CHARACTER'S `At` IS READ ON** (work instruction 480 task 3): every sample handed
         // here, suspended or not.
-        Interlocked.Add(ref _samplesHeard, chunk.Samples.Length);
+        var heard = Interlocked.Add(ref _samplesHeard, chunk.Samples.Length);
 
         // **THE TAP STILL TAKES IT.** A capture is the raw evidence of what arrived at the sound card, and audio the
         // operator made himself is part of that (§0.0.1). What it does not do is reach the gate.
@@ -328,6 +337,7 @@ public sealed class CwDecoder
         if (drop)
         {
             _suspendedChunks++;
+            _ownSending.Add((heard - chunk.Samples.Length) / (double)chunk.SampleRate, heard / (double)chunk.SampleRate);
         }
 
         PullRuns(drop);
@@ -341,7 +351,7 @@ public sealed class CwDecoder
         // **THE SEQUENCE READER** (work instruction 588): the audio is over, so everything it holds is committed.
         if (CwRules.On(CwRules.SequenceReader) && SequenceSymbols is { } sequence)
         {
-            var symbols = sequence(true);
+            var symbols = MayPrint(sequence(true));
 
             if (!(DecodingSuspended || DigitalMode) && symbols.Count > 0)
             {
@@ -395,7 +405,7 @@ public sealed class CwDecoder
         // feed nothing; what it committed is taken, and dropped while nothing may be decoded.
         if (CwRules.On(CwRules.SequenceReader) && SequenceSymbols is { } sequence)
         {
-            var symbols = sequence(false);
+            var symbols = MayPrint(sequence(false));
 
             if (!drop && symbols.Count > 0)
             {
@@ -422,6 +432,9 @@ public sealed class CwDecoder
             _runs.Read(batch);
         }
     }
+
+    private IReadOnlyList<CwSymbol> MayPrint(IReadOnlyList<CwSymbol> symbols)
+        => symbols.Count > 0 && DeepReads?.Invoke() == true ? _ownSending.Without(symbols) : symbols;
 
     // What the gate lets out, counted as it reaches the screen.
     private void Emit(CwCharacter c)

@@ -78,6 +78,9 @@ public sealed class CwChain : IDisposable
 
         // **THE PANEL READS THE LEARNED READER WHERE IT READS** (work instruction 598, task 3): its pitch and letter rate.
         decoder.Learned = () => detector.Learned;
+
+        // **AND WHETHER DEEPCW PRINTS** (work instruction 604): its letters come late, so the operator's own are dropped by when they were sent.
+        decoder.DeepReads = () => detector.DeepReads;
     }
     /// <summary>
     /// **THE PASSBAND IS THE RADIO'S, READ, OR THE WHOLE BAND** (work instruction 476): in CW or CW-R the radio's own CW

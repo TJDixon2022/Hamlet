@@ -28,6 +28,9 @@
   <!-- The learned CW reader's net, copied beside the engine and loaded once (work instruction 597). -->
   <ItemGroup>
     <Content Include="Cw\Model\cwnet.onnx" CopyToOutputDirectory="PreserveNewest" />
+    <!-- DeepCW's model, and the MIT license it travels under (work instruction 604). -->
+    <Content Include="Cw\Model\deepcw.onnx" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Cw\Model\DEEPCW_LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <!-- The FT8 decoder, built over steps 1 to 6 of this phase as a library with

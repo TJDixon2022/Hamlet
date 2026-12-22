@@ -1,0 +1,169 @@
+using System.Diagnostics;
+using System.Globalization;
+using System.Text;
+using Hamlet.RadioEngine.Audio;
+using Hamlet.RadioEngine.Cw;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Hamlet.RadioEngine.Tests.Cw;
+
+/// <summary>
+/// **UNIT 604'S QUICK MEASURE**: DeepCW against its reference's texts, on the boards, and what it costs. Each asserts nothing and none is on a line.
+/// </summary>
+[Trait("Category", "Survey")]
+public sealed class TheDeepReaderTraces(ITestOutputHelper output)
+{
+    private static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
+
+    private static List<string[]> Expected()
+        => File.ReadAllLines(Path.Combine(CwFixtures.Folder, "..", "deepcw", "deepcw-expected.csv")).Skip(1).Where(l => l.Length > 0).Select(Cells).ToList();
+
+    private static string[] Cells(string line)
+    {
+        var cells = new List<StringBuilder> { new() };
+        var quoted = false;
+
+        foreach (var c in line)
+        {
+            if (c == '"')
+            {
+                quoted = !quoted;
+            }
+            else if (c == ',' && !quoted)
+            {
+                cells.Add(new StringBuilder());
+            }
+            else
+            {
+                cells[^1].Append(c);
+            }
+        }
+
+        return cells.Select(c => c.ToString()).ToArray();
+    }
+
+    private static string Printed(string recording)
+    {
+        var (pitch, width) = TheRecordingsScoreboardTests.RadioState(recording);
+        var audio = WavAudio.Read(TheOwnersRecordingReadsTests.Wav(recording));
+
+        return TheRecordingsScoreboardTests.ReadLive(audio.Samples, audio.SampleRate, pitch, width).Text;
+    }
+
+    private void Compare(Func<string, bool> which)
+    {
+        using var on = CwRules.Choose(CwRules.DeepCw);
+        var rules = CwRules.Current;
+        var rows = new System.Collections.Concurrent.ConcurrentDictionary<string, string>();
+        var expected = Expected().Where(e => which(e[0])).ToList();
+
+        Parallel.ForEach(expected, new ParallelOptions { MaxDegreeOfParallelism = 3 }, e =>
+        {
+            using var here = CwRules.Use(rules);
+
+            rows[e[0]] = Printed(e[0]);
+        });
+
+        foreach (var e in expected)
+        {
+            var have = rows[e[0]];
+
+            output.WriteLine(have == e[2] ? $"{e[0]}: the same, {have.Length} characters" : $"{e[0]}: DIFFERS{Environment.NewLine}  engine    `{have}`{Environment.NewLine}  reference `{e[2]}`");
+        }
+    }
+
+    /// <remarks>The seventeen short recordings against the reference's text.</remarks>
+    [Fact]
+    public void TheExpectedShort() => Compare(r => !r.StartsWith("w1aw", StringComparison.Ordinal));
+
+    /// <remarks>W1AW's four pieces against the reference's text.</remarks>
+    [Fact]
+    public void TheExpectedW1aw() => Compare(r => r.StartsWith("w1aw", StringComparison.Ordinal));
+
+    /// <remarks>The twelve-plus-three by stretch, the first recording, the silences and the noise, with the reader now shipped or DeepCW chosen.</remarks>
+    [Fact]
+    public void TheBoard()
+    {
+        using var on = CwRules.Choose(CwRules.DeepCw);
+        var board = TheRecordingsScoreboardTests.Score();
+
+        foreach (var s in board.Stretches)
+        {
+            output.WriteLine(string.Create(Inv, $"{s.Stretch.Recording} {s.Stretch.From:0.#}-{s.Stretch.To:0.#} s @{s.Stretch.PitchHz:0} ({s.Stretch.Confidence}): {s.Right} of {s.ReferenceLetters}, {s.Wrong} wrong, {s.Invented} invented, spaces {s.Spaces.Right} of {s.Spaces.OfReference} +{s.Spaces.Added} `{s.PrintedText}` against `{s.Stretch.Reference}`"));
+        }
+
+        foreach (var (recording, letters) in board.Unassigned)
+        {
+            output.WriteLine($"in no stretch, {recording}: `{letters}`");
+        }
+
+        output.WriteLine(string.Create(Inv, $"TWELVE {board.Score}: {board.Total} of {board.OutOf}, {board.Wrong} wrong, {board.Invented} invented; spaces {board.SpacesRight} of {board.SpacesOutOf}, {board.SpacesAdded} added; first `{board.FirstReads}`; silences {board.SilencePrints.Count}"));
+
+        foreach (var (recording, quiet, l) in board.SilencePrints)
+        {
+            output.WriteLine(string.Create(Inv, $"  silence {recording} {quiet.From:0.0}-{quiet.To:0.0}: `{l.Text}` {l.From:0.00}-{l.Seconds:0.00} s, {l.PitchHz:0} Hz, {l.Probability:0.000}"));
+        }
+
+        foreach (var (recording, letters) in board.InventedBy.Where(i => i.Value.Count > 0))
+        {
+            output.WriteLine($"  invented {recording}: " + string.Join(", ", letters.Select(l => string.Create(Inv, $"`{l.Text}` {l.From:0.00}-{l.Seconds:0.00} s {l.PitchHz:0} Hz"))));
+        }
+
+        foreach (var n in board.Noise)
+        {
+            output.WriteLine($"  {n.What}: `{n.Reads}`");
+        }
+    }
+
+    /// <remarks>W1AW's four pieces on their own table.</remarks>
+    [Fact]
+    public void TheW1aw()
+    {
+        using var on = CwRules.Choose(CwRules.DeepCw);
+        var w1aw = TheW1awTableTests.Score();
+
+        output.WriteLine(string.Create(Inv, $"W1AW {w1aw.Score}: {w1aw.Right} of {w1aw.OutOf}, {w1aw.Wrong} wrong, {w1aw.Invented} invented"));
+
+        foreach (var s in w1aw.Stretches.Where(s => s.Right < s.ReferenceLetters || s.Wrong > 0))
+        {
+            output.WriteLine(string.Create(Inv, $"  {s.Stretch.Recording} {s.Stretch.From:0.#}-{s.Stretch.To:0.#}: {s.Right} of {s.ReferenceLetters}, {s.Wrong} wrong; spaces {s.Spaces.Right} of {s.Spaces.OfReference} +{s.Spaces.Added}"));
+        }
+    }
+
+    /// <remarks>One thread's own time for a second of audio: the learned reader alone, and both together.</remarks>
+    [Fact]
+    public void TheCost()
+    {
+        var audio = WavAudio.Read(TheOwnersRecordingReadsTests.Wav("cw-2026-10-08-121414"));
+        var seconds = audio.Samples.Length / (double)audio.SampleRate;
+
+        double Time(bool deep)
+        {
+            var learned = new CwLearnedReader(audio.SampleRate);
+            var printer = new CwDeepPrinter(audio.SampleRate, 0);
+            var clock = Stopwatch.StartNew();
+
+            foreach (var sample in audio.Samples)
+            {
+                learned.Push(sample);
+
+                if (deep)
+                {
+                    printer.Push(sample);
+                }
+            }
+
+            _ = deep ? printer.Take(learned, 0, true) : learned.Take(true);
+
+            return clock.Elapsed.TotalSeconds / seconds;
+        }
+
+        Time(true);
+
+        for (var i = 0; i < 3; i++)
+        {
+            output.WriteLine(string.Create(Inv, $"COST a second of audio: the learned reader alone {Time(false):0.0000} s, both {Time(true):0.0000} s"));
+        }
+    }
+}

@@ -36,7 +36,7 @@ public sealed class CwLearnedReader
 
     // How far back from the frame that named it a letter's span reaches, and how far past it.
     private const double SpanBackSeconds = 0.6;
-    private const double SpanOnSeconds = 0.04;
+    internal const double SpanOnSeconds = 0.04;
 
     // The output alphabet, index 1 on (spec section 3); index 0 is the CTC blank.
     private const string Alphabet = " !&(+,./0123456789=?ABCDEFGHIJKLMNOPQRSTUVWXYZ";
@@ -184,6 +184,9 @@ public sealed class CwLearnedReader
     /// space anywhere in its argmax: it follows the keying a run at a time, once a second, where the committed stream is two seconds behind.
     /// </summary>
     public bool Lit => Volatile.Read(ref _lit) != 0;
+
+    /// <summary>No letter still to come is named before this second (work instruction 604: a prosign pair waits for it).</summary>
+    internal double FinalToSeconds => (_committedUpTo * SamplesPerOutputFrame / (double)NetRate) - _delaySeconds;
 
     /// <summary>What was committed since the last call.</summary>
     /// <param name="final">True where the audio is over and everything is committed.</param>
