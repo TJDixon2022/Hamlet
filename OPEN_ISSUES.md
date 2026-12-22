@@ -4,6 +4,21 @@ Questions with owner and severity. `owner` is who must act next. Format in
 `CLAUDE.md` §3.
 
 ---
+id: HM-OPEN-094
+status: open
+owner: claude
+raised: 2026-12-21
+severity: slows
+blocks: a red test on neither line. It hides whether the tuning scanner's dwell hears anything
+refs: tests/Hamlet.RadioEngine.Tests/Scan/ScannerEndToEndTests.cs (ADwellReachesTheDecoderAndTheVerdictCarriesItsConfidence), unit 603
+---
+
+`ADwellReachesTheDecoderAndTheVerdictCarriesItsConfidence` fails: the dwell hears nothing.
+
+It fails at the same line on a clean copy of `9d60fb1`, before unit 603. The cause was not looked for. Left alone
+under `CLAUDE.md` 12.6.
+
+---
 id: HM-OPEN-093
 status: open
 owner: claude
