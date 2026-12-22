@@ -6,8 +6,8 @@ WORK_INSTRUCTION: 603 - the CW Stop unkeys, and a scan leaves the dial alone whi
 BALL: code
 NEXT_PASTE: none
 RULES_AT: HM-DEC-307 (2026-12-21)
-UPDATED: 2026-12-21T23:21:05-05:00
-NOTE: Task 5 - T-21 pushed; building 1.13.288, then the eight named test classes (step 0 of 15 min)
+UPDATED: 2026-12-21T23:26:45-05:00
+NOTE: Task 5 - named classes 123 of 124, the one failure is older than this unit; app line running (step 0 of 8 min)
 MACHINE: LABMACHINE
 
 ---
