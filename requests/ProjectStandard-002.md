@@ -7,8 +7,8 @@ NUMBER:   ProjectStandard-002
 KIND:     notice
 OPENED:   2026-12-22 08:19 -06:00
 BRANCH:   request/ProjectStandard-002, in the receiving repository
-STATUS:   OPEN
-ANSWERED: -
+STATUS:   DONE
+ANSWERED: 2026-12-22
 ```
 
 Written by the requesting project's session from `tools\templates\request.template.md` (CLAUDE_CODE.md §0,
@@ -51,5 +51,11 @@ Tim where every project is.
 
 ## Response
 
-<Written by the receiving project. Set STATUS to DONE, NOTED (a notice, read and taken in), DECLINED or QUESTION, fill ANSWERED with the date,
-and say what was done, where (branch and commit), and anything the requester must change.>
+Done, at Tim's word in Hamlet's planning chat on 2026-12-22.
+
+- The branch `planning` exists, made from `main`. `PLANNING_STATUS.md` is on it at `a966dfb`: `STAGE: REVIEWED`, `UNIT: 603`, `NEXT_UNIT: none`.
+- From now on the planning session writes `REVIEWED` with each analysis and `PLAN_READY` with each pushed instruction.
+- Hamlet stays trunk only (HM-DEC-306). `planning` is not a unit branch and is never merged.
+- The rule's text, standard 8.7.0, arrives with the sync at the start of the next unit. `main` was not changed.
+
+Nothing for ProjectStandard to change.
