@@ -1,6 +1,6 @@
 PROJECT: Hamlet
-STAGE: REVIEWED
+STAGE: PLAN_READY
 UNIT: 603
-NEXT_UNIT: none
-NEEDS_TIM: whether the next unit puts the DeepCW reader into Hamlet in place of its own CW reader
-UPDATED: 2026-12-22T10:40:21-05:00
+NEXT_UNIT: 604
+NEEDS_TIM: paste the unit 604 prompt into Claude Code
+UPDATED: 2026-12-22T10:58:27-05:00
