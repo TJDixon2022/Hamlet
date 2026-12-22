@@ -407,6 +407,8 @@ guard: the random carrier prints at 20 of 20 seeds, reported and not a condition
 | 599 ruled | 2026-11-06 | 302 of 353 | 13 | 3 | **286** | 11 | 70 of 110, 4 added | *learned reader on - shipped*: the owner's ruling of 2026-11-06, HM-DEC-304; the learned reader, second model, is what Hamlet reads with, and the board is held at the figures it reads, KM3STU 55 of 65; the first recording reads `FER CHAT<BT> BEST 7V 73 <SK> KC4ZP DE WA`; the random carrier reported. Under the sequence reader, now off, 308 |
 | 600 | 2026-11-07 | 302 of 353 | 13 | 3 | **286** | 11 | 70 of 110, 4 added | *probability plumbed - unchanged* (HM-DEC-305): the net's probability travels with each learned letter to the board, which keeps it beside its right/wrong; nothing printed changed, KM3STU 55 of 65, the first recording 26 of 27; the dimming line measured below |
 | 604 ruled | 2026-12-22 | 327 of 353 | 17 | 13 | **297** | 11 | 87 of 110, 7 added | *DeepCW on - shipped*: the owner's ruling of 2026-12-22, HM-DEC-308; a published net, DeepCW, is what Hamlet reads with, and the board is held at the figures it reads, KM3STU 64 of 65; the first recording reads all 27, `FER C HAT<BT> BEST 7V 73 <SK> KC4ZGP DEWA`; the random carrier reported. Wrong and invented rise with it, from 13 and 3. Under the learned reader, now behind the switch, 286 |
+| 605 task 3 | 2026-12-22 | 327 of 353 | 17 | 13 | **297** | 11 | 87 of 110, 7 added | *check readings on* (HM-DEC-309): nothing printed moves; dimmed 3 wrong and 0 right, from none of either, and 1 of the 11 in silences |
+| 605 task 4 | 2026-12-22 | 329 of 354 | 16 | 13 | **300** | 11 | 87 of 109, 7 added | *a reference corrected, not Hamlet*: `H RD` to `HARD` on `221745`. The dimmed `A` it lacked is now right, so dimmed 2 wrong and 1 right. With the 14 rows of `docs\unit605-references.md` taken it would read 320; none is |
 
 ### The dimming line (work instruction 600, HM-DEC-305)
 
@@ -547,6 +549,7 @@ high and 25 medium, 2151 letters, all totalled.
 | 599 ruled | 2026-11-06 | **2128** | 2132 of 2151 | 4 | 0 | 402 of 440, 3 added | *learned reader on - shipped*: the owner's ruling of 2026-11-06, HM-DEC-304; the table held at the figures the learned reader reads. Under the sequence reader, now off, 2101 |
 | 600 | 2026-11-07 | **2128** | 2132 of 2151 | 4 | 0 | 402 of 440, 3 added | *probability plumbed - unchanged* (HM-DEC-305): at one half 2 letters under, both right; 2131 right and 4 wrong at or over |
 | 604 ruled | 2026-12-22 | **2133** | 2141 of 2151 | 8 | 0 | 438 of 440, 4 added | *DeepCW on - shipped*: the owner's ruling of 2026-12-22, HM-DEC-308; the table held at the figures DeepCW reads. Under the learned reader 2128 |
+| 605 task 4 | 2026-12-22 | **2135** | 2142 of 2151 | 7 | 0 | 438 of 440, 4 added | *a reference corrected, not Hamlet*: `MIKROWAVE` to `MICROWAVE` in `piece-04`. Check readings on (HM-DEC-309), nothing printed moved: dimmed 1 wrong and 0 right, from none |
 
 **The fist bank** (work instruction 580, HM-DEC-284): ninety-six hands with a truth, every dah over dit of 1.6, 2.0, 2.5 and 3.0 at 10, 15, 20 and 25 WPM, 5, 10 and 20 dB, flat and fading, generated at test time from their recipes (`tests\Hamlet.RadioEngine.Tests\Cw\Fixtures\CwFistBank.cs`) and read by the survey as a group of its own, its matrices in `docs\cw-survey-2026-10-09.md` under `The fist bank`. A yardstick, not yet a guard.
 
@@ -622,6 +625,7 @@ Work instruction 592, HM-DEC-296. Two real hands on `cw-2026-10-19-141708`, scor
 | 599, *learned reader on - shipped* (HM-DEC-304) | 2026-11-06 | 51 of 76 | 19 | 0 | 7 of 16, 2 added | 124 of 144 | 12 | 0 | 34 of 40, 1 added |
 | 600, *probability plumbed - unchanged* (HM-DEC-305) | 2026-11-07 | 51 of 76 | 19 | 0 | 7 of 16, 2 added | 124 of 144 | 12 | 0 | 34 of 40, 1 added |
 | 604, *DeepCW on - shipped* (HM-DEC-308) | 2026-12-22 | 50 of 76 | 22 | 0 | 7 of 16, 5 added | 127 of 144 | 9 | 6 | 34 of 40, 6 added |
+| 605, *check readings on* (HM-DEC-309) | 2026-12-22 | 50 of 76 | 22 | 0 | 7 of 16, 5 added | 127 of 144 | 9 | 6 | 34 of 40, 6 added |
 
 ## Wild bank
 

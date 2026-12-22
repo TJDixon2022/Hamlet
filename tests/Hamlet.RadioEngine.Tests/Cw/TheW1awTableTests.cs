@@ -24,7 +24,7 @@ public sealed class TheW1awTableTests(ITestOutputHelper output)
     /// 41 s of piece 2, a run of dahs neither read can part, after K; the `E` and the `TEA` sent between `AS` and `BT`, which the
     /// two reads do not agree on; and the Y the piece boundary cuts between pieces 3 and 4. Corrected to English: QSA DI to QST
     /// DE, 2026EISSUE, the unread 13, ATD to AND (both reads lost N's dit), TSE to THE, ATTACS, INTNR ASE to INCREASE (both reads
-    /// part C), IEIGHER, BANDS with its period, WI to W at the end. MIKROWAVE is kept: both reads hear a K.
+    /// part C), IEIGHER, BANDS with its period, WI to W at the end. MICROWAVE was written MIKROWAVE until work instruction 605: the sound holds the four marks of a C.
     /// </summary>
     internal static readonly Stretch[] Stretches =
     [
@@ -60,7 +60,7 @@ public sealed class TheW1awTableTests(ITestOutputHelper output)
         new("w1aw-2026-10-07/piece-03", 600, 261.42, 283.38, "<BT> NOW 30 WPM <BT> HUNDREDS OF KILOMETERS. IF YOU CAN OPERATE", Confidence.Medium, 0, 0, 0, string.Empty),
         new("w1aw-2026-10-07/piece-03", 600, 283.41, 299.87, "NEXT TO ANOTHER STATION, PERHAPS AT A ROVER SITE,", Confidence.High, 0, 0, 0, string.Empty),
         new("w1aw-2026-10-07/piece-04", 600, 1.66, 23.71, "CAN COMPARE SIGNALS. THE NORTH EAST WEAK SIGNAL GROUP AND THE SAN", Confidence.High, 0, 0, 0, string.Empty),
-        new("w1aw-2026-10-07/piece-04", 600, 23.74, 48.50, "DIEGO MIKROWAVE GROUP GET TOGETHER TO COMPARE AND MEASURE STATIONS. IT IS", Confidence.Medium, 0, 0, 0, string.Empty),
+        new("w1aw-2026-10-07/piece-04", 600, 23.74, 48.50, "DIEGO MICROWAVE GROUP GET TOGETHER TO COMPARE AND MEASURE STATIONS. IT IS", Confidence.Medium, 0, 0, 0, string.Empty),
         new("w1aw-2026-10-07/piece-04", 600, 48.53, 76.36, "A CHANCE TO COMPARE MINIMUM DISCERNABLE SIGNAL AND TRANSMIT EFFECTIVE RADIATED POWER", Confidence.Medium, 0, 0, 0, string.Empty),
         new("w1aw-2026-10-07/piece-04", 600, 76.39, 97.00, "ERP TESTS ON 10 GHZ AND HIGHER BANDS. THESE TESTS REQUIRE SOME", Confidence.Medium, 0, 0, 0, string.Empty),
         new("w1aw-2026-10-07/piece-04", 600, 97.03, 120.84, "DEDICATED EQUIPMENT THAT MOST MICROWAVERS DON T HAVE. SO, WHAT CAN BE", Confidence.High, 0, 0, 0, string.Empty),
