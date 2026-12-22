@@ -1,13 +1,13 @@
 PROTOCOL: 2
 PROJECT: Hamlet
-STATE: EXECUTING
+STATE: COMPLETED
 TASK: 5 of 5
 WORK_INSTRUCTION: 604 - DeepCW is Hamlet's CW reader
-BALL: code
+BALL: tim
 NEXT_PASTE: none
-RULES_AT: HM-DEC-307 (2026-12-21)
-UPDATED: 2026-12-22T13:10:08-05:00
-NOTE: Task 5 - the engine line is running, the two long guards have passed (step 10 of 40 min)
+RULES_AT: HM-DEC-308 (2026-12-22)
+UPDATED: 2026-12-22T13:20:46-05:00
+NOTE: Unit 604 complete - DeepCW is Hamlet's CW reader, 297 from 286; two questions for Tim in output.md
 MACHINE: LABMACHINE
 
 ---
