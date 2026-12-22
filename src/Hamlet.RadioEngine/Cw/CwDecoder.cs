@@ -353,9 +353,9 @@ public sealed class CwDecoder
         {
             var symbols = MayPrint(sequence(true));
 
-            if (!(DecodingSuspended || DigitalMode) && symbols.Count > 0)
+            if (!(DecodingSuspended || DigitalMode))
             {
-                _runs.PrintSequence(symbols);
+                _runs.PrintSequence(symbols, HeardSeconds);
             }
 
             return;
@@ -407,9 +407,10 @@ public sealed class CwDecoder
         {
             var symbols = MayPrint(sequence(false));
 
-            if (!drop && symbols.Count > 0)
+            // With nothing to print the counts are still published, so a reading of the last seconds is of the last seconds.
+            if (!drop)
             {
-                _runs.PrintSequence(symbols);
+                _runs.PrintSequence(symbols, HeardSeconds);
             }
 
             return;
@@ -432,6 +433,8 @@ public sealed class CwDecoder
             _runs.Read(batch);
         }
     }
+
+    private double HeardSeconds => Interlocked.Read(ref _samplesHeard) / (double)SampleRate;
 
     private IReadOnlyList<CwSymbol> MayPrint(IReadOnlyList<CwSymbol> symbols)
         => symbols.Count > 0 && DeepReads?.Invoke() == true ? _ownSending.Without(symbols) : symbols;

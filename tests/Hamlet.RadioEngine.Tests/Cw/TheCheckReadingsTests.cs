@@ -233,6 +233,41 @@ public sealed class TheCheckReadingsTests(ITestOutputHelper output)
         Assert.Equal(CwDimming.Checks, chain.Detector.DimmingInForce);
     }
 
+    /// <remarks>
+    /// **THE RECORD COUNTS THEM AND NAMES THE RULE** (§8.1): the chain's own counts, which the capture sheet and the <c>cw_listen</c> row read,
+    /// hold every letter printed and every one dimmed. Before this unit they stood at nought while a net printed.
+    /// </remarks>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void TheCountsAreWhatPrinted(bool on)
+    {
+        using var rule = on ? CwRules.Choose(CwRules.CheckReadings) : CwRules.Off(CwRules.CheckReadings);
+        using var chain = new CwChain(Rate);
+        var audio = WavAudio.Read(TheOwnersRecordingReadsTests.Wav("cw-2026-10-03-143951"));
+        var printed = new List<CwCharacter>();
+
+        chain.Decoder.CharacterSettled += c => printed.AddRange(c.IsWordGap ? [] : [c]);
+        chain.Detector.SetPassband(500, 500);
+
+        for (var at = 0; at + 4800 <= audio.Samples.Length; at += 4800)
+        {
+            chain.Process(new AudioChunk(at, Rate, audio.Samples.AsSpan(at, 4800)));
+        }
+
+        chain.Decoder.Flush();
+
+        var shape = chain.Decoder.ShapeSide;
+
+        Assert.NotEmpty(printed);
+        Assert.Equal(printed.Count, shape.LettersPrinted);
+        Assert.Equal(printed.Count(c => c.DimmedBy == CwDimming.Unbacked), shape.LettersUnbacked);
+        Assert.Equal(printed.Count(c => c.DimmedBy == CwDimming.UnderHalf), shape.LettersUnderHalf);
+        Assert.Equal(on, shape.LettersUnbacked > 0);
+        Assert.InRange(shape.HeardSeconds, 29, 31);
+        Assert.Equal(on ? CwDimming.Checks : CwDimming.ChecksOff, chain.Detector.DimmingInForce);
+    }
+
     private static List<CwCharacter> Print(string recording, bool on, out CwDeepPrinter printer)
     {
         var audio = WavAudio.Read(TheOwnersRecordingReadsTests.Wav(recording));

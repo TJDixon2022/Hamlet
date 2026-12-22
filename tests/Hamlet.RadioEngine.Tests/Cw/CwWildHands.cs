@@ -135,7 +135,7 @@ internal static class CwWildHands
         gate.CharacterRead += c => space |= c.Text == MorseAlphabet.WordGap;
         gate.RunRead += (c, run) =>
         {
-            letters.Add(new Printed(run[^1].ToSeconds, run.Average(m => m.PitchHz), c.Text, space, gate.StationLines, run[0].FromSeconds, c.NetProbability));
+            letters.Add(new Printed(run[^1].ToSeconds, run.Average(m => m.PitchHz), c.Text, space, gate.StationLines, run[0].FromSeconds, c.NetProbability, c.Confidence != CwConfidence.High));
             space = false;
         };
 

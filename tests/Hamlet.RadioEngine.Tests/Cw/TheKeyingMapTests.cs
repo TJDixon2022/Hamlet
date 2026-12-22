@@ -117,7 +117,8 @@ public sealed class TheKeyingMapTests
 
         var levels = new double[pitches.Count][];
 
-        Parallel.For(0, pitches.Count, k =>
+        // Three at a time: each holds the whole recording twice over, a quarter of a gigabyte for five minutes (work instruction 605).
+        Parallel.For(0, pitches.Count, new ParallelOptions { MaxDegreeOfParallelism = 3 }, k =>
         {
             var i0 = new double[x.Length];
             var q0 = new double[x.Length];

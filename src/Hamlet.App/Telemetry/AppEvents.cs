@@ -1845,12 +1845,13 @@ public static class AppEvents
     /// <param name="weakStations">Whether the lane bank hands a weak station to the printer, the operator's setting (work instruction 571).</param>
     /// <param name="shadows">The shadows held in the last minute, each pitch, its share and the station it shadows, or null where nothing is listening (work instruction 573).</param>
     /// <param name="reader">Which reader's letters print and why, or null where nothing is listening (work instruction 604).</param>
+    /// <param name="dimming">What dims a letter now and why that rule, or null where nothing is listening (work instruction 605).</param>
     /// <remarks>
     /// The audio, every sender held with its pitch, shape, marks, whether it has qualified and which is printed, the letters
     /// printed, the light, and an automatic capture under way by its folder's name alone: no path, no text, no callsign
     /// (HM-DEC-018).
     /// </remarks>
-    public static void CwListen(ITelemetry? telemetry, CwListenSample sample, string? appVersion = null, int? passbandRebuilds = null, string? agc = null, string? agcSetBy = null, string? bank = null, bool? weakStations = null, string? shadows = null, CwReaderInForce? reader = null)
+    public static void CwListen(ITelemetry? telemetry, CwListenSample sample, string? appVersion = null, int? passbandRebuilds = null, string? agc = null, string? agcSetBy = null, string? bank = null, bool? weakStations = null, string? shadows = null, CwReaderInForce? reader = null, CwDimming? dimming = null)
         => telemetry?.Write(
             TelemetryCategory.Cw,
             "cw_listen",
@@ -1895,7 +1896,34 @@ public static class AppEvents
                 // Whose letters print and the stable reason it is that reader (work instruction 604, HM-DEC-308).
                 ["reader"] = reader?.Token,
                 ["readerReason"] = reader?.Reason,
+
+                // How many of those letters were dimmed, by which rule, and which rule is in force now (work instruction 605, HM-DEC-309).
+                ["lettersDimmed10s"] = sample.LettersUnbacked + sample.LettersUnderHalf,
+                ["dimmedByCheckReadings10s"] = sample.LettersUnbacked,
+                ["dimmedByProbability10s"] = sample.LettersUnderHalf,
+                ["dimming"] = dimming?.Token,
+                ["dimmingReason"] = dimming?.Reason,
             });
+
+    /// <summary>
+    /// The check readings had no answer in time for a letter, or were given up, so letters dim by the old line (work instruction 605, §8.1).
+    /// </summary>
+    /// <param name="telemetry">Sink, or null.</param>
+    /// <param name="reason">Why, a stable token.</param>
+    /// <param name="lettersUnchecked">Letters printed without an answer so far.</param>
+    /// <param name="dimming">What dims a letter now.</param>
+    public static void CwCheckReadingsMissed(ITelemetry? telemetry, string reason, long lettersUnchecked, CwDimming dimming)
+        => telemetry?.Write(
+            TelemetryCategory.Cw,
+            "cw_check_readings",
+            new Dictionary<string, object?>
+            {
+                ["outcome"] = "degraded",
+                ["reason"] = reason,
+                ["determinedBy"] = new Dictionary<string, object?> { ["lettersUnchecked"] = lettersUnchecked, ["stillReading"] = dimming == CwDimming.Checks },
+                ["dimming"] = dimming.Token,
+            },
+            TelemetryLevel.Warn);
 
     /// <summary>
     /// The operator kept a recording of what the decoder was hearing

@@ -17,7 +17,14 @@ public sealed record CwListenSample(
     IReadOnlyList<CwSenderStanding> Senders,
     long LettersPrinted,
     string Light,
-    string? CaptureUnderWay);
+    string? CaptureUnderWay)
+{
+    /// <summary>Of the letters printed in these ten seconds, how many the check readings dimmed (work instruction 605).</summary>
+    public long LettersUnbacked { get; init; }
+
+    /// <summary>Of the letters printed in these ten seconds, how many were dimmed under one half (work instruction 605).</summary>
+    public long LettersUnderHalf { get; init; }
+}
 
 /// <summary>
 /// **THE TELEMETRY SAYS WHAT IS HAPPENING, EVERY TEN SECONDS, WHILE LISTENING** (work instruction 549, task 3).
@@ -38,6 +45,8 @@ public sealed class CwListenSampler
     private DateTime _last = DateTime.MinValue;
     private double _lostMs;
     private long _letters;
+    private long _unbacked;
+    private long _underHalf;
 
     /// <summary>A sample, where ten seconds have passed since the last; null otherwise.</summary>
     /// <param name="nowUtc">The moment.</param>
@@ -67,10 +76,16 @@ public sealed class CwListenSampler
             shape.Senders,
             Math.Max(0, shape.LettersPrinted - _letters),
             light,
-            captureUnderWay);
+            captureUnderWay)
+        {
+            LettersUnbacked = Math.Max(0, shape.LettersUnbacked - _unbacked),
+            LettersUnderHalf = Math.Max(0, shape.LettersUnderHalf - _underHalf),
+        };
 
         _lostMs = audio.LostMilliseconds;
         _letters = shape.LettersPrinted;
+        _unbacked = shape.LettersUnbacked;
+        _underHalf = shape.LettersUnderHalf;
 
         return sample;
     }

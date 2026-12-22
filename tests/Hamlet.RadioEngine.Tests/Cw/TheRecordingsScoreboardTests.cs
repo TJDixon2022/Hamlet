@@ -122,7 +122,7 @@ public sealed class TheRecordingsScoreboardTests
     /// <summary>One letter the reader printed: when its last mark ended, its pitch, its text.</summary>
     /// <remarks><c>Probability</c> is the learned reader's own figure for the letter, <see cref="CwCharacter.NetProbability"/>, and null
     /// where the sequence reader printed it (work instruction 600, HM-DEC-305).</remarks>
-    internal readonly record struct Printed(double Seconds, double PitchHz, string Text, bool SpaceBefore = false, CwGapLines? Lines = null, double From = double.NaN, double? Probability = null);
+    internal readonly record struct Printed(double Seconds, double PitchHz, string Text, bool SpaceBefore = false, CwGapLines? Lines = null, double From = double.NaN, double? Probability = null, bool Dimmed = false);
 
     /// <summary>What the board's alignment made of one printed letter (work instruction 600): the same alignment the letters right and
     /// the wrong count are read from, kept per letter rather than summed.</summary>
@@ -227,7 +227,7 @@ public sealed class TheRecordingsScoreboardTests
         };
         gate.RunRead += (c, run) =>
         {
-            letters.Add(new Printed(run[^1].ToSeconds, run.Average(m => m.PitchHz), c.Text, space, gate.StationLines, run[0].FromSeconds, c.NetProbability));
+            letters.Add(new Printed(run[^1].ToSeconds, run.Average(m => m.PitchHz), c.Text, space, gate.StationLines, run[0].FromSeconds, c.NetProbability, c.Confidence != CwConfidence.High));
             space = false;
         };
 

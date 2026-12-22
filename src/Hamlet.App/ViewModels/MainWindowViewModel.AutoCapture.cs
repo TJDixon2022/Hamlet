@@ -148,13 +148,20 @@ public sealed partial class MainWindowViewModel
         AutoCaptureLine = auto.Line;
         AutoCaptureTip = auto.Tip;
 
+        // **THE CHECK READINGS FALLING BEHIND IS SAID ONCE** a listening session (work instruction 605).
+        if (_envelope is { } listening && !ReferenceEquals(listening, _checksMissedToldFor) && ChecksMissed(listening) is { } missed)
+        {
+            _checksMissedToldFor = listening;
+            AppEvents.CwCheckReadingsMissed(_telemetry, missed, listening.LettersUnchecked, listening.DimmingInForce);
+        }
+
         // **AND THE TELEMETRY SAYS WHAT IS HAPPENING, EVERY TEN SECONDS** (task 3).
         if (_liveFeed?.Continuity is { } audio
             && _listenSampler.Sample(now, audio, _decoder?.ShapeSide ?? CwShapeSideReading.Nothing, CwHearing.ShapeLightWords, auto.CaptureUnderWay) is { } sample)
         {
             var (agc, agcSetBy) = AgcForTheRecord();
 
-            AppEvents.CwListen(_telemetry, sample, AboutViewModel.AppVersion, _envelope?.PassbandRebuilds, agc, agcSetBy, _envelope?.BankLine(), WeakStationsOn, _envelope?.ShadowsLine(), _envelope?.ReaderInForce);
+            AppEvents.CwListen(_telemetry, sample, AboutViewModel.AppVersion, _envelope?.PassbandRebuilds, agc, agcSetBy, _envelope?.BankLine(), WeakStationsOn, _envelope?.ShadowsLine(), _envelope?.ReaderInForce, _envelope?.DimmingInForce);
         }
     }
 
@@ -175,6 +182,7 @@ public sealed partial class MainWindowViewModel
             $"clusters   {_decoder?.GapClustersLine ?? "nobody printed"}  (the printed sender's letter and word gap clusters and its word line, work instruction 565, and the dah over dit the gate measured, HM-DEC-285)",
             $"senders    {SendersForTheRecord(shape, _envelope)}",
             ReaderSheetLine(_envelope),
+            DimmedSheetLine(shape, _envelope),
             $"at start   {_sendersAtCaptureStart}",
             $"version    {AboutViewModel.AppVersion}",
             $"rebuilds   {(_envelope is { } env ? string.Create(CultureInfo.InvariantCulture, $"{env.PassbandRebuilds}  (times the detector rebuilt its passband since listening started)") : "not counted  (nothing is listening)")}",

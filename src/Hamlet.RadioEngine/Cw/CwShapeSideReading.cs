@@ -45,6 +45,12 @@ public sealed record CwShapeSideReading(
     /// <summary>How far back <see cref="LetterTimes"/> and <see cref="MarkTimes"/> reach, in seconds: two minutes.</summary>
     public const double KeptSeconds = 120;
 
+    /// <summary>Of the letters printed, how many were dimmed because the check readings did not have them (work instruction 605).</summary>
+    public long LettersUnbacked { get; init; }
+
+    /// <summary>Of the letters printed, how many were dimmed because the net's probability was under one half (work instruction 605).</summary>
+    public long LettersUnderHalf { get; init; }
+
     /// <summary>Nothing heard yet.</summary>
     public static CwShapeSideReading Nothing { get; } = new(double.NaN, double.NaN, double.NaN, 0, 0, 0, [], [], [], []);
 

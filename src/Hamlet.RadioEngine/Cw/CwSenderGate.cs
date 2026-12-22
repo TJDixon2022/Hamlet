@@ -286,6 +286,9 @@ public sealed class CwSenderGate
         _table.RunRead += (c, run) =>
         {
             _lettersPrinted++;
+            _lettersUnbacked += c.DimmedBy == CwDimming.Unbacked ? 1 : 0;
+            _lettersUnderHalf += c.DimmedBy == CwDimming.UnderHalf ? 1 : 0;
+
             if (c.Text == MorseAlphabet.Unreadable)
             {
                 _lettersUnreadable++;
@@ -303,6 +306,8 @@ public sealed class CwSenderGate
     private readonly List<double> _unreadableTimes = new();
     private long _lettersPrinted;
     private long _lettersUnreadable;
+    private long _lettersUnbacked;
+    private long _lettersUnderHalf;
     private long _marksStood;
     private double _heard = double.NaN;
 
@@ -369,7 +374,7 @@ public sealed class CwSenderGate
                 _letterTimes.ToArray(),
                 _markTimes.ToArray(),
                 _unreadableTimes.ToArray(),
-                senders));
+                senders) { LettersUnbacked = _lettersUnbacked, LettersUnderHalf = _lettersUnderHalf });
     }
 
     // A sender qualifies on two keyed runs of two marks or more, two kinds seen, and its own letter gaps shown: the first test
@@ -471,7 +476,12 @@ public sealed class CwSenderGate
     /// word ends go to the table as the gate's do, and nothing of the gate judges them.
     /// </summary>
     /// <param name="symbols">The symbols the sequence reader committed.</param>
-    internal void PrintSequence(IReadOnlyList<CwSymbol> symbols) => _table.Take(symbols);
+    /// <param name="heardSeconds">Where the decoder's clock stands, so the counts are published as they are when the gate reads marks (work instruction 605).</param>
+    internal void PrintSequence(IReadOnlyList<CwSymbol> symbols, double heardSeconds)
+    {
+        _table.Take(symbols);
+        Publish(heardSeconds);
+    }
 
     /// <summary>Take the marks called since the last batch, and end every run whose gap has passed.</summary>
     /// <param name="batch">The marks and the detector's clock.</param>

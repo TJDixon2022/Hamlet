@@ -86,7 +86,7 @@ public sealed class TheDeepReaderTraces(ITestOutputHelper output)
     public void TheBoard()
     {
         using var on = CwRules.Choose(CwRules.DeepCw);
-        var board = TheRecordingsScoreboardTests.Score();
+        var board = TheRecordingsScoreboardTests.Score(limits: false);
 
         foreach (var s in board.Stretches)
         {
@@ -270,5 +270,108 @@ public sealed class TheDeepReaderTraces(ITestOutputHelper output)
 
         waits.Sort();
         output.WriteLine(string.Create(Inv, $"WAIT added over {waits.Count} letters: middle {waits[waits.Count / 2]:0.00} s, mean {waits.Average():0.00} s, nine in ten under {waits[waits.Count * 9 / 10]:0.00} s, longest {waits[^1]:0.00} s; printed without an answer {asked}"));
+    }
+
+    // What a stretch printed with its dimmed letters in brackets, and how many right and wrong ones they are by the board's own alignment.
+    private static (string Text, int Right, int Wrong) Dimmed(IReadOnlyList<TheRecordingsScoreboardTests.Printed> letters, Func<int, bool?> right)
+        => (string.Concat(letters.Select((l, i) => (l.SpaceBefore && i > 0 ? " " : string.Empty) + (l.Dimmed ? $"[{l.Text}]" : l.Text))),
+            letters.Where((l, i) => l.Dimmed && right(i) == true).Count(),
+            letters.Where((l, i) => l.Dimmed && right(i) == false).Count());
+
+    private static bool? IsRight(TheRecordingsScoreboardTests.LetterMark mark) => mark switch
+    {
+        TheRecordingsScoreboardTests.LetterMark.Right => true,
+        TheRecordingsScoreboardTests.LetterMark.Wrong or TheRecordingsScoreboardTests.LetterMark.Added => false,
+        _ => null,
+    };
+
+    private (int Right, int Wrong) Show(TheRecordingsScoreboardTests.Scored s)
+    {
+        var (text, right, wrong) = Dimmed(s.Letters!, i => IsRight(s.Marks![i]));
+
+        output.WriteLine(string.Create(Inv, $"{s.Stretch.Recording} {s.Stretch.From:0.#}-{s.Stretch.To:0.#} s ({s.Stretch.Confidence}), {right} right and {wrong} wrong dimmed: `{text}` against `{s.Stretch.Reference}`"));
+
+        return (right, wrong);
+    }
+
+    /// <remarks>Work instruction 605: the letters dimmed on the twelve-plus-three, right and wrong by the board, every stretch as it prints.</remarks>
+    [Fact]
+    public void TheDimmedLetters()
+    {
+        var board = TheRecordingsScoreboardTests.Score(limits: false);
+        var counted = board.Stretches.Select(s => (s, Show(s))).Where(s => s.s.Stretch.Confidence >= TheRecordingsScoreboardTests.Confidence.Medium).ToList();
+
+        output.WriteLine($"TWELVE {board.Score}, {board.Wrong} wrong, {board.Invented} invented; DIMMED {counted.Sum(c => c.Item2.Right)} right, {counted.Sum(c => c.Item2.Wrong)} wrong; of {board.SilencePrints.Count} in silences {board.SilencePrints.Count(p => p.Letter.Dimmed)} dimmed");
+    }
+
+    /// <remarks>Work instruction 605: the same on Ken and Bryan, by the survey's draft truth.</remarks>
+    [Fact]
+    public void TheDimmedHands()
+    {
+        var hands = WavAudio.Read(TheOwnersRecordingReadsTests.Wav(CwWildHands.Recording));
+        var (pitch, width) = TheRecordingsScoreboardTests.RadioState(CwWildHands.Recording);
+        var (letters, _) = CwWildHands.Read(hands.Samples, hands.SampleRate, pitch, width, []);
+        var map = TheKeyingMapTests.Read(CwWildHands.Recording, hands.Samples, hands.SampleRate);
+
+        foreach (var s in CwWildHands.Truths().Select(t => CwWildHands.ScoreOf(t, letters, map)))
+        {
+            var judged = new bool?[s.Letters.Count];
+
+            for (var d = 0; d < s.Kinds.Count; d++)
+            {
+                judged[s.Of[d]] = s.Kinds[d] switch
+                {
+                    CwWildHands.LetterIs.Same => true,
+                    CwWildHands.LetterIs.Wrong or CwWildHands.LetterIs.Added => false,
+                    _ => null,
+                };
+            }
+
+            var (text, right, wrong) = Dimmed(s.Letters, i => judged[i]);
+
+            output.WriteLine(string.Create(Inv, $"{s.Truth.Name} {s.Right} of {s.OutOf}, {s.Wrong} wrong, {s.Invented} invented; DIMMED {right} right, {wrong} wrong: `{text}`"));
+        }
+    }
+
+    /// <remarks>Work instruction 605: the same on W1AW, only the stretches with a letter dimmed or not right.</remarks>
+    [Fact]
+    public void TheDimmedLettersOnW1aw()
+    {
+        var w1aw = TheW1awTableTests.Score();
+        var counted = w1aw.Stretches.Where(s => s.Letters!.Any(l => l.Dimmed) || s.Wrong > 0).Select(Show).ToList();
+
+        output.WriteLine($"W1AW {w1aw.Score}: {w1aw.Right} of {w1aw.OutOf}, {w1aw.Wrong} wrong, {w1aw.Invented} invented; DIMMED {counted.Sum(c => c.Right)} right, {counted.Sum(c => c.Wrong)} wrong");
+    }
+
+    /// <remarks>Work instruction 605: every board recording and Ken and Bryan's prints the same text with the check readings on as off.</remarks>
+    [Theory]
+    [InlineData("cw-2026-10-0")]
+    [InlineData("cw-2026-10-19")]
+    [InlineData("w1aw-2026-10-07")]
+    public void NothingPrintedMoves(string start)
+    {
+        var folder = Path.GetDirectoryName(TheOwnersRecordingReadsTests.Wav("cw-2026-10-02-200157"))!;
+        var names = Directory.GetFiles(folder, "*.wav", SearchOption.AllDirectories)
+            .Select(f => Path.GetRelativePath(folder, f).Replace('\\', '/')[..^4]).Where(n => n.StartsWith(start, StringComparison.Ordinal)).Order(StringComparer.Ordinal).ToList();
+
+        Assert.NotEmpty(names);
+        Parallel.ForEach(names, new ParallelOptions { MaxDegreeOfParallelism = 4 }, name =>
+        {
+            string on, off;
+
+            using (CwRules.Off(CwRules.CheckReadings))
+            {
+                off = Printed(name);
+            }
+
+            using (CwRules.Choose(CwRules.CheckReadings))
+            {
+                on = Printed(name);
+            }
+
+            Assert.Equal(off, on);
+        });
+
+        output.WriteLine($"{names.Count} recordings the same, letter and space: {string.Join(", ", names)}");
     }
 }

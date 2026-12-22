@@ -54,14 +54,75 @@ public sealed class TheRecordNamesTheReaderTests
         Assert.Equal(reason, rows.Data["readerReason"]);
     }
 
+    /// <remarks>
+    /// **HOW MANY LETTERS WERE DIMMED, AND BY WHICH RULE** (work instruction 605, §8.1): the sheet's `dimmed` line, with the rule in force now.
+    /// </remarks>
+    [Theory]
+    [InlineData(true, 600.0, "where the same sound read at 0.90 and 1.25 times the speed does not give the same letter")]
+    [InlineData(false, 600.0, "where the network's probability is under one half  (the check readings are switched off)")]
+    [InlineData(true, 440.0, "where the reader's probability is under one half  (the check readings are DeepCW's, and it is not reading)")]
+    public void TheSheetCountsTheDimmed(bool checks, double pitch, string rule)
+    {
+        var shape = CwShapeSideReading.Nothing with { LettersPrinted = 41, LettersUnbacked = 3, LettersUnderHalf = 1 };
+
+        Assert.Equal(
+            "dimmed     4 of 41 letters since listening started, 3 by the check readings and 1 by probability; a letter dims now " + rule,
+            MainWindowViewModel.DimmedSheetLine(shape, Checked(checks, pitch)));
+        Assert.Equal("dimmed     not counted  (nothing is listening)", MainWindowViewModel.DimmedSheetLine(shape, null));
+    }
+
+    /// <remarks>The row counts the ten seconds' own letters, not the session's, and names the rule and its reason.</remarks>
+    [Theory]
+    [InlineData(true, "check_readings", "check_readings_on")]
+    [InlineData(false, "probability_under_half", "check_readings_off")]
+    public void TheListenRowCountsTheDimmed(bool checks, string token, string reason)
+    {
+        var rows = new Rows();
+        var sampler = new CwListenSampler();
+        var clock = new DateTime(2026, 12, 22, 12, 0, 0, DateTimeKind.Utc);
+
+        sampler.Sample(clock, AudioContinuity.None, CwShapeSideReading.Nothing with { LettersPrinted = 9, LettersUnbacked = 2 }, "reading", null);
+
+        var sample = sampler.Sample(clock.AddSeconds(10), AudioContinuity.None, CwShapeSideReading.Nothing with { LettersPrinted = 20, LettersUnbacked = 5, LettersUnderHalf = 1 }, "reading", null)!;
+
+        AppEvents.CwListen(rows, sample, dimming: Checked(checks, 600).DimmingInForce);
+
+        Assert.Equal((11L, 4L, 3L, 1L), (rows.Data!["lettersPrinted10s"], rows.Data["lettersDimmed10s"], rows.Data["dimmedByCheckReadings10s"], rows.Data["dimmedByProbability10s"]));
+        Assert.Equal((token, reason), (rows.Data["dimming"], rows.Data["dimmingReason"]));
+    }
+
+    /// <remarks>A reading that fell behind is a warning with a stable reason; one that keeps up says nothing.</remarks>
+    [Fact]
+    public void FallingBehindHasAReason()
+    {
+        var rows = new Rows();
+
+        Assert.Null(MainWindowViewModel.ChecksMissed(Checked(true, 600)));
+        Assert.Null(MainWindowViewModel.ChecksMissed(Checked(false, 600)));
+
+        AppEvents.CwCheckReadingsMissed(rows, CwDimming.Behind, 7, CwDimming.ChecksBehind);
+
+        Assert.Equal(("degraded", "check_readings_behind", "probability_under_half"), (rows.Data!["outcome"], rows.Data["reason"], rows.Data["dimming"]));
+        Assert.Equal(TelemetryLevel.Warn, rows.Level);
+    }
+
+    private static CwEnvelopeDetector Checked(bool checks, double pitch)
+    {
+        using var rule = checks ? CwRules.Choose(CwRules.CheckReadings) : CwRules.Off(CwRules.CheckReadings);
+
+        return Detector(true, pitch);
+    }
+
     /// <summary>Keeps the last row written.</summary>
     private sealed class Rows : ITelemetry
     {
         public IReadOnlyDictionary<string, object?>? Data { get; private set; }
 
+        public TelemetryLevel Level { get; private set; }
+
         public long DroppedEventCount => 0;
 
         public void Write(TelemetryCategory category, string eventName, IReadOnlyDictionary<string, object?>? data = null, TelemetryLevel level = TelemetryLevel.Info)
-            => Data = data;
+            => (Data, Level) = (data, level);
     }
 }
