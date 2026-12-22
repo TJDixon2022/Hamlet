@@ -423,8 +423,11 @@ DeepCW (`CwDeepReader`, HM-DEC-308) is a published network by `e04`, MIT license
 
 **Two rules stand between DeepCW and the terminal** (`CwDeepRules`), both the planner's and not the owner's. The quiet rule: a group of one or two letters, ended by more than 2.0 s of quiet, prints only where their mean probability is 0.97 or more. The prosign join: two letters with no space between them print as one prosign where the learned reader names that prosign within 0.5 s.
 
+**Which letters it doubts** (HM-DEC-309, work instruction 605). The same net reads the same sound twice more, as if it had been sent at 0.90 and 1.25 times the speed (`CwCheckReadings`). A letter is backed where both readings have the same letter starting within 0.2 s, a joined prosign where both its letters are, and a letter that is not backed is dimmed. The verdict is taken after the two rules above, in order, so no letter or space changes. A letter waits for it, about half a second and at most 3 s of audio; past that, or where a reading fails, it prints by the line of one half and the record says `check_readings_behind` or `check_readings_failed` once. In the app the readings run on work of their own, never on the audio thread. The capture sheets' `dimmed` line and the `cw_listen` row count the letters dimmed and name the rule. With the learned reader printing, the line of one half stands (HM-DEC-305). Behind `CwRules.CheckReadings`, on.
+
 **Known limits.**
 
+- **The check readings hear a narrower band.** They move the pitch with the speed, so above 960 Hz the fast one hears nothing and under about 444 Hz the slow one hears nothing. A station there prints with every letter dimmed.
 - **It hears 400 to 1200 Hz only.** Under a CW pitch of 450 Hz the learned reader prints instead, and the record gives the reason `pitch_under_450_hz`.
 - **It prints late.** A letter waits for the net's window to settle, a run a second, and then for the quiet rule and the prosign join. A lone letter waits the 2.0 s out.
 - **It invents more.** On the twelve-plus-three 13 letters over no keying against the learned reader's 3, most of them an `E`.

@@ -4,6 +4,21 @@ Questions with owner and severity. `owner` is who must act next. Format in
 `CLAUDE.md` §3.
 
 ---
+id: HM-OPEN-097
+status: open
+owner: claude
+raised: 2026-12-22
+severity: slows
+blocks: seven red app tests on neither line, so what they guard is unguarded
+refs: tests/Hamlet.App.Tests/Cw/TheTwoNamedPatternIsNamedAsTheTerminalIsSetTests.cs (six cases), tests/Hamlet.App.Tests/Cw/AClearKeepsWhatTheDecoderWorkedOutTests.cs (HmReq035AClearKeepsTheSpeedThePitchAndTheNoiseFloor), HM-OPEN-096, unit 605
+---
+
+Seven app tests feed the CW chain without telling it the radio's pitch and filter, so nothing prints and they fail.
+
+The cause is HM-OPEN-096's. All seven fail the same way on `137b99f0`, before unit 605 changed any code. What they guard: how a pattern with two names
+is shown, and that Clear keeps the speed, the pitch and the noise floor. Left alone under `CLAUDE.md` 12.6.
+
+---
 id: HM-OPEN-096
 status: open
 owner: claude

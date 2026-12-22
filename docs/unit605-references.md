@@ -7,9 +7,9 @@ key up and key down (`TheReferencesAgainstTheSoundTraces`). A mark is `+ms`, a g
 
 | Verdict | Letters |
 |---|---|
-| the reference is wrong | 14 |
+| the reference is wrong | 13 |
 | the reader is wrong | 6 |
-| cannot tell | 10 |
+| cannot tell | 11 |
 
 | Recording | Second | Reference | Printed | Elements measured | Verdict |
 |---|---|---|---|---|---|
@@ -44,7 +44,7 @@ key up and key down (`TheReferencesAgainstTheSoundTraces`). A mark is `+ms`, a g
 | `cw-2026-10-08-121414`, 800 Hz | 24.78 | none | `T` | +125, between his dit of 65 and his dah of 160 | cannot tell |
 | `cw-2026-10-08-121414`, 800 Hz | 25.03 | none | `E` | +95, between his dit and his dah | cannot tell |
 
-## If the 14 were taken
+## If the 13 were taken
 
 | Reference now | Recommended |
 |---|---|
@@ -58,4 +58,4 @@ key up and key down (`TheReferencesAgainstTheSoundTraces`). A mark is `+ms`, a g
 | The twelve-plus-three | Score | Right | Wrong | Invented | Spaces |
 |---|---|---|---|---|---|
 | as it stands, `HARD` corrected | 300 | 329 of 354 | 16 | 13 | 87 of 109, 7 added |
-| with the 14 taken | 320 | 343 of 363 | 10 | 13 | 92 of 114, 6 added |
+| with the 13 taken | 320 | 343 of 363 | 10 | 13 | 92 of 114, 6 added |

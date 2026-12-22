@@ -4,6 +4,29 @@ Rulings, newest first. A ruling is never edited — a later decision supersedes
 it by id. Index in `CLAUDE.md` §1.
 
 ---
+id: HM-DEC-309
+date: 2026-12-22
+supersedes: HM-DEC-305 (its line of one half, for letters DeepCW prints, and nothing else)
+refs: work instruction 605, HM-DEC-305, HM-DEC-308, HM-DEC-073, src/Hamlet.RadioEngine/Cw/CwCheckReadings.cs, src/Hamlet.RadioEngine/Cw/CwDeepPrinter.cs, src/Hamlet.RadioEngine/Cw/CwDimming.cs, src/Hamlet.RadioEngine/Cw/Model/DEEPCW_SPEC.md, docs/unit605-references.md, docs/cw-scoreboard.md
+---
+
+**HM-DEC-309 - A letter DeepCW prints is dimmed where its check readings do not have it.** The same network reads the same sound twice more, at 0.90 and 1.25 times the speed. A letter is backed where both readings have the same letter starting within 0.2 s of it, and a prosign where both its letters are. A letter that is not backed is dimmed. `CwRules.CheckReadings` is on by default.
+
+The planner put this rule to Tim with its figures and told him that starting unit 605 is his yes to it. He started it, 2026-12-22.
+
+**What was measured.** On the twelve-plus-three it dims 3 of the 17 wrong letters and none of the right ones, where the line of one half dimmed none of either. Ken: 8 wrong and 3 right, from 1 and 0. Bryan: 4 wrong and 0 right, from 2 and 0. W1AW: 1 wrong and 0 right, from none. No letter or space moves on any of the 21 recordings read with it on and off. A second of audio costs 0.24 s on one thread on LABMACHINE, everything together, from 0.12. A letter prints about half a second later, 1.75 s at most.
+
+**The count after a reference was corrected.** The same unit then corrected `H RD` to `HARD`. The dimmed `A` it lacked became a right letter, so on the corrected board the rule dims 2 wrong and 1 right. The instruction's bar was 3 wrong, measured before that correction, and it was met then.
+
+**What it does not do.** Most wrong letters are still bright: 14 of 16 on the corrected board. It changes no letter, drops none and moves none.
+
+**What follows.** A callsign holding a dimmed letter is not claimed (HM-DEC-073), so a letter the check readings do not have now stops a claim. Where the readings have no answer within 3 s of audio, or fail, the letter prints by the line of one half and the record says so once. With the learned reader printing, under a CW pitch of 450 Hz, the line of one half stands.
+
+*Rejected:* dropping or changing a letter that is not backed, because what DeepCW reads is HM-DEC-308's. Printing a letter bright and dimming it later, because the operator may already have acted on it.
+
+Recorded by work instruction 605, with this unit's figures.
+
+---
 id: HM-DEC-308
 date: 2026-12-22
 supersedes: HM-DEC-304 (on which reader is on, and nothing else)
