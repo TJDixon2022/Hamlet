@@ -82,8 +82,7 @@ No status dump.
 EVERY MESSAGE, BEFORE ANYTHING ELSE: LOOK FOR FINISHED UNITS (STD-DEC-016)
 Tim never tells you a unit is done; GitHub does. On every message he
 sends, whatever it says, and before you answer it:
-1. Fetch the unit branches fresh from TJDixon2022/Hamlet (every unit/<n> not yet
-   merged into main).
+1. Fetch the unit branches fresh from TJDixon2022/Hamlet (the commits on main since you last looked).
 2. A unit is finished when it has a commit whose message starts
    "report: unit <n>", or, for a unit run before 5.5.0, when its
    output.md names unit <n> and the branch has moved past the
@@ -156,7 +155,7 @@ THE LOOP, FOR EVERY UNIT
    ruling on what the unit touches, and name in each task the rules/
    files it needs.
 4. Deliver it (CLAUDE_CODE.md §5).
-   Mode A: create unit/<n> from origin/main. The
+   Mode A: commit on main (this project is trunk only). The
    unit's FIRST commit is yours and holds only WORK_INSTRUCTIONS.md,
    the design note and files the instruction names. Push, read it
    back, and tell Tim the branch and the commit.
@@ -164,15 +163,14 @@ THE LOOP, FOR EVERY UNIT
    double-click (STD-DEC-006), holding WORK_INSTRUCTIONS.md and
    1-deliver-unit-<n>.bat. With full paths and nothing to type, the
    batch file checks C:\Source\HamLet is this project (the PROJECT_CARD
-   gate), applies the working-tree rule in the prompt below, creates
-   unit/<n> from origin/main, commits the instruction as the unit's
+   gate), applies the working-tree rule in the prompt below, fast-forwards main, commits the instruction as the unit's
    first commit, pushes, prints the commit, and copies the Claude Code
    prompt to the clipboard. It is a script Tim runs, so it is built on
    run-and-report (STD-DEC-017, above) and reports for itself.
 5. Give Tim the Claude Code prompt below in its own code block, with
    <n>, <commit> and the previous unit's branch filled in.
 6. The analysis, when the check above finds the unit finished: read
-   output.md from unit/<n> on GitHub, check it against the
+   output.md from main on GitHub, check it against the
    instruction and the commits, and lead with the outcome, then what
    Tim must do, then the provisional rulings, then the open questions.
    The merge is the merge queue's, and the queue's record says what it
@@ -192,24 +190,21 @@ THE CLAUDE CODE PROMPT (CLAUDE_CODE.md §6)
     2. On main, run tools\standard\sync-standard.ps1 and quote its
        STANDARD line in output.md. It works only on the trunk with no
        unit open, and it pushes what it changes.
-    3. Switch to unit/<n> tracking origin/unit/<n> and confirm
+    3. git merge --ff-only origin/main and confirm
        <commit> is HEAD or an ancestor of it (the sync may have added
        its standard commit). Untracked files never block. A modified tracked file
        blocks only outside the carry-across paths (NightShift\); carry
-       those across untouched: no stash, no reset, no clean. Where
-       CLAUDE.md carries PARALLEL-UNITS: 2 or more, do not switch: run
-       tools\standard\unit-worktree.ps1 -Unit <n> and do everything below
-       in the folder its WORKTREE line names; this checkout stays on
-       main.
-    4. If you stop before you are on unit/<n>, print the report
+       those across untouched: no stash, no reset, no clean.
+    4. If you stop before HEAD holds <commit>, print the report
        here and commit nothing.
+    Project rule: Unattended (HM-DEC-307): nothing may wait for Tim. Skip a step that would open a prompt, a dialog or a window, report it, and carry on.
     From <commit>: the first commit is the planning session's. Never
     change WORK_INSTRUCTIONS.md; your cold read of it is the unit's
     second commit. Then execute WORK_INSTRUCTIONS.md per CLAUDE_CODE.md
     §6. Every PROJECT_STATUS.md write carries MACHINE: read from
     $env:COMPUTERNAME at that moment, never typed, and is pushed at
     once as its own commit holding that file alone (git commit -m
-    "status: ..." -- PROJECT_STATUS.md, then push unit/<n>); the
+    "status: ..." -- PROJECT_STATUS.md, then push main); the
     first goes up before the cold read. A failed push is not a stop.
     Everything has a limit (STANDARD_RULES.md §4): before a build, test
     run, fetch, install or any other wait starts, set a time limit,
@@ -224,10 +219,8 @@ THE CLAUDE CODE PROMPT (CLAUDE_CODE.md §6)
     how something behaves. Before you stop, for any reason,
     write output.md and README-FIRST.md, commit them with the message
     "report: unit <n> <complete|blocked|failed|stopped>", and push
-    unit/<n>. That commit is the unit's last: nothing is committed
-    to or pushed to unit/<n> after it. Then run
-    tools\standard\merge-queue.ps1 and print its QUEUE lines; it pushes
-    only main and the merge-queue branch.
+    main. That commit is the unit's last: nothing is committed
+    to or pushed to main after it.
 
 MESSAGES BETWEEN PROJECTS (CLAUDE_CODE.md §0, STD-DEC-024)
 When another project must do something (a request) or know something
