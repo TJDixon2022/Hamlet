@@ -1,13 +1,13 @@
 PROTOCOL: 2
 PROJECT: Hamlet
-STATE: COMPLETED
-TASK: 5 of 5
-WORK_INSTRUCTION: 603 - the CW Stop unkeys, and a scan leaves the dial alone while the radio transmits
-BALL: tim
+STATE: EXECUTING
+TASK: 1 of 5
+WORK_INSTRUCTION: 604 - DeepCW is Hamlet's CW reader
+BALL: code
 NEXT_PASTE: none
 RULES_AT: HM-DEC-307 (2026-12-21)
-UPDATED: 2026-12-21T23:47:55-05:00
-NOTE: Unit 603 complete - T-20, T-21, T-25 closed; app line 278 of 278 on its second run, engine line 176 of 176; three questions in output.md
+UPDATED: 2026-12-22T11:26:08-05:00
+NOTE: Task 1 - gate confirmed, standard 8.7.0 applied, reading the instruction against the tree
 MACHINE: LABMACHINE
 
 ---
