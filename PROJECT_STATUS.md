@@ -1,13 +1,13 @@
 PROTOCOL: 2
 PROJECT: Hamlet
-STATE: COMPLETED
-TASK: 5 of 5
-WORK_INSTRUCTION: 601 - the check-up
-BALL: tim
+STATE: EXECUTING
+TASK: 2 of 5
+WORK_INSTRUCTION: 602 - make Hamlet ready for its next unit
+BALL: code
 NEXT_PASTE: none
-RULES_AT: HM-DEC-165 (2026-09-19)
-UPDATED: 2026-12-21T21:21:12-05:00
-NOTE: Check-up done, NOT READY: ft8_lib missing on this PC, branch rules conflict, README-FIRST mostly unfilled; build clean, 0 failures
+RULES_AT: HM-DEC-307 (2026-12-21)
+UPDATED: 2026-12-21T22:10:10-05:00
+NOTE: Task 2 - ft8_lib cloned at the pin, building, then the FT8 read guard alone (step 0 of 15 min)
 MACHINE: LABMACHINE
 
 ---
