@@ -1,13 +1,13 @@
 PROTOCOL: 2
 PROJECT: Hamlet
-STATE: EXECUTING
+STATE: COMPLETED
 TASK: 5 of 5
 WORK_INSTRUCTION: 603 - the CW Stop unkeys, and a scan leaves the dial alone while the radio transmits
-BALL: code
+BALL: tim
 NEXT_PASTE: none
 RULES_AT: HM-DEC-307 (2026-12-21)
-UPDATED: 2026-12-21T23:41:01-05:00
-NOTE: Task 5 - engine line running, 144 of 176 passed at 23:40, none failed; records committed, report being drafted
+UPDATED: 2026-12-21T23:47:55-05:00
+NOTE: Unit 603 complete - T-20, T-21, T-25 closed; app line 278 of 278 on its second run, engine line 176 of 176; three questions in output.md
 MACHINE: LABMACHINE
 
 ---
