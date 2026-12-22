@@ -1,13 +1,13 @@
 PROTOCOL: 2
 PROJECT: Hamlet
 STATE: EXECUTING
-TASK: 3 of 5
+TASK: 5 of 5
 WORK_INSTRUCTION: 602 - make Hamlet ready for its next unit
 BALL: code
 NEXT_PASTE: none
 RULES_AT: HM-DEC-307 (2026-12-21)
-UPDATED: 2026-12-21T22:13:35-05:00
-NOTE: Task 2 done - FT8 guard ran and passed, 209 rows from 12 slots. Task 3 - writing README-FIRST.md from the tree
+UPDATED: 2026-12-21T22:20:45-05:00
+NOTE: Task 5 - 16 of 16 document tests passed; writing the report
 MACHINE: LABMACHINE
 
 ---
