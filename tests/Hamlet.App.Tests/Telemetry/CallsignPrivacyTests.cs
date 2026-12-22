@@ -17,7 +17,7 @@ public sealed class CallsignPrivacyTests : IDisposable
     /// <summary>Every public event-writing method on <see cref="AppEvents"/>.
     /// If this number moves, a new event was added and the walk below has to
     /// grow with it — that is the point.</summary>
-    private const int ExpectedEventMethodCount = 84;
+    private const int ExpectedEventMethodCount = 85;
 
     private const string Callsign = "KC3QIS";
     // "Timothy", not "Tim": a three-letter needle matches "timer", which is a
@@ -231,6 +231,9 @@ public sealed class CallsignPrivacyTests : IDisposable
                 12, 0, 4, 3,
                 [new Hamlet.RadioEngine.Cw.CwSenderStanding(600, 0.41, 120, true) { Qualified = true }],
                 9, "reading", "w1aw-2026-10-07-205900"));
+
+        // The check readings falling behind (work instruction 605): a reason and a count.
+        AppEvents.CwCheckReadingsMissed(telemetry, Hamlet.RadioEngine.Cw.CwDimming.Behind, 3, Hamlet.RadioEngine.Cw.CwDimming.ChecksBehind);
 
         AppEvents.AudioCaptured(telemetry, 30, 7_030_000, worked: true);
         AppEvents.AudioCaptured(telemetry, 0, 7_030_000, worked: false);
