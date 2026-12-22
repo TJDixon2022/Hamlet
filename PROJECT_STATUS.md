@@ -1,13 +1,14 @@
 PROTOCOL: 2
 PROJECT: Hamlet
-STATE: COMPLETED
-TASK: 5 of 5
-WORK_INSTRUCTION: 600 - the dimming line, measured (run by hand)
-BALL: tim
-NEXT_PASTE: output.md -> Claude Web
+STATE: EXECUTING
+TASK: 3 of 5
+WORK_INSTRUCTION: 601 - the check-up
+BALL: code
+NEXT_PASTE: none
 RULES_AT: HM-DEC-165 (2026-09-19)
-UPDATED: 2026-11-07T13:12:33-05:00
-NOTE: Dimming line measured: under one half 3 right / 2 wrong, over 301 / 11; all 11 silence letters bright; 286 unchanged; lines 176 and 278 green
+UPDATED: 2026-12-21T20:57:38-05:00
+NOTE: Tasks 1 and 2 read; building Hamlet.sln (step 0 of 10 min)
+MACHINE: LABMACHINE
 
 ---
 
