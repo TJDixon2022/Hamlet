@@ -6,8 +6,8 @@ WORK_INSTRUCTION: 604 - DeepCW is Hamlet's CW reader
 BALL: code
 NEXT_PASTE: none
 RULES_AT: HM-DEC-307 (2026-12-21)
-UPDATED: 2026-12-22T12:13:39-05:00
-NOTE: Task 4 - guards hold or rise with DeepCW on; the fist bank is still reading (step 6 of 9 min)
+UPDATED: 2026-12-22T12:17:04-05:00
+NOTE: Task 4 - the fist bank again, eight hands at a time (step 0 of 10 min)
 MACHINE: LABMACHINE
 
 ---
