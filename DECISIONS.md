@@ -4,6 +4,22 @@ Rulings, newest first. A ruling is never edited — a later decision supersedes
 it by id. Index in `CLAUDE.md` §1.
 
 ---
+id: HM-DEC-307
+date: 2026-12-21
+refs: work instruction 602, CLAUDE.md project lines (CC-RULE), CLAUDE_CODE.md §6
+---
+
+**HM-DEC-307 - A unit is unattended once it is started.**
+
+Tim, 2026-12-21, in the planning chat: "these all need to be unattended. We've moved to an unattended process. Don't make anything that I have to download or start or click OK once the work unit is started."
+
+What follows from it. No unit asks him to download, start or approve anything while it runs. A step that would is not run; it goes in section 4 of `output.md`, and the rest of the unit carries on.
+
+*Rejected:* pausing for him, because nobody is watching.
+
+Recorded by work instruction 602, whose text this is.
+
+---
 id: HM-DEC-306
 date: 2026-12-21
 refs: HM-DEC-113, CLAUDE.md §7, CLAUDE.md §9.5.1, PROJECT_CARD.md
