@@ -1,100 +1,60 @@
-UNIT:       601 - complete at task 5 of 5 (the check-up) - 2026-12-21 21:20
-STANDARD:   5.3.0 -> 8.6.0 updated, pushed to main (commit d92482b5); run again: 8.6.0 current
-PHASE GOAL: Hamlet meets its CW requirements.
-UNIT GOAL:  Say whether Hamlet is ready for its next unit, with the evidence, and fix nothing.
-ADVANCED:   no - a check-up Tim asked for; no product code, test or data was touched
-NUMBER:     app line 278 of 278 -> 278 of 278; engine line 176 of 176 -> 175 passed, 1 skipped, 0 failed
-DRIFT:      1 consecutive unit without advance (was 0)
+UNIT:       602 - complete at task 5 of 5 (make Hamlet ready for its next unit) - 2026-12-21 22:20
+STANDARD:   8.6.0 current
+PHASE GOAL: Hamlet meets the CW requirements.
+UNIT GOAL:  Clear unit 601's three reasons for NOT READY.
+ADVANCED:   no - it cleared a blocker; no product code, test or data was touched
+NUMBER:     FT8 read guard run on LABMACHINE: 0 of 1 -> 1 of 1, passed
+DRIFT:      2 consecutive units without advance (was 1)
 
 ## 1. What Claude did
 
-**Complete, all five tasks.** LABMACHINE, project Hamlet, all four gate checks held, branch `main`. One Claude Code session wrote the instruction (`c65b2716`) and ran it. Nothing here is evidence about the radio. No decision was recorded.
+**Complete, all five tasks.** LABMACHINE, project Hamlet, all four gate checks held, branch `main`, starting from `80348e4f`. Nothing here is evidence about the radio.
 
-**The standard**
-- `main` was one commit behind origin (5.3.0). It was fast-forwarded, then the sync applied 8.6.0 and pushed it.
-- The sync's other lines: `CLAUDE.md: 1571 lines, 306,598 characters - TOO BIG`; `REQUESTS: inbox empty`; `REQUESTS: sent, none open`; and `DELIVERY: REFUSED` for scripts in 18 folders.
-
-**The files**
-
-| File | State |
+| Task | Result |
 |---|---|
-| `CLAUDE_CODE.md` 8.5, `STANDARD_RULES.md` 8.6, `AI_CODE_GUARDRAILS.md` 1.9, `README-FIRST-RULES.md` 2.0 | Present; SHA-256 equal to release 8.6.0 |
-| `CLAUDE.md` | Present; standard block 8.6.0; the project's own part is out of date (section 4) |
-| `PLANNING_PROMPT.md`, `STANDARD.md`, `tools/standard`, `tools/templates` | Present, written by the 8.6.0 sync |
-| `rules/design.md`, `test.md`, `review.md`, `verify.md` | **None exist.** The standard allows it until the rules move out of `CLAUDE.md` |
-| `README-FIRST.md` | Present; **was the unfilled template**. The header and section 9 are now filled; sections 1 to 8 and 10 are not |
-| `PROJECT_STATUS.md` | Present, but stood at unit 600 from 2026-11-07 and had no `MACHINE:` line; now current |
+| 1. Ruling and planning prompt | HM-DEC-307 recorded (`6a400db4`). `PLANNING_PROMPT.md` regenerated with release 8.6.0's own updater (`2a4c5e8b`), which changed only that file and `STANDARD.md`. It now says "this project is trunk only" and carries the unattended rule |
+| 2. FT8 recordings and guard | `ft8_lib` cloned to `C:\Source\ft8_lib` at `9fec6ca3`, 69 recordings, nothing in it run or committed. **The guard ran once and passed: 209 rows from 12 slots at 48 kHz**, 207 of them in upstream's own lists of 360. Slowest slot 2.5 s of its 15 |
+| 3. `README-FIRST.md` | All eleven sections written, 202 lines, no placeholder left |
+| 4. Message to the Conductor | `request/Hamlet-002` pushed to ProjectStandard (`c8d5063`) |
+| 5. Proof | Document tests **16 of 16**: 13 app, 3 engine |
 
-**Build and tests**
+**Builds:** the engine and app test projects, 0 warnings, 0 errors. **Not run:** the engine line, the app line and the survey, as the instruction says.
 
-| Run | Result |
-|---|---|
-| `dotnet build Hamlet.sln` | Succeeded, 0 warnings, 0 errors, 2 min 5 s |
-| Tests that read the governance files | 16 of 16 (13 app, 3 engine) |
-| App line | **278 of 278**, 2 min 49 s |
-| Engine line | **175 passed, 1 skipped, 0 failed**, 11 min 49 s |
+**Decision recorded:** HM-DEC-307, *A unit is unattended once it is started*, Tim's ruling, in the instruction's text. No other.
 
-- **The skip is the FT8 read guard**, `RealOffAirAudioReachesTheTabTests.OffAirAudioAt48000...`. It reads recordings from `C:\Source\ft8_lib`, which is not on this PC. It ran and passed in the 2026-12-08 runs.
-- **Low memory:** Claude Code stopped the shell that launched the engine line. The test run itself survived and finished, so nothing was run twice. Another project's tests were running on the same PC.
-- **Not run:** the four test projects whole, and the CW survey (HM-DEC-155, HM-DEC-301).
+**Where the work parted from the instruction**
+- **One `unit/<n>` is left in `PLANNING_PROMPT.md`**, at line 148: "one above the highest unit/<n> branch". The release's template has it outside its trunk-only switch, and the file may not be edited by hand. It tells a session how to number a unit, not to create a branch. Reported in Hamlet-002.
+- The rule appears in the prompt after the words "Project rule:", not `CC-RULE:`. The updater writes it that way.
+- The clone was made while task 1 was still open, and task 4 was sent before task 3. No task depends on another.
+- The document tests ran before `README-FIRST.md` was written. No test reads that file.
+- The first status write came after task 1, as ordered, because the standard's updater refuses to run while a unit is EXECUTING.
 
-**Departures**
-- The unit ran on `main`, not `unit/601`: `CLAUDE.md` 9.5.1 (HM-DEC-113) allows no branch, and `CLAUDE_CODE.md` section 0 lets that win. The merge queue was not run, because there is no unit branch to land.
-- The two test lines ran one after the other, by this project's rule of one test run at a time.
+**A mistake, corrected:** the first push of `request/Hamlet-002` was an empty branch, because the `requests` folder does not exist on ProjectStandard's trunk. The message was added to the same branch minutes later.
 
 ## 2. What the owner should expect
 
-- Hamlet is on standard 8.6.0, and it builds and tests with no failure.
+- The next planning session is told to work on `main`, and that nothing may wait for Tim.
+- The FT8 guard now runs on this PC, so a unit that breaks FT8 reading will show it here.
 - The app is unchanged.
-- Looks wrong but isn't: `175 passed, 1 skipped`. No decoder fault was found; the recordings are missing from this PC.
+- Looks wrong but isn't: a new folder, `C:\Source\ft8_lib`, 46 MB. The guard needs it.
 
 ## 3. What you should see
 
-**Not ready: nothing is broken, but three things should be put right first.** No visible change in the app.
-
-1. **FT8 reading can't be checked on this PC.** HM-DEC-165 says no unit is complete if a working mode reads less, and the guard that would show it skips here.
-2. **The rules disagree about where a unit goes.** `PLANNING_PROMPT.md` tells the next session to use `unit/<n>`; `CLAUDE.md` 9.5.1 forbids it.
-3. **`README-FIRST.md` doesn't explain the project.** Nine of its sections are still the template.
+**READY.** All three reasons unit 601 gave are cleared: the FT8 guard runs and passes, the planning prompt and `CLAUDE.md` agree on `main`, and `README-FIRST.md` explains the project. No visible change in the app.
 
 ## 4. What's blocking us
 
-**Suggested next unit, one unit for all three:** put `ft8_lib` at its pinned commit `9fec6ca3` on this PC and rerun the FT8 guard; settle the branch rule; fill in `README-FIRST.md`.
+**Nothing blocks the next unit.** No step was skipped for needing a person.
 
-**One ruling is needed.** Proposed: *Hamlet stays trunk only (HM-DEC-113 stands), and `PROJECT_CARD.md` gains `BRANCH_POLICY: trunk only`.* The sync then writes a planning prompt that keeps units on `main`. The card changes only by ruling. Rejected: moving to `unit/<n>` branches, because it overturns a ruling made after work was lost to view on a branch.
+**Suggested next:** night findings T-25 and T-20, before more CW reading work. The CW catch scan writes the dial back while the radio is transmitting, and the CW Stop has no PTT-off fallback. Both concern transmit safety, Tim ruled both fixes on 2026-12-08, and neither is built. After that, phase step 3, the junk between words.
 
-**Missing**
-- `C:\Source\ft8_lib` on LABMACHINE.
-- The `rules/` files; the decision log is still inside `CLAUDE.md`.
-- `FUTURE_GOALS.md` at the root, where `CLAUDE.md` points; it is in `docs/archive/`.
-- CI: `CLAUDE.md` section 6 names GitHub Actions, and there is no `.github` folder.
-- The answers from the 2026-12-08 night review are in `NightShift/NIGHTSHIFT.md` but not in `DECISIONS.md`, which ends at HM-DEC-305. One of them is the night-branch exception to HM-DEC-113.
+**Worth knowing:** drive C on LABMACHINE has about 15 GB free, 97 per cent full.
 
-**Out of date**
-- `README.md`, the public front page, is one line: `# HamMAnager`, the old name.
-- `PROJECT_STATUS.md` says `RULES_AT: HM-DEC-165`; the newest ruling is HM-DEC-305.
-- `tools/get-files/` is still tracked; the standard retired it.
-
-**Contradictory: `CLAUDE.md`'s own text against the standard**
-
-| `CLAUDE.md` | The standard |
-|---|---|
-| 9.5.1: commit to `main`, no branches | Push your own branch, never the trunk |
-| Header: re-upload the file to the web project | Read from GitHub, never an upload |
-| 0.3: questions as options A, B, C in a table | Never a multiple-choice list |
-| 9.3, 9.4: Tim runs listing and get-files scripts | Never ask Tim for a file |
-| 9.6: the pasted prompt is two lines | The prompt is never shortened to that |
-| 12.2: the report is `OUTPUT.md` | `output.md`, which is also the tracked name |
-
-- `PROJECT_CARD.md` says `TEST_CMD: dotnet test`; HM-DEC-155 forbids the whole suite. The merge queue would run it, with a 20-minute limit, if Hamlet ever used the queue.
-- The delivery check refuses scripts in 18 folders. Most are run by sessions or are test fixtures. A `NOT-HANDED:` line in `CLAUDE.md` would name them; any Tim still runs himself would need rebuilding.
-
-**Requests**
-- Waiting for an answer in Hamlet: **none**. No `request/*` branch exists.
-- Sent: `Hamlet-001` to the Conductor in ProjectStandard, open. It asks for a rule on what the standard's shared files may say in a public repository, since the sync publishes them here automatically. No key, password or token was found in them.
-
-**Not new, still open:** night tasks T-20 to T-28, except T-23 (done). T-25 (the scan writes the dial back while transmitting) and T-20 (the CW Stop has no PTT-off fallback) are ruled and, by the record, not yet built.
+**Requests:** none waiting in Hamlet. Open in ProjectStandard: `Hamlet-001` (what the shared files may say in a public repository) and `Hamlet-002` (the stale planning prompt; Hamlet is being worked again).
 
 ### Asks still outstanding
+
+Carried unchanged from the work instruction.
 
 - **Unit 587, 2026-10-22:** the IC-7300's CW rise time, the owner's setting and the manual's default. `KeyingEdgeMs` is 4 ms, the default as the author recalls it from `A7292-4EX-6` p. 4-21, not re-read; the owner's setting is on no sheet. Waiting on the owner. The constant sits in `CwColumnFinder`, marked.
 - **Unit 575, 2026-10-19:** what could part a hand's letter gaps from his word gaps, since they overlap in length and no line drawn from his dit alone parts every hand. Waiting on the owner. `CwRules.StraddleSplit` sits in the tree, off.
@@ -108,5 +68,3 @@ DRIFT:      1 consecutive unit without advance (was 0)
   - No change for it sits in the tree.
 - **Unit 597, 2026-11-05:** a learned letter is dimmed under the net's probability of one half, a line not measured against its errors. Waiting on the owner. The line sits at `CwLearnedReader.cs:526`.
   - Measured this unit (HM-DEC-305): under one half 3 right / 2 wrong, at or over 301 / 11 on the twelve-plus-three. Where the line sits is still the owner's to rule.
-
-NOT READY: the FT8 read guard cannot run on this PC, the branch rules contradict each other, and README-FIRST.md is mostly unfilled; the build is clean and no test failed.

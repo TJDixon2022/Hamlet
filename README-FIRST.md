@@ -7,7 +7,7 @@ UPDATED:  2026-12-21
 OWNER:    Tim Dixon
 KEPT BY:  the Hamlet project. This file is updated in the same commit as every unit and every night.
 STANDARD: 8.6.0
-STATE:    unit in progress
+STATE:    idle
 ```
 
 Read this file first. It is how this project explains itself to Tim, to other projects and to any agent reviewing
@@ -180,7 +180,15 @@ scans. None of it belongs in this public repository.
 
 | Item | Value |
 |---|---|
-| State | unit 602 in progress |
+| State | idle; **ready** for the next unit |
+| Phase | CW requirements: steps 0 to 2 done; 3 to 7, 9 and 11 partial; 8 and 12 not started (`PHASE_STATUS.md`) |
+| Last unit | 602, complete: unit 601's three blockers cleared |
+| Last night | 2026-12-08, second night: reviewed, approved and on `main` |
+| Tests (passed / failed / skipped) | FT8 read guard 1 / 0 / 0 and document tests 16 / 0 / 0, unit 602. App line 278 / 0 / 0 and engine line 175 / 0 / 1, unit 601; the one skipped was that FT8 guard. Product code unchanged since |
+| Open defects | Night findings T-20, T-21, T-22, T-25, T-26, T-27 and T-28 (`NightShift/tasks.json`). T-25 and T-20 concern transmit safety |
+| Open questions for Tim | The asks at the end of `output.md`, and 41 of the 66 open entries in `OPEN_ISSUES.md` |
+| Waiting on others | Requests Hamlet-001 and Hamlet-002, in ProjectStandard |
+| Next | Suggested: T-25 and T-20, then phase step 3 |
 
 ## 10. Version history
 
