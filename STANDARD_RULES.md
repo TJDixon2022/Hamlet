@@ -1,6 +1,6 @@
 # STANDARD_RULES.md
 
-**Version 8.6. Byte-identical in every project; golden copy in github.com/TJDixon2022/ProjectStandard.**
+**Version 8.7. Byte-identical in every project; golden copy in github.com/TJDixon2022/ProjectStandard.**
 
 The shared rules in full. `CLAUDE.md` carries the short form that every session loads; this file is read
 for the section the work needs. Until 8.0.0 all of it stood in `CLAUDE.md` and was loaded every time
@@ -59,8 +59,8 @@ repository is a defect to name, not a request to make.
 
 | Document | Version | Holds |
 |---|---|---|
-| `STANDARD_RULES.md` | 8.6 | The shared rules in full, by section |
-| `CLAUDE_CODE.md` | 8.5 | How a work instruction, delivery, prompt and report are built |
+| `STANDARD_RULES.md` | 8.7 | The shared rules in full, by section |
+| `CLAUDE_CODE.md` | 8.7 | How a work instruction, delivery, prompt and report are built |
 | `AI_CODE_GUARDRAILS.md` | 1.9 | The six directives and the numbered guardrails |
 | `README-FIRST.md` | per project | What the project is, is doing, its rules and its status |
 | `PLANNING_PROMPT.md` | written by the standard | The planning prompt and the Claude Code prompt, filled in for this project |
@@ -161,6 +161,39 @@ of a unit is `report: unit <n> <complete|blocked|failed|stopped>`, and nothing i
 pushed after it. On every message Tim sends, whatever it says, the planning session
 first checks GitHub for units finished since it last looked and gives their analysis
 before anything else. No session asks Tim to say "done" or waits for it.
+
+**The planner says where the project is** (STD-DEC-030). `STATE: COMPLETED` in
+`PROJECT_STATUS.md` means only that Claude Code has finished. What happened since is the
+planning session's to record, in `PLANNING_STATUS.md` on the branch `planning`:
+
+```
+PROJECT: <the PROJECT line of PROJECT_CARD.md>
+STAGE: <REVIEWED | PLAN_READY>
+UNIT: <the last unit analysed>
+NEXT_UNIT: <the unit whose instruction is pushed, or none>
+NEEDS_TIM: <the one thing he must answer or do, or none>
+UPDATED: <ISO 8601 with offset, from the clock>
+```
+
+- **`REVIEWED`** is written in the same turn as a unit's analysis, whether the unit ended
+  complete, blocked, failed or stopped. **`PLAN_READY`** is written when the next unit's
+  instruction is pushed and read back, so all that is left is pasting its prompt.
+  `NEEDS_TIM` is rewritten when his answer changes it.
+- **The branch holds the planner's word and nothing else.** It is made from the trunk once
+  and never merged; only the planning session writes it, and each write is one commit of
+  that one file. The unit's branch still ends at its report commit, and the trunk is not
+  touched. In a public repository `NEEDS_TIM` names nothing private.
+- **Whoever reads the two files together** takes the first line that fits:
+
+| What the files say | Where the project is |
+|---|---|
+| `PROJECT_STATUS.md` says `EXECUTING` | **Running** |
+| `STAGE: PLAN_READY`, committed after the last status write | **Plan ready**: Tim pastes the prompt |
+| `STAGE: REVIEWED` for the unit the status names, committed after the last status write | **Reviewed**; `NEEDS_TIM` says what waits on him |
+| `COMPLETED` or `BLOCKED`, and nothing newer from the planner | **Needs review**: Tim writes anything in that project's chat |
+
+A planner that cannot push writes nothing here and says so in its analysis; the project
+then reads as needing review, which is the safe way to be wrong.
 
 ---
 

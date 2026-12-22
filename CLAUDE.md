@@ -1,7 +1,7 @@
 # Hamlet — Project Instructions and Decision Record
 
-<!-- STANDARD-BLOCK:BEGIN 8.6.0 -->
-## Standard rules — identical in every project (standard 8.6.0)
+<!-- STANDARD-BLOCK:BEGIN 8.7.0 -->
+## Standard rules — identical in every project (standard 8.7.0)
 
 The short form. The full text is `STANDARD_RULES.md`, read by section when the work needs it. This block is
 replaced by `tools\standard\sync-standard.ps1`; do not edit it here. Below its end marker is this project's own.

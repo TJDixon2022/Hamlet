@@ -1,6 +1,6 @@
 # CLAUDE_CODE.md
 
-**Version 8.5. This file is byte-identical in every project.** The golden copy is
+**Version 8.7. This file is byte-identical in every project.** The golden copy is
 `standard/CLAUDE_CODE.md` in github.com/TJDixon2022/ProjectStandard. A project's copy is
 never edited; `tools\standard\sync-standard.ps1` replaces it with the newest release, and
 `STANDARD.md` records which one this repository has (STD-DEC-003, STD-DEC-004).
@@ -318,6 +318,12 @@ on his messages:
    answer to what Tim wrote. A running unit gets one line from its
    `PROJECT_STATUS.md`. A status line is never taken as the end.
 3. No session asks Tim to say "done" or "completed", or waits for it.
+4. The planning session then records that it has: `STAGE: REVIEWED` in
+   `PLANNING_STATUS.md` on the branch `planning`, and `STAGE: PLAN_READY` once the next
+   instruction is pushed (STD-DEC-030, 8.7). Tim: "I've got 5 projects running, I'm not
+   sure which one is where." `COMPLETED` alone could not tell a unit nobody had read from
+   one already analysed with the next one waiting. The fields and how the two status
+   files are read together are in `STANDARD_RULES.md` §3.
 
 ### Units side by side
 
