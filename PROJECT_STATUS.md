@@ -6,8 +6,8 @@ WORK_INSTRUCTION: 604 - DeepCW is Hamlet's CW reader
 BALL: code
 NEXT_PASTE: none
 RULES_AT: HM-DEC-307 (2026-12-21)
-UPDATED: 2026-12-22T13:03:26-05:00
-NOTE: Task 5 - survey done, app line 278 of 278; the engine line is running (step 4 of 40 min)
+UPDATED: 2026-12-22T13:10:08-05:00
+NOTE: Task 5 - the engine line is running, the two long guards have passed (step 10 of 40 min)
 MACHINE: LABMACHINE
 
 ---
