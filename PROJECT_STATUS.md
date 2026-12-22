@@ -1,13 +1,13 @@
 PROTOCOL: 2
 PROJECT: Hamlet
-STATE: COMPLETED
-TASK: 5 of 5
-WORK_INSTRUCTION: 604 - DeepCW is Hamlet's CW reader
-BALL: tim
+STATE: EXECUTING
+TASK: 0 of 5
+WORK_INSTRUCTION: 605 - Hamlet shows which letters to doubt
+BALL: code
 NEXT_PASTE: none
 RULES_AT: HM-DEC-308 (2026-12-22)
-UPDATED: 2026-12-22T13:20:46-05:00
-NOTE: Unit 604 complete - DeepCW is Hamlet's CW reader, 297 from 286; two questions for Tim in output.md
+UPDATED: 2026-12-22T17:06:21-05:00
+NOTE: cold read of the work instruction
 MACHINE: LABMACHINE
 
 ---
