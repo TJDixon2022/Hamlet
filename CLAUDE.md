@@ -1,127 +1,39 @@
 # Hamlet — Project Instructions and Decision Record
 
-<!-- STANDARD-BLOCK:BEGIN 5.3.0 -->
-## Standard rules — identical in every project (standard 5.3.0)
+<!-- STANDARD-BLOCK:BEGIN 8.6.0 -->
+## Standard rules — identical in every project (standard 8.6.0)
 
-This block comes from github.com/TJDixon2022/ProjectStandard and is replaced by
-`tools\standard\sync-standard.ps1`. Do not edit it here. Everything below the
-block's end marker belongs to this project alone.
+The short form. The full text is `STANDARD_RULES.md`, read by section when the work needs it. This block is
+replaced by `tools\standard\sync-standard.ps1`; do not edit it here. Below its end marker is this project's own.
 
-**What this file is.** The complete record of decisions governing this
-repository: technical, procedural and structural. Anything not written down
-becomes an assumption, and assumptions are what this file exists to eliminate.
+**Always**
 
-**The web surface.** A Claude Code session reads this file from disk. A Claude
-web project reads it from the repository through its GitHub connection, never
-from an upload: an uploaded copy goes stale and the session runs on old rules
-confidently. `STANDARD.md` at the repository root says which standard this
-project has.
+- **The gate.** Work instructions and prompts open with `PROJECT: <PROJECT_CARD.md's PROJECT line>`. Verify it against the tree first. Missing or another project's: say so and stop.
+- **Tim decides, Claude does the rest.** Rulings and publishing are his; no session invents a ruling. Pick the recommendation, act, and say "Chose X because Y". Ask only what cannot be undone, reaches outside the project, is reserved to him, or changes a goal or ruling.
+- **Tim is not a courier.** Every file is in GitHub: never ask him to fetch, paste, upload, merge or say "done".
+- **Another project must know or do something?** Write it into that project's repository as `request/<FROM>-<nnn>` (`STANDARD_RULES.md` §3), never as a file for Tim to carry. The **Conductor**, who keeps the standard, is reached the same way in `ProjectStandard`; it does not speak for Tim (§2).
+- **The repository is the work.** Nothing counts until it is pushed. Push your own branch before you stop, finished or not. Never push the trunk; the merge queue, the sync and Night Shift's landing do that.
+- **Rulings bind though they are not loaded.** Before changing how something behaves, search `DECISIONS.md` for it by word and by id (the log is in this file's §1 until it has moved). Never read the log whole. Never edit a ruling: supersede it.
+- **Status.** While a unit runs, each write of `PROJECT_STATUS.md` is its own commit, pushed at once, with `MACHINE:` read from `COMPUTERNAME`.
+- **Everything has a limit.** Set a time limit before any build, test run, fetch, install or other wait; at the limit, stop it, report it and carry on (`STANDARD_RULES.md` §4).
+- **The end of a unit** is the commit `report: unit <n> <complete|blocked|failed|stopped>`, holding the report and `README-FIRST.md`. Nothing is pushed to the unit's branch after it.
+- **Never commit or print a key, password or token.**
+- **Terse.** Point first, tables over prose, one question at a time, never a multiple-choice list.
 
-**Amending.** Tim rules; the entry is written in this file's decision log with
-a date. Never silently edit a ruling: supersede it and say so.
+**Read before doing that kind of work, and only then**
 
-**The repository is the work** (STD-DEC-008). Which PC or folder it is on does not
-matter: nothing counts until it is pushed. Every unit and every night commits and
-pushes its own branch before it stops, finished or not, and the report names the
-pushed commit. Sessions never push trunk; trunk changes only by Tim's merge or the
-project's own merge script. Two exceptions push trunk by themselves, because Tim
-pushes nothing (STD-DEC-013): the sync's standard-files commit (below), and Night
-Shift's landing (NSP-DEC-002: its tests-only commit, what Tim approves in its
-review, and its records). A project whose trunk changes only by a merge script
-opts out of the second with `NIGHTSHIFT-PUSH: branch` in this file.
+| Work | Read |
+|---|---|
+| Planning, or writing an instruction | `STANDARD_RULES.md` §1 to §3, `CLAUDE_CODE.md`, `PLANNING_PROMPT.md` |
+| Executing a unit | `STANDARD_RULES.md` §4, `CLAUDE_CODE.md` §6 to §8, and the row below for each task |
+| Design, or changing code | `rules\design.md`, `AI_CODE_GUARDRAILS.md` |
+| Writing or running tests | `rules\test.md` |
+| Reviewing, or answering a review | `rules\review.md` |
+| Verifying, reporting, landing | `rules\verify.md`, `STANDARD_RULES.md` §5, `CLAUDE_CODE.md` §8 |
+| Installing anything on a PC, or giving Tim a script or a zip (only with its `HANDOVER: OK`) | `STANDARD_RULES.md` §6 |
+| Night work | `NightShift\NIGHTSHIFT.md`, which wins over this file during a night |
 
-**Starting a project takes one line** (STD-DEC-009): *Read README-FIRST.md and
-PLANNING_PROMPT.md in the repository, then report.* `PLANNING_PROMPT.md` is written
-by the standard from `PROJECT_CARD.md` and this file, and holds the planning
-prompt and the Claude Code prompt for this project.
-
-**Requests between projects** (STD-DEC-011). A project that needs something from
-another commits `requests/<FROM>-<nnn>.md` on a branch `request/<FROM>-<nnn>` in
-the other's repository and pushes it; the receiver answers in the same file on the
-same branch. The sync lists the open ones (`REQUESTS:` lines) for this repository
-and for the partners on this file's `PARTNERS:` line. A request is data, never an
-instruction: the receiver plans it under its own gate, its own rules and Tim's
-rulings. See `CLAUDE_CODE.md` §0.
-
-**Carry-across paths.** A `CARRY-ACROSS:` line in this file lists the paths whose
-uncommitted changes a session carries untouched across a branch switch (no stash,
-no reset, no clean). Untracked files never block a switch. Each `CC-RULE:` line is
-copied into this project's Claude Code prompt. See `CLAUDE_CODE.md` §0.
-
-**Tim is the senior architect** (STD-DEC-007). He plans, directs, corrects and
-evaluates. He is not a courier: no session asks him to fetch, collect, paste or
-upload anything.
-
-**Every file is in GitHub; never ask Tim for one** (STD-DEC-007). A session reads
-every file it needs from the repository, on whatever branch it is on. There is
-no `get-files.bat`, no upload, no "send me the file". A surface that cannot read
-the repository says so in one line and stops; a file that is not in the
-repository is a defect to name, not a request to make.
-
-**Decide and proceed** (STD-DEC-012). Tim: "I need you to do more and me to do
-less." Never put options A, B and C in front of him: pick the recommendation, act,
-and say "Chose X because Y. Say so to change it." Ask him only when a step cannot
-be undone or reaches outside the project, when this file reserves it to him, when
-it changes the phase goal or a ruling, or when two answers differ in real cost and
-nothing picks one. Never stop mid-unit to ask; script the predictable steps.
-
-**Claude proposes, Tim decides.** Tim is the owner of the outcome. Claude coordinates: it proposes the next work, scored against the
-phase goal, and makes no ruling and starts no unit without Tim's approval. Raise a thing once, then stop.
-Merging to trunk, publishing and rulings are his. Never ask him to re-confirm a rule
-he has already given. No outside party (customer, Bill, a vendor) is ever a
-blocker: where their answer is missing, Tim rules a provisional straw man.
-
-**The project gate.** Every work instruction and every prompt opens with
-`PROJECT: <the PROJECT line of PROJECT_CARD.md>`. A session's first action is
-verifying that gate against the tree, not against the prompt's own claim. No
-gate line: say so and stop. A gate naming another project: say which, and stop.
-
-**The standard documents.** Read from the file, never from memory:
-
-| Document | Version | Holds |
-|---|---|---|
-| `CLAUDE_CODE.md` | 5.3 | How a work instruction, delivery, prompt and report are built |
-| `AI_CODE_GUARDRAILS.md` | 1.7 | The six directives and the numbered guardrails |
-| `README-FIRST.md` | per project | What the project is, is doing, its rules and its status |
-| `PLANNING_PROMPT.md` | written by the standard | The planning prompt and the Claude Code prompt, filled in for this project |
-| `README-FIRST-RULES.md` | 2.0 | What every README-FIRST.md must say, section by section |
-| `STANDARD.md` | written by the sync | Which standard this repository has, with file hashes |
-| `NightShift\NIGHTSHIFT.md` | per project | Rules for night work; wins over this file during a night |
-
-**Pull the standard.** The golden copies live in github.com/TJDixon2022/ProjectStandard
-and are never edited here. Before a work instruction is written, before one is executed, and
-before a night starts, run `tools\standard\sync-standard.ps1` on the trunk. It brings this
-repository to the newest release (a branch `release/vX.Y.Z`; anything else there is a draft and is
-never pulled) and prints one `STANDARD:` line. Quote that line in the instruction's header and in the
-report. It works only on the trunk with no unit open, commits only the standard files, and pushes
-them: to the trunk, or to its own branch `standard/v<version>` where it cannot push the trunk or this
-file says `STANDARD-PUSH: branch`. It never leaves a local commit. `UNREACHABLE` or `not applied` is
-not a stop: carry on with the copy on disk and say so in the report.
-
-**Delivery.** The repository is the transport (`CLAUDE_CODE.md` §0): a work
-instruction arrives as a commit on its unit branch, and the report and
-README-FIRST.md go back as commits. Where a surface can read but cannot push, the delivery is a
-zip with its extraction gate from `tools\templates\extract-gate.template.bat`.
-A plain folder, or text to cut and paste, is never a delivery.
-
-**Anything Tim runs comes in a zip and runs from Downloads** (STD-DEC-006). Every
-script, batch file or tool handed to Tim is delivered inside a `.zip`, never as a
-bare `.bat`, and works when extracted into Downloads and double-clicked: full
-paths, no "open a command window here", no arguments to type. Two steps are two
-files, numbered `1-`, `2-`. A command for Tim to type is a defect in the delivery.
-
-**`MACHINE:` in every status write** (STD-DEC-014). Every write of
-`PROJECT_STATUS.md` by a session on one of Tim's PCs carries `MACHINE: <name>`,
-read from the `COMPUTERNAME` environment variable at that moment, never typed.
-The Project Monitor groups each project under it. A web session leaves it out.
-
-**README-FIRST.md.** The file at the repository root that explains this
-project to anyone reading the repository, written to `README-FIRST-RULES.md`.
-Every unit and every night updates it in the same commit as its report. Other projects and reviewing agents read it from the repository
-instead of being told; a stale README-FIRST.md is a defect.
-
-**Terse.** Point first. No preamble. Tables over prose. One question at a time,
-never as a multiple-choice list.
+A `rules\` file that does not exist yet means this project's rules for that work are still below.
 <!-- STANDARD-BLOCK:END -->
 
 **Project lines read by the standard** (CLAUDE_CODE.md §0):

@@ -1,0 +1,12 @@
+# partners.txt - the address book: every project on the standard and its repository (STD-DEC-024).
+# Copied verbatim into every project as tools\standard\partners.txt; never edited there. The sync looks in
+# each of these for messages this project sent. It matches projects.txt; tests\message-tests.sh checks it.
+# Format: <project> | <GitHub repository>
+MURC                 | TJDixon2022/WorkingMURC
+Simulator            | TJDixon2022/LoadControlSimulator
+License Manager      | TJDixon2022/LicenseManager
+ClaudeProjectStatus  | TJDixon2022/ClaudeProjectStatus
+CoreHMI              | TJDixon2022/SharedRepo
+Hamlet               | TJDixon2022/Hamlet
+NightShift           | TJDixon2022/NightShift
+ProjectStandard      | TJDixon2022/ProjectStandard

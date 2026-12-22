@@ -1,6 +1,6 @@
 # AI_CODE_GUARDRAILS.md
 
-**Version 1.7 — 2026-12-20. Guardrails for a project where an AI writes
+**Version 1.9 — 2026-12-21. Guardrails for a project where an AI writes
 the code.** Project-agnostic. Put it in the repository root on day one,
 beside `CLAUDE_CODE.md`; sessions read it from the repository, never from
 an upload (STD-DEC-007). Every rule here
@@ -33,7 +33,7 @@ work.
 | 3 | **No change without a cold review, every point answered with evidence.** | The gate fails without a current, fully answered review, or with an answer that quotes no evidence; safety points go to the owner |
 | 4 | **Nothing is claimed that was not measured, at the last commit.** | A compliance block opening every report: each directive with its evidence or "NOT MET"; every result names the commit it was taken at, and the session-end hook refuses one older than the last |
 | 5 | **Every defect is on the register, with its root cause.** | The gate fails a report naming a defect the register lacks, and a Fixed row with no root cause |
-| 6 | **The owner decides.** What is built, by an approved design; what reaches main, by a merge that happens by itself only when every check passes and by the owner's hand otherwise. No invented rulings, no unnamed tools, no scope beyond the instruction. | The design note is the owner's; the merge script refuses unless every check passes; the pre-push hook refuses any other push to main; the cold review and the owner's sign-off |
+| 6 | **The owner decides.** What is built, by an approved design; what reaches main, by a merge that happens by itself only when every check passes on the merged result and nothing on the escalation list is touched, and on the owner's yes otherwise; the owner merges nothing himself. No invented rulings, no unnamed tools, no scope beyond the instruction. | The design note is the owner's; the merge script refuses unless every check passes; the pre-push hook refuses any other push to main; the cold review and the owner's sign-off |
 
 **Five layers make them stick, strongest first:**
 
@@ -256,12 +256,15 @@ Sections 1 to 7 are the guardrails that hang off these six.
     green. When the unit's full gate run passes, every process step is
     evidenced, no directive is unmet, its review is answered with no
     safety point left open, the suite has no failure that is not
-    already on the register, and main has not moved, the unit's branch
-    is merged by the merge script, with no one's hand needed. If any
+    already on the register, and main has not moved (or, where it has,
+    every check has been run again on the unit merged with it), and
+    nothing the unit changed is on the escalation list, the unit's
+    branch is merged by the merge script or the merge queue, with no
+    one's hand needed. If any
     one of those fails, nothing is merged: the branch waits, the
-    report says which check failed, and only the owner can put it on
-    main. The pre-push hook refuses any push to main that is not the
-    merge script's. Guardrails that hold need no hand; a guardrail
+    report says which check failed, and only the owner's yes can put
+    it on main. The pre-push hook refuses any push to main that is not the
+    merge script's or the merge queue's. Guardrails that hold need no hand; a guardrail
     that is hit is the owner's to look at.
 
 ---

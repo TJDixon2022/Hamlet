@@ -1,0 +1,126 @@
+# escalate.txt - what Tim always sees before it reaches the trunk (STD-DEC-021).
+# Copied verbatim into every project as tools\standard\escalate.txt; never edited there.
+# A project adds its own with ESCALATE: lines in CLAUDE.md (same format); it can add, never remove.
+#
+# Format: <reason> | <glob> [| <regex>]
+#   glob: paths from the repository root with /. ** is any depth, * is within one folder.
+#         A glob with no / matches the file name in any folder. Case is ignored.
+#   regex: optional. The file escalates only when one of its changed lines matches it.
+# A unit escalates when any path it changed (added, modified, deleted or renamed, either name)
+# matches a line here. Its whole diff is measured from where it left the trunk.
+
+# The standard's own files and the rules of the project (Tim's list: "the standard's own files").
+standard  | CLAUDE.md
+standard  | DECISIONS.md
+standard  | rules/**
+standard  | STANDARD_RULES.md
+standard  | CLAUDE_CODE.md
+standard  | AI_CODE_GUARDRAILS.md
+standard  | README-FIRST-RULES.md
+standard  | STANDARD.md
+standard  | PLANNING_PROMPT.md
+standard  | tools/standard/**
+standard  | tools/templates/**
+standard  | standard/**
+standard  | update-standard.*
+# Proposed by Claude: standing facts change only by ruling; agent permissions; Night Shift itself.
+standard  | PROJECT_CARD.md
+standard  | .claude/**
+standard  | NightShift/**
+
+# The gates themselves (proposed by Claude: a unit that loosens its own check must be seen).
+gates     | tools/audit/**
+gates     | tools/starter-kit/**
+gates     | **/hooks/**
+gates     | .githooks/**
+gates     | .husky/**
+
+# CI configuration (Tim's list).
+ci        | .github/**
+ci        | azure-pipelines*.yml
+ci        | .gitlab-ci.yml
+ci        | Jenkinsfile
+ci        | appveyor.yml
+ci        | .circleci/**
+ci        | bitbucket-pipelines.yml
+
+# Dependency manifests (Tim's list).
+deps      | package.json
+deps      | package-lock.json
+deps      | npm-shrinkwrap.json
+deps      | yarn.lock
+deps      | pnpm-lock.yaml
+deps      | packages.config
+deps      | packages.lock.json
+deps      | Directory.Packages.props
+deps      | Directory.Build.props
+deps      | Directory.Build.targets
+deps      | nuget.config
+deps      | global.json
+deps      | *.csproj | PackageReference|PackageVersion|<Reference |HintPath
+deps      | *.vbproj | PackageReference|PackageVersion|<Reference |HintPath
+deps      | *.fsproj | PackageReference|PackageVersion|<Reference |HintPath
+deps      | *.vcxproj | PackageReference|<Reference |AdditionalDependencies
+deps      | vcpkg.json
+deps      | conanfile.*
+deps      | requirements*.txt
+deps      | constraints*.txt
+deps      | pyproject.toml
+deps      | setup.py
+deps      | setup.cfg
+deps      | Pipfile
+deps      | Pipfile.lock
+deps      | poetry.lock
+deps      | uv.lock
+deps      | Cargo.toml
+deps      | Cargo.lock
+deps      | go.mod
+deps      | go.sum
+deps      | Gemfile
+deps      | Gemfile.lock
+deps      | pom.xml
+deps      | build.gradle*
+deps      | composer.json
+deps      | composer.lock
+
+# Installers (Tim's list).
+installer | *.iss
+installer | *.wxs
+installer | *.wxi
+installer | *.wixproj
+installer | *.nsi
+installer | *.nsh
+installer | *.msi
+installer | *.appxmanifest
+installer | *.msixmanifest
+installer | **/installer/**
+installer | **/installers/**
+installer | **/setup/**
+
+# Keys, secrets and certificates (Tim's list: "keys or licensing").
+keys      | *.pfx
+keys      | *.p12
+keys      | *.snk
+keys      | *.pem
+keys      | *.key
+keys      | *.cer
+keys      | *.crt
+keys      | *.jks
+keys      | *.keystore
+keys      | .env
+keys      | .env.*
+keys      | *secret*
+keys      | **/*secret*/**
+keys      | **/keys/**
+
+# Licensing (Tim's list).
+licensing | *licens*
+licensing | **/*licens*/**
+
+# Authentication (Tim's list).
+auth      | *auth*
+auth      | **/*auth*/**
+auth      | *credential*
+auth      | **/*credential*/**
+auth      | *password*
+auth      | *token*
