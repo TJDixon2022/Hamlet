@@ -1,13 +1,13 @@
 PROTOCOL: 2
 PROJECT: Hamlet
 STATE: EXECUTING
-TASK: 4 of 5
+TASK: 5 of 5
 WORK_INSTRUCTION: 605 - Hamlet shows which letters to doubt
 BALL: code
 NEXT_PASTE: none
 RULES_AT: HM-DEC-308 (2026-12-22)
-UPDATED: 2026-12-22T18:06:38-05:00
-NOTE: Dimming is on; reading 31 disputed letters against the sound
+UPDATED: 2026-12-22T18:18:41-05:00
+NOTE: References checked and pushed; starting the survey
 MACHINE: LABMACHINE
 
 ---
