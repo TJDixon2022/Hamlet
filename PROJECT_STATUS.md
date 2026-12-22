@@ -1,13 +1,13 @@
 PROTOCOL: 2
 PROJECT: Hamlet
 STATE: EXECUTING
-TASK: 1 of 5
+TASK: 2 of 5
 WORK_INSTRUCTION: 604 - DeepCW is Hamlet's CW reader
 BALL: code
 NEXT_PASTE: none
 RULES_AT: HM-DEC-307 (2026-12-21)
-UPDATED: 2026-12-22T11:34:33-05:00
-NOTE: Task 1 - before-figures being measured, trace nearly done (step 6 of 7 min)
+UPDATED: 2026-12-22T11:45:01-05:00
+NOTE: Task 2 - DeepCW ported behind its switch, vector tests next
 MACHINE: LABMACHINE
 
 ---
