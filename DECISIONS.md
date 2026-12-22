@@ -4,6 +4,20 @@ Rulings, newest first. A ruling is never edited — a later decision supersedes
 it by id. Index in `CLAUDE.md` §1.
 
 ---
+id: HM-DEC-306
+date: 2026-12-21
+refs: HM-DEC-113, CLAUDE.md §7, CLAUDE.md §9.5.1, PROJECT_CARD.md
+---
+
+**HM-DEC-306 - Hamlet stays on `main` only. There are no unit branches.** Every unit's instruction, work, status and report are committed to `main` and pushed there.
+
+Tim, 2026-12-21: "Yes: Hamlet stays on main only, no unit branches." He was asked because the shared standard's planning prompt sends a unit to `unit/<n>` while `CLAUDE.md` §9.5.1 forbids branches, and a session reading both had to choose. HM-DEC-113 stands and this confirms it against that prompt.
+
+What follows from it. `PROJECT_CARD.md` carries `BRANCH_POLICY: trunk only`, the line the standard reads to write a planning prompt that keeps units on the trunk. The line in `CLAUDE.md` §7 that named `feature/`, `fix/` and `docs/` branches is removed at his order, because it contradicted §9.5.1.
+
+*Rejected:* moving Hamlet to `unit/<n>` branches as the standard does elsewhere - three sessions once worked on a branch while `main` stood still, and he ran his radio against code that did not have the work (HM-DEC-113).
+
+---
 id: HM-DEC-305
 date: 2026-11-07
 refs: work instruction 600, HM-DEC-304, HM-DEC-303, HM-DEC-301, src/Hamlet.RadioEngine/Cw/CwCharacter.cs, src/Hamlet.RadioEngine/Cw/CwLearnedReader.cs, tests/Hamlet.RadioEngine.Tests/Cw/TheLearnedReaderTraces.cs, docs/cw-scoreboard.md
