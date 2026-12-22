@@ -6,8 +6,8 @@ WORK_INSTRUCTION: 603 - the CW Stop unkeys, and a scan leaves the dial alone whi
 BALL: code
 NEXT_PASTE: none
 RULES_AT: HM-DEC-307 (2026-12-21)
-UPDATED: 2026-12-21T22:50:21-05:00
-NOTE: Task 1 - cold read, then tracing every CW abort and every scan dial write
+UPDATED: 2026-12-21T22:56:32-05:00
+NOTE: Task 1 - trace nearly done: four in-scan dial writes and the restore on connect also lack a transmit check; cold read next
 MACHINE: LABMACHINE
 
 ---
