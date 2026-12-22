@@ -1,70 +1,202 @@
 # README FIRST: Hamlet
 
 ```
-PROJECT:  Hamlet. Master copy: github.com/TJDixon2022/Hamlet
-CURRENT:  1.13.287, unit 601
+PROJECT:  Hamlet. Master copy: github.com/TJDixon2022/Hamlet (public)
+CURRENT:  1.13.287, unit 602
 UPDATED:  2026-12-21
 OWNER:    Tim Dixon
 KEPT BY:  the Hamlet project. This file is updated in the same commit as every unit and every night.
 STANDARD: 8.6.0
-STATE:    idle
+STATE:    unit in progress
 ```
 
-Read this file first. It is how this project explains itself to Tim, to other projects and to any
-agent reviewing it, without anyone having to be told. A section that is not known says "not known",
-never blank. Written to `README-FIRST-RULES.md`; Night Shift's README-FIRST.md is the worked example.
+Read this file first. It is how this project explains itself to Tim, to other projects and to any agent reviewing
+it. What could not be confirmed from the repository says "not known". Written to `README-FIRST-RULES.md`.
 
 **Who should read what**
 
 | You are | Read |
 |---|---|
-| A Claude session working in this repository | all of it |
+| A Claude session working in this repository | all of it, then `CLAUDE.md` |
 | A session or agent in another project | sections 1, 2, 7 and 8 |
-| The Project Annunciator | sections 1, 4 and 9 |
+| The status panel | sections 1, 4 and 9 |
 | Tim | sections 1, 8 and 9 |
 
 ---
 
 ## 1. What it is
-<the product in two or three sentences; who uses it; what harm a mistake does; where it lives: repository, local folder, PCs>
+
+Hamlet is a Windows desktop application that controls an Icom IC-7300 amateur radio over its single USB cable. It
+sends and receives Morse (CW), works the digital modes FT8, FT4, PSK31 and Olivia, shows the radio's spectrum, and
+explains to a newcomer what is on the air. It is Tim's own project, meant for public release under GPL-3.0
+(HM-DEC-004); it has not been released.
+
+**A mistake here can key a transmitter.** Hamlet transmits on the air, into the operator's own antenna, on a licensed
+station (HM-DEC-156). A fault could send something the operator did not ask for, fail to stop, or transmit outside
+his licence. Short of that, a wrong decode can make him act on something nobody sent.
+
+| Where | What |
+|---|---|
+| Repository | github.com/TJDixon2022/Hamlet, trunk `main` |
+| Local folder | `C:\Source\HamLet` |
+| LABMACHINE | Development PC. No radio has ever been attached (`SHACK_FACTS.md` FACT-004) |
+| The shack PC | Runs Hamlet with the radio. Its computer name: not known |
 
 ## 2. Goals and rules
-<prime directive verbatim; goals; how the six directives apply here; lines never crossed; every deviation from the standard with its ruling>
+
+**Prime directive** (`CLAUDE.md` 0.0, HM-DEC-009, verbatim):
+
+> **Never present a guess as a decode.** What Hamlet shows on screen is
+> what was actually on the air. Uncertainty is displayed as uncertainty —
+> a low-confidence character is marked, a failed decode is silence, and a
+> mode identification below threshold says "unknown", not its best guess
+> dressed as an answer.
+
+**Second principle** (0.0.1): when a decode is wrong or missing, the app's own record must be enough to tell whether
+the fault is in the signal, the radio or Hamlet.
+
+**Current goal** (`PHASE_PLAN.md`, set 2026-09-25): Hamlet meets the CW requirements in `CW_REQUIREMENTS.md`.
+
+**Lines never crossed**
+
+| Line | Source |
+|---|---|
+| Every path that keys the transmitter has an abort on the same thread, with nothing awaited | `CLAUDE.md` 0.2 |
+| One operator click, one transmission. Never on a timer, on a decode or by a scan | 0.2, HM-DEC-156 |
+| Never outside the operator's licence privileges | 0.2, HM-DEC-029, HM-DEC-089 |
+| A scan that moves the dial has a visible stop, and never runs while transmitting | 0.2.1, HM-DEC-107, HM-DEC-244 |
+| Radio knowledge stays in the engine, never in the screens | 0.1 |
+| A mode that reached or read the air before a unit still does after it | HM-DEC-165 |
+| No callsign, name, location or message text in telemetry, and no upload | HM-DEC-018 |
+
+**Engineering directives** (`CLAUDE_CODE.md` section 12) are optional and are not switched on here.
+
+**Where Hamlet departs from the standard**
+
+| Departure | Ruling |
+|---|---|
+| All work is on `main`: no unit branches, no merge queue. The one exception is a night's own `night/<date>` branch | HM-DEC-113, HM-DEC-306; the exception is answer q5 in `NightShift/NIGHTSHIFT.md` |
+| No whole test suite: named tests, plus at most one engine line and one app line per unit | HM-DEC-155, HM-DEC-301 |
+| The decision log is still indexed inside `CLAUDE.md`, and there are no `rules/` files | No ruling: not moved yet |
 
 ## 3. How it works
-<the parts; how a unit runs here; build, test and run commands>
+
+| Part | Does |
+|---|---|
+| `src/Hamlet.RadioEngine` | The radio link (CI-V), audio, CW decoding, PSK31, Olivia, scanning, transmit, band and licence data |
+| `src/Hamlet.App` | The Avalonia windows, settings and telemetry |
+| `src/Ft8Sharp` | The FT8 and FT4 codec, a port of `ft8_lib`, with its own licence and version (HM-DEC-152) |
+| `src/Ft8Sharp.Deep` | Decoding improvements beyond the port, kept apart from it (HM-DEC-153) |
+| `data/` | Cited facts: band conventions, US licence privileges, calling frequencies, word lists |
+
+**CW reading** is done by a trained neural network, `CwLearnedReader`, on since HM-DEC-304. The earlier sequence
+reader is kept, switched off.
+
+**How a unit runs.** The planner commits `WORK_INSTRUCTIONS.md` to `main`. A Claude Code session runs it there,
+unattended (HM-DEC-307), pushes status as it goes, and ends with one `report: unit <n> <outcome>` commit holding
+`output.md` and this file. A session takes the lock first: `tools\arbiter\lock.bat take C:\Source\HamLet`.
+
+| To | Command, from the repository root |
+|---|---|
+| Build | `dotnet build Hamlet.sln` (warnings are errors) |
+| App line | line 7 of `docs/carry-forward-tests.txt` (278 tests, about 3 min) |
+| Engine line | line 9 of the same file (176 tests, 10 to 12 min) |
+| One test | `dotnet test <project> --no-build --filter "FullyQualifiedName~<name>"` |
+| Run the app | `dotnet run --project src/Hamlet.App` (not run by this unit). A simulated "Training radio" needs no hardware (HM-DEC-026) |
+
+Never run plain `dotnet test` on the solution, although `PROJECT_CARD.md` gives it as `TEST_CMD` (HM-DEC-155).
 
 ## 4. Records
-<every status or record file: where, who writes it, who reads it>
+
+| File | Holds | Written by | Read by |
+|---|---|---|---|
+| `CLAUDE.md` | The project's rules, and the index of rulings | Sessions, on Tim's ruling | Every session |
+| `DECISIONS.md` | Rulings in full, newest first, never edited | Sessions, on Tim's ruling | Search it by id or word |
+| `PROJECT_CARD.md` | Standing facts; changed only by ruling | Sessions, on Tim's ruling | The status panel, the standard's scripts |
+| `PROJECT_STATUS.md` | What is happening now | The running session | The status panel |
+| `WORK_INSTRUCTIONS.md` | The current unit | The planner | The executing session |
+| `output.md` | The last unit's report, and the asks still open | The executing session | Tim, the planner |
+| `PHASE_PLAN.md`, `PHASE_STATUS.md`, `PHASE_OUTCOME.md` | The phase, its steps and where they stand | The planner and units | The planner |
+| `RUN_LEDGER.md`, `PARKED.md` | Unattended runs, and questions they parked | Scripts in `tools/arbiter` | Tim, the planner |
+| `OPEN_ISSUES.md` | Open questions, with owner and severity | Sessions | Every session |
+| `SHACK_FACTS.md` | Facts about the real station | Sessions, from Tim | Read before advising on the radio |
+| `CW_REQUIREMENTS.md`, `CW_SPEC.md` | What the CW reader must do | The planner | CW units |
+| `docs/cw-scoreboard.md` | CW reading scores over time | CW units | CW units, a guard test |
+| `NightShift/` | Night tasks, reports and answers | Night runs and reviews | Night runs, Tim |
+
+On the operator's PC, `%AppData%\Hamlet` holds his settings, contact log (`contacts.adi`), telemetry, captures and
+scans. None of it belongs in this public repository.
 
 ## 5. How it is implemented
-<stack and versions; rules for the code; how a release is made>
+
+- **Stack:** C# on .NET 8, Avalonia 11.3.0, CommunityToolkit.Mvvm 8.4.0, NAudio 2.2.1, System.IO.Ports 8.0.0,
+  Microsoft.Data.Sqlite 8.0.10, Microsoft.ML.OnnxRuntime 1.31.1. Tests: xUnit 2.9.2, no mocking framework.
+- **Rules for the code:** `AI_CODE_GUARDRAILS.md`, and `CLAUDE.md` sections 0, 5 and 6. American spelling.
+- **Machine facts** are cited to a page of Icom's manual in `CLAUDE.md` section 4, never recalled from memory.
+- **Version:** one number, in `Directory.Build.props`. The minor is the phase, the patch is the unit (HM-DEC-150).
+- **Releases:** none yet. There is no installer and no CI. How a release will be made: not known.
 
 ## 6. Setting up a PC
-<what a PC needs to build, test and run it>
+
+| Need | Detail |
+|---|---|
+| Windows | The audio layer is Windows only. LABMACHINE runs Windows 11 |
+| .NET SDK | One that builds `net8.0`. LABMACHINE has 11.0.100-rc.3 and builds with 0 warnings |
+| Git | Clone to `C:\Source\HamLet`; scripts name that path |
+| `ft8_lib` | Needed by the FT8 read guard, which skips without it. Clone `https://github.com/kgoba/ft8_lib.git` to `C:\Source\ft8_lib` at `9fec6ca39886edbf96f4f5e71edc76da5074e871`. Never committed here |
+| Python | For the status and night scripts. Minimum version: not known |
+| To use a radio | An IC-7300 on USB. CI-V USB port "Unlink from [REMOTE]", 115200 baud (`SHACK_FACTS.md` FACT-001) |
 
 ## 7. Working with other projects
-<interfaces, pins, shared files; rules for a session from another project>
+
+- **Partners:** none (`PARTNERS: none` in `CLAUDE.md`). No other project's interface is used, and none is known to
+  use Hamlet's.
+- **Pins:** `ft8_lib`, at the commit in section 6.
+- **Shared files:** the standard's, applied from ProjectStandard by `tools\standard\sync-standard.ps1`. Never edit
+  them here; `STANDARD.md` lists them.
+- **To ask Hamlet for something,** push a branch `request/<FROM>-<nnn>` to this repository, using
+  `tools/templates/request.template.md`.
+- **This repository is public.** Put no key, customer name or other project's private detail in anything pushed
+  here, a request included.
+- Do not run Hamlet against the radio, or change its transmit code, from another project's session.
 
 ## 8. What to watch out for
-<each item something that happened or was found in testing, and what to do>
+
+| What happened | What to do |
+|---|---|
+| The CW Stop sends one silent stop frame, with no PTT-off fallback (night finding T-20) | Not fixed. Tim ruled the fix on 2026-12-08: use `TransmitAbort.Fire` |
+| The CW catch scan writes the dial back while the radio is transmitting (T-25) | Not fixed. Tim ruled the fix on 2026-12-08: leave the dial |
+| Three sessions worked on a branch, and Tim ran his radio against code without their work (HM-DEC-113) | Commit and push to `main` |
+| Three sessions died waiting in polling loops (HM-DEC-155) | Run tests in the foreground with a time limit; no whole suite |
+| The FT8 guard skipped quietly in unit 601, because `ft8_lib` was missing | Read the skipped count, not only "Passed" |
+| Months of green tests hid a fault, because the fixtures repeated the code's mistake (HM-DEC-094) | When a test passes and the radio disagrees, suspect the fixture |
+| Two units chased a fault in an empty folder on a PC with no radio (FACT-004) | Nothing on LABMACHINE is evidence about the radio |
+| Sessions advised changing radio settings that were already right (FACT-001) | Read `SHACK_FACTS.md` first |
+| Five app-line tests failed once inside the line and passed alone (T-28) | Report such a failure; do not rerun until it passes |
+| `SESSION.lock` is not in `.gitignore` | Never commit it |
+| The sync leaves `PLANNING_PROMPT.md` alone when the version is unchanged (unit 602) | After changing the card or a `CC-RULE:` line, regenerate it as unit 602's `output.md` says |
 
 ## 9. Where things stand (2026-12-21)
-Sections 1 to 8 and 10 are still the template: until they are filled, read `CLAUDE.md`.
 
 | Item | Value |
 |---|---|
-| State | idle |
-| Last unit | 601, the check-up: complete, verdict NOT READY (see `output.md`) |
-| Last night | 2026-12-08, second night: reviewed, approved and on `main` |
-| Tests | app line 278 / 0 / 0; engine line 175 / 0 / 1 (the FT8 read guard, recordings not on this PC); product code at `d92482b5` |
-| Open defects | not counted; the night's T-20, T-22 and T-25 to T-27 are the known ones, T-25 first (`NightShift/tasks.json`) |
-| Open questions for Tim | one new: keep Hamlet trunk only and say so in `PROJECT_CARD.md`; older ones are listed at the end of `output.md` |
-| Next | put `ft8_lib` on LABMACHINE and rerun the FT8 guard, settle the branch rule, fill in this file |
+| State | unit 602 in progress |
 
 ## 10. Version history
+
+One row per change in behaviour since the CW reader was last replaced; `DECISIONS.md` has the rest, and
+`CHANGELOG.md` stops at 1.9.0.
+
 | Version or unit | Date | What changed |
 |---|---|---|
+| Unit 602 | 2026-12-21 | No product change. Units are unattended (HM-DEC-307); the FT8 guard runs on LABMACHINE; this file written |
+| Unit 601 | 2026-12-21 | No product change. Standard 8.6.0; Hamlet stays on `main` only (HM-DEC-306) |
+| 1.13.287, unit 600 | 2026-11-07 | The network's probability is kept per letter; nothing on screen changed (HM-DEC-305) |
+| 1.13.286, unit 599 | 2026-11-06 | The learned CW reader is on (HM-DEC-304) |
+| 1.13.285, unit 598 | 2026-11-05 | Its second model, still off (HM-DEC-303) |
+| 1.13.284, unit 597 | 2026-11-05 | The learned reader added, off (HM-DEC-302); the run budget (HM-DEC-301) |
 
 ## 11. Keeping this file current
-Updated in the same commit as every unit's report and every night's record, to `README-FIRST-RULES.md`.
+
+Updated in the same commit as every unit's report and every night's record, to `README-FIRST-RULES.md`. Hamlet adds
+one rule: it is public, so another project's private detail never goes in it.
