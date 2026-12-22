@@ -4,6 +4,29 @@ Rulings, newest first. A ruling is never edited — a later decision supersedes
 it by id. Index in `CLAUDE.md` §1.
 
 ---
+id: HM-DEC-308
+date: 2026-12-22
+supersedes: HM-DEC-304 (on which reader is on, and nothing else)
+refs: work instruction 604, HM-DEC-304, HM-DEC-305, HM-DEC-147, HM-DEC-165, src/Hamlet.RadioEngine/Cw/CwDeepReader.cs, src/Hamlet.RadioEngine/Cw/CwDeepRules.cs, src/Hamlet.RadioEngine/Cw/CwRules.cs, src/Hamlet.RadioEngine/Cw/Model/DEEPCW_SPEC.md, docs/cw-scoreboard.md
+---
+
+**HM-DEC-308 - DeepCW is Hamlet's CW reader.** `CwRules.DeepCw` is on by default: every letter the terminal prints is read by DeepCW, a published network by `e04` under the MIT license. The learned reader stays in the tree behind that switch.
+
+Tim, 2026-12-22. He was asked "Do you want me to plan the next unit around making DeepCW Hamlet's CW reader, with our current reader kept behind a switch?" and answered "Yes. Build it."
+
+**What was measured, before and after.** The twelve-plus-three 286 to 297: 302 to 327 letters right of 353, spaces right 70 to 87 of 110. W1AW 2128 to 2133. The first recording 26 to all 27 of its letters. The easy fixtures 87 to 90 of 90, the 5 dB CQs 83 to 84 of 84 with nothing printed in the noise after them, the fist bank's four rows 5289 to 5606 of 5760. Loud noise prints nothing, as before. One second of audio costs 0.14 s on one thread on LABMACHINE, both readers together.
+
+**What it costs.** On the twelve-plus-three wrong letters rise from 13 to 17 and invented letters from 3 to 13. Letters in silences stay at 11, though not the same ones. DeepCW is sure when it is wrong: none of its 17 wrong letters there falls under the dimming line of HM-DEC-305, where 2 of the learned reader's 13 did, so all 17 print at full strength. Ken, the hardest real hand, reads 50 of 76 where he read 51; Bryan 127 of 144 from 124, with 6 invented where there were none. **The made hands of the wild bank read worse,** 3130 from 3271: the `bug` hand falls from 444 to 357 and 199 spaces are added where 31 were. The wild bank guards nothing and was not one of the conditions.
+
+**What the learned reader still does.** It hears the same audio and gives the prosigns their names, the panel its pitch and speed, and the light. Under a CW pitch of 450 Hz it prints instead, because DeepCW hears nothing under 400 Hz, and the record says why.
+
+**Two rules that are the planner's and not Tim's.** The quiet rule: a group of one or two letters standing alone prints only where the network is nearly sure of it. The prosign join: two letters DeepCW reads run together print as one prosign where the learned reader names it there.
+
+*Rejected:* leaving it off, because it clears every condition work instruction 604 set. Moving the dimming line in the same unit, because the line is the owner's.
+
+Recorded by work instruction 604, with this unit's figures.
+
+---
 id: HM-DEC-307
 date: 2026-12-21
 refs: work instruction 602, CLAUDE.md project lines (CC-RULE), CLAUDE_CODE.md §6

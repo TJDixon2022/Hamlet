@@ -4,6 +4,40 @@ Questions with owner and severity. `owner` is who must act next. Format in
 `CLAUDE.md` §3.
 
 ---
+id: HM-OPEN-096
+status: open
+owner: claude
+raised: 2026-12-22
+severity: slows
+blocks: three red tests on neither line. They hide whether the reader works before the radio has said its CW pitch and filter
+refs: tests/Hamlet.RadioEngine.Tests/Cw/HamletDoesNotDecodeYourOwnSendingTests.cs (DecodingResumesWhenTheTransmitterDrops, NothingHeardWhileSendingIsReleasedAfterwards), tests/Hamlet.App.Tests/Telemetry/TheListenRowTests.cs (AMinuteOfRows), unit 604
+---
+
+Three tests that never set the radio's passband read nothing at all, so they fail.
+
+The two own-sending tests fail the same way on unit 603's code. The app's test could not be tried on
+that code: the machine ran short of memory. With no pitch and filter from the radio no
+reader is built and only the old grid path runs, and it printed nothing in all three. What the operator sees in the
+seconds before the radio answers was not looked at. Left alone under `CLAUDE.md` 12.6.
+
+---
+id: HM-OPEN-095
+status: open
+owner: claude
+raised: 2026-12-22
+severity: slows
+blocks: nothing. The learned reader can print the last of the operator's own sending
+refs: src/Hamlet.RadioEngine/Cw/CwDecoder.cs, src/Hamlet.RadioEngine/Cw/CwOwnSending.cs, HM-DEC-147, unit 604
+---
+
+The learned reader commits a letter up to about two seconds after it was sent, so a letter sent while the radio was
+transmitting can print once it stops.
+
+Read from the code, not yet shown. Unit 604 closed the same gap for DeepCW, which waits longer, by dropping letters by
+the time they were sent. The learned reader prints only under a CW pitch of 450 Hz or with DeepCW switched off, so the
+gap is small now. It was left alone so that the switch back prints exactly what it printed before.
+
+---
 id: HM-OPEN-094
 status: open
 owner: claude

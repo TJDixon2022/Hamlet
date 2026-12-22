@@ -414,3 +414,22 @@ It does not find a pitch, a lane, a mark or a gap: it prints letters. It reads t
 **The learned reader is what Hamlet reads with** (HM-DEC-304, the owner's ruling of 2026-11-06). `CwRules.LearnedReader` is on by default, so the chain the tab, the scan's ear and every test helper build reads with the learned reader, second model, and the panel shows its pitch, its letter-rate speed marked not proved, and its light. The sequence reader is still in the tree behind the same switch, off: turned off, the learned reader is never built and the sequence reader is built and reads exactly as it did, and its own tests and traces turn it off to keep testing it. The guards now hold the learned reader's own figures: the twelve-plus-three at 286 and W1AW at 2128 through the `599 ruled` rows of the scoreboard, the first recording as it reads it (26 of 27 letters), at most 11 letters in silences, the easy fixtures at 87 of 90, the 5 dB CQs at 83 of 84 with at most one letter in the silences after them, and each fist bank row at what it reads less 5%. A letter is dimmed where the net's probability is under one half, a line not yet measured against the net's errors.
 
 **The dimming line, measured** (HM-DEC-305, work instruction 600). A learned letter's probability is the softmax of the net's scores, at the letter's index, at the first output frame the greedy collapse emitted it on. The learned reader dims the letter where that figure is under one half, and the figure now travels with the letter as `CwCharacter.NetProbability`, which the sequence reader never sets, to the scoreboard, where it sits beside the board's own right or wrong for that letter. Measured on the twelve-plus-three, 317 letters scored: under one half 3 right and 2 wrong, at or over 301 right and 11 wrong; at one quarter nothing under, at three quarters 22 right and 6 wrong under. On the fist bank half the letters under one half are wrong (97 right, 99 wrong); on W1AW 2 letters sit under it, both right. None of the 11 letters printed in the board's silences is under one half. The line stays at one half, the owner's to move.
+
+## 15. DeepCW
+
+DeepCW (`CwDeepReader`, HM-DEC-308) is a published network by `e04`, MIT licensed, used as published. `src/Hamlet.RadioEngine/Cw/Model/DEEPCW_SPEC.md` states what the engine computes, and the vectors in `tests/fixtures/deepcw/` prove the port. It is on by default behind `CwRules.DeepCw`, and every letter printed is its own.
+
+**What the learned reader still does while DeepCW reads.** It hears the same audio and names the prosigns; the panel's pitch, its speed and the light are its figures. The pitch on each printed letter is measured from DeepCW's own spectrogram.
+
+**Two rules stand between DeepCW and the terminal** (`CwDeepRules`), both the planner's and not the owner's. The quiet rule: a group of one or two letters, ended by more than 2.0 s of quiet, prints only where their mean probability is 0.97 or more. The prosign join: two letters with no space between them print as one prosign where the learned reader names that prosign within 0.5 s.
+
+**Known limits.**
+
+- **It hears 400 to 1200 Hz only.** Under a CW pitch of 450 Hz the learned reader prints instead, and the record gives the reason `pitch_under_450_hz`.
+- **It prints late.** A letter waits for the net's window to settle, a run a second, and then for the quiet rule and the prosign join. A lone letter waits the 2.0 s out.
+- **It invents more.** On the twelve-plus-three 13 letters over no keying against the learned reader's 3, most of them an `E`.
+- **A hand sent on a bug reads worse than it did.** The wild bank falls to 3130 from 3271, the `bug` recipe to 357 from 444, and 199 spaces are added where 31 were.
+- **It is sure when it is wrong.** Its probabilities sit near one, so the dimming line does almost nothing: on the twelve-plus-three and W1AW no letter falls under one half, and all 25 wrong ones print at full strength. The counts are in `docs/cw-scoreboard.md`.
+- **A carrier keyed at random prints**, as it did before: by its rhythm it is a hand.
+- **It knows no prosigns** and prints them as letters where the learned reader does not name them. A fast `<AR>` can come out as `3RW3`.
+- **What was sent while Hamlet stood down is never printed later** (HM-DEC-147): its letters are dropped by when they were sent.

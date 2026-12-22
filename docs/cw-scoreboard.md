@@ -406,6 +406,7 @@ guard: the random carrier prints at 20 of 20 seeds, reported and not a condition
 | 598 | 2026-11-05 | 325 of 353 | 13 | 4 | **308** | 1, on `221502` | 92 of 110, 13 added | *learned reader, second model, switch off* (HM-DEC-303): on 286, 302 of 353, 13 wrong, 3 invented, 11 in silence, 70 of 110, 4 added, KM3STU 55 of 65; unchanged as shipped |
 | 599 ruled | 2026-11-06 | 302 of 353 | 13 | 3 | **286** | 11 | 70 of 110, 4 added | *learned reader on - shipped*: the owner's ruling of 2026-11-06, HM-DEC-304; the learned reader, second model, is what Hamlet reads with, and the board is held at the figures it reads, KM3STU 55 of 65; the first recording reads `FER CHAT<BT> BEST 7V 73 <SK> KC4ZP DE WA`; the random carrier reported. Under the sequence reader, now off, 308 |
 | 600 | 2026-11-07 | 302 of 353 | 13 | 3 | **286** | 11 | 70 of 110, 4 added | *probability plumbed - unchanged* (HM-DEC-305): the net's probability travels with each learned letter to the board, which keeps it beside its right/wrong; nothing printed changed, KM3STU 55 of 65, the first recording 26 of 27; the dimming line measured below |
+| 604 ruled | 2026-12-22 | 327 of 353 | 17 | 13 | **297** | 11 | 87 of 110, 7 added | *DeepCW on - shipped*: the owner's ruling of 2026-12-22, HM-DEC-308; a published net, DeepCW, is what Hamlet reads with, and the board is held at the figures it reads, KM3STU 64 of 65; the first recording reads all 27, `FER C HAT<BT> BEST 7V 73 <SK> KC4ZGP DEWA`; the random carrier reported. Wrong and invented rise with it, from 13 and 3. Under the learned reader, now behind the switch, 286 |
 
 ### The dimming line (work instruction 600, HM-DEC-305)
 
@@ -427,6 +428,22 @@ A learned letter is dimmed where the net's probability for it, the softmax at th
 **The 11 letters printed in the board's silences: none under one half.** `B` 0.989 (`200157`), `Q` 0.983, `E` 0.791, `E` 0.642 (`143906`), `I` 0.945, `C` 0.514, `E` 0.985 (`143951`), `W` 0.999 (`144020`), `I` 0.699 (`221502`), `E` 0.891, `C` 0.986 (`121414`).
 
 The twelve-plus-three by probability, right / wrong: under 0.3 none; 0.3-0.4 1 / 1; 0.4-0.5 2 / 1; 0.5-0.6 6 / 2; 0.6-0.7 7 / 2; 0.7-0.8 14 / 0; 0.8-0.9 30 / 2; 0.9-1.0 244 / 5.
+
+### The dimming line under DeepCW (work instruction 604, HM-DEC-308)
+
+Counted the same way, with DeepCW's own probability for each letter. The line stays at one half for the owner. The fist bank was not counted.
+
+| set | letters scored | line | under: right / wrong | at or over: right / wrong |
+|---|---|---|---|---|
+| the twelve-plus-three | 348 (331 right, 17 wrong) | 0.25 | 0 / 0 | 331 / 17 |
+| | | **0.50** | **0 / 0** | **331 / 17** |
+| | | 0.75 | 2 / 2 | 329 / 15 |
+| W1AW | 2149 (2141 right, 8 wrong) | 0.50 | 0 / 0 | 2141 / 8 |
+| Ken N3AFS, 0-120 s | 75 (53 right, 22 wrong) | 0.50 | 0 / 1 | 53 / 21 |
+| Bryan KB2UZK/M, 120-300 s | 142 (130 right, 12 wrong) | 0.50 | 0 / 2 | 130 / 10 |
+| the first recording | 27 (27 right) | 0.50 | 0 / 0 | 27 / 0 |
+
+**The line catches almost nothing.** On the twelve-plus-three 14 of the 17 wrong letters carry 0.9 or more, and none of the 11 letters in the board's silences is under one half.
 
 ## Scans (work instruction 544, HM-DEC-248)
 
@@ -529,6 +546,7 @@ high and 25 medium, 2151 letters, all totalled.
 | 598 | 2026-11-05 | **2101** | 2125 of 2151 | 24 | 0 | 440 of 440, 8 added | *learned reader, second model, switch off* (HM-DEC-303): on 2128, 2132 of 2151, 4 wrong, 0 invented, 402 of 440, 3 added; unchanged as shipped |
 | 599 ruled | 2026-11-06 | **2128** | 2132 of 2151 | 4 | 0 | 402 of 440, 3 added | *learned reader on - shipped*: the owner's ruling of 2026-11-06, HM-DEC-304; the table held at the figures the learned reader reads. Under the sequence reader, now off, 2101 |
 | 600 | 2026-11-07 | **2128** | 2132 of 2151 | 4 | 0 | 402 of 440, 3 added | *probability plumbed - unchanged* (HM-DEC-305): at one half 2 letters under, both right; 2131 right and 4 wrong at or over |
+| 604 ruled | 2026-12-22 | **2133** | 2141 of 2151 | 8 | 0 | 438 of 440, 4 added | *DeepCW on - shipped*: the owner's ruling of 2026-12-22, HM-DEC-308; the table held at the figures DeepCW reads. Under the learned reader 2128 |
 
 **The fist bank** (work instruction 580, HM-DEC-284): ninety-six hands with a truth, every dah over dit of 1.6, 2.0, 2.5 and 3.0 at 10, 15, 20 and 25 WPM, 5, 10 and 20 dB, flat and fading, generated at test time from their recipes (`tests\Hamlet.RadioEngine.Tests\Cw\Fixtures\CwFistBank.cs`) and read by the survey as a group of its own, its matrices in `docs\cw-survey-2026-10-09.md` under `The fist bank`. A yardstick, not yet a guard.
 
@@ -603,6 +621,7 @@ Work instruction 592, HM-DEC-296. Two real hands on `cw-2026-10-19-141708`, scor
 | 598, *learned reader, second model* on, not shipped | 2026-11-05 | 51 of 76 | 19 | 0 | 7 of 16, 2 added | 124 of 144 | 12 | 0 | 34 of 40, 1 added |
 | 599, *learned reader on - shipped* (HM-DEC-304) | 2026-11-06 | 51 of 76 | 19 | 0 | 7 of 16, 2 added | 124 of 144 | 12 | 0 | 34 of 40, 1 added |
 | 600, *probability plumbed - unchanged* (HM-DEC-305) | 2026-11-07 | 51 of 76 | 19 | 0 | 7 of 16, 2 added | 124 of 144 | 12 | 0 | 34 of 40, 1 added |
+| 604, *DeepCW on - shipped* (HM-DEC-308) | 2026-12-22 | 50 of 76 | 22 | 0 | 7 of 16, 5 added | 127 of 144 | 9 | 6 | 34 of 40, 6 added |
 
 ## Wild bank
 
@@ -625,3 +644,4 @@ Work instruction 592, HM-DEC-296. Forty-eight hands from six recipes (`CwWildBan
 | 598, *learned reader, second model* on, not shipped | 2026-11-05 | 3372 of 3528 | 101 | 0 | 3271 | 858 of 1104, 31 added | 548 | 444 | 584 | 535 | 583 | 577 |
 | 599, *learned reader on - shipped* (HM-DEC-304) | 2026-11-06 | 3372 of 3528 | 101 | 0 | 3271 | 858 of 1104, 31 added | 548 | 444 | 584 | 535 | 583 | 577 |
 | 600, *probability plumbed - unchanged* (HM-DEC-305) | 2026-11-07 | 3372 of 3528 | 101 | 0 | 3271 | 858 of 1104, 31 added | 548 | 444 | 584 | 535 | 583 | 577 |
+| 604, *DeepCW on - shipped* (HM-DEC-308) | 2026-12-22 | 3323 of 3528 | 176 | 17 | 3130 | 858 of 1104, 199 added | 531 | 357 | 544 | 534 | 576 | 588 |
