@@ -58,7 +58,7 @@ public sealed class TheDeepReaderTraces(ITestOutputHelper output)
         var rows = new System.Collections.Concurrent.ConcurrentDictionary<string, string>();
         var expected = Expected().Where(e => which(e[0])).ToList();
 
-        Parallel.ForEach(expected, new ParallelOptions { MaxDegreeOfParallelism = 3 }, e =>
+        Parallel.ForEach(expected, new ParallelOptions { MaxDegreeOfParallelism = 8 }, e =>
         {
             using var here = CwRules.Use(rules);
 

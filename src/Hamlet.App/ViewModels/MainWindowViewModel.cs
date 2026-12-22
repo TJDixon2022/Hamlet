@@ -12229,6 +12229,7 @@ public partial class MainWindowViewModel : ObservableObject
             // **EVERY SENDER THE GATE HELD AT THE PRESS**, and which one it printed: where the operator heard a station
             // and the gate held it under the shape it needs, or held something else, this is where that shows.
             $"senders    {SendersForTheRecord(shape, _envelope)}",
+            ReaderSheetLine(_envelope),
 
             // **THE KEYING SWEEP CAME OUT WITH THE OLD DECODER** (work instruction 545); the line stays, saying so.
             "keying     retired  (the independent keying sweep came out with the old decoder, work instruction 545; the senders line above says what the gate held)",
@@ -12640,7 +12641,17 @@ public partial class MainWindowViewModel : ObservableObject
     /// <param name="detector">The detector listening, or null.</param>
     /// <returns>The value of the `senders` line.</returns>
     internal static string SendersForTheRecord(CwShapeSideReading shape, CwEnvelopeDetector? detector)
-        => detector is { SequenceReads: true } ? SequenceSendersForTheRecord(detector.SequenceStation) : SendersForTheRecord(shape);
+        => detector is not { SequenceReads: true } ? SendersForTheRecord(shape)
+            : detector.ReaderInForce == CwReaderInForce.Sequence ? SequenceSendersForTheRecord(detector.SequenceStation)
+            : "not held  (the net that reads names letters and holds no senders; the reader line says which)";
+
+    /// <summary>
+    /// **WHICH READER PRINTED THE TEXT, AND WHY** (work instruction 604, §0.0.1), the capture sheets' `reader` line.
+    /// </summary>
+    /// <param name="detector">The detector listening, or null.</param>
+    /// <returns>The line.</returns>
+    internal static string ReaderSheetLine(CwEnvelopeDetector? detector)
+        => $"reader     {detector?.ReaderInForce.Sheet ?? "none  (nothing is listening)"}";
 
     /// <summary>The sequence reader's printed station as the `senders` line says it.</summary>
     internal static string SequenceSendersForTheRecord(CwSequenceReader.Station? station)

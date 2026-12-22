@@ -154,7 +154,7 @@ public sealed partial class MainWindowViewModel
         {
             var (agc, agcSetBy) = AgcForTheRecord();
 
-            AppEvents.CwListen(_telemetry, sample, AboutViewModel.AppVersion, _envelope?.PassbandRebuilds, agc, agcSetBy, _envelope?.BankLine(), WeakStationsOn, _envelope?.ShadowsLine());
+            AppEvents.CwListen(_telemetry, sample, AboutViewModel.AppVersion, _envelope?.PassbandRebuilds, agc, agcSetBy, _envelope?.BankLine(), WeakStationsOn, _envelope?.ShadowsLine(), _envelope?.ReaderInForce);
         }
     }
 
@@ -174,6 +174,7 @@ public sealed partial class MainWindowViewModel
             $"speed      {SpeedForTheRecord(shape)}",
             $"clusters   {_decoder?.GapClustersLine ?? "nobody printed"}  (the printed sender's letter and word gap clusters and its word line, work instruction 565, and the dah over dit the gate measured, HM-DEC-285)",
             $"senders    {SendersForTheRecord(shape, _envelope)}",
+            ReaderSheetLine(_envelope),
             $"at start   {_sendersAtCaptureStart}",
             $"version    {AboutViewModel.AppVersion}",
             $"rebuilds   {(_envelope is { } env ? string.Create(CultureInfo.InvariantCulture, $"{env.PassbandRebuilds}  (times the detector rebuilt its passband since listening started)") : "not counted  (nothing is listening)")}",
