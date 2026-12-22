@@ -6,8 +6,8 @@ WORK_INSTRUCTION: 601 - the check-up
 BALL: code
 NEXT_PASTE: none
 RULES_AT: HM-DEC-165 (2026-09-19)
-UPDATED: 2026-12-21T20:57:38-05:00
-NOTE: Tasks 1 and 2 read; building Hamlet.sln (step 0 of 10 min)
+UPDATED: 2026-12-21T21:04:07-05:00
+NOTE: Build clean, 16 document tests green; app line then engine line running (step 0 of 33 min)
 MACHINE: LABMACHINE
 
 ---
