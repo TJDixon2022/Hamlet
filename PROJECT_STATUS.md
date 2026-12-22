@@ -6,8 +6,8 @@ WORK_INSTRUCTION: 604 - DeepCW is Hamlet's CW reader
 BALL: code
 NEXT_PASTE: none
 RULES_AT: HM-DEC-307 (2026-12-21)
-UPDATED: 2026-12-22T12:54:14-05:00
-NOTE: Task 5 - the survey is still reading; its wrapper was stopped for memory, the run itself was not (step 18 of 60 min)
+UPDATED: 2026-12-22T13:03:26-05:00
+NOTE: Task 5 - survey done, app line 278 of 278; the engine line is running (step 4 of 40 min)
 MACHINE: LABMACHINE
 
 ---
