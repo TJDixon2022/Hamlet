@@ -6,8 +6,8 @@ WORK_INSTRUCTION: 604 - DeepCW is Hamlet's CW reader
 BALL: code
 NEXT_PASTE: none
 RULES_AT: HM-DEC-307 (2026-12-21)
-UPDATED: 2026-12-22T11:51:55-05:00
-NOTE: Task 3 - rules and wiring in, first quick measure running (step 0 of 5 min)
+UPDATED: 2026-12-22T12:00:32-05:00
+NOTE: Task 3 - round 1, 15 of 17 recordings match the reference exactly; the boards are running (step 0 of 7 min)
 MACHINE: LABMACHINE
 
 ---
