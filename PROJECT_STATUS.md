@@ -6,8 +6,8 @@ WORK_INSTRUCTION: 603 - the CW Stop unkeys, and a scan leaves the dial alone whi
 BALL: code
 NEXT_PASTE: none
 RULES_AT: HM-DEC-307 (2026-12-21)
-UPDATED: 2026-12-21T23:34:19-05:00
-NOTE: Task 5 - app line 278 of 278 on its second run; engine line running (step 0 of 25 min)
+UPDATED: 2026-12-21T23:41:01-05:00
+NOTE: Task 5 - engine line running, 144 of 176 passed at 23:40, none failed; records committed, report being drafted
 MACHINE: LABMACHINE
 
 ---
