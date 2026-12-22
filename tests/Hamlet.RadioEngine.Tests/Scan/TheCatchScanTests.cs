@@ -316,6 +316,84 @@ public sealed class TheCatchScanTests : IDisposable
         Assert.Equal(CwScanEnd.LinkDropped, Read<CwScanSummary>(scan, "scan.json").Ended);
     }
 
+    /// <remarks>T-25: the radio transmits mid-catch. The scan ends, writes no frequency, and keeps the note.</remarks>
+    [Fact]
+    public async Task AScanTheRadioTransmitsUnderLeavesTheDialAndKeepsTheNote()
+    {
+        using var world = await ScanWorld.Ready(keepsSending: true);
+        var written = 0;
+
+        world.At(20, () =>
+        {
+            world.Rig.Transmitting = true;
+            written = world.Rig.Tuned.Count;
+        });
+
+        var (_, summary) = await world.Run(_folder, Short);
+
+        Assert.Equal(CwScanEnd.Transmitting, summary.Ended);
+        Assert.True(written > 0);
+        Assert.Equal(written, world.Rig.Tuned.Count);
+        Assert.Equal(Home, world.HomeNote.Pending);
+    }
+
+    /// <remarks>T-25: Stop is pressed as the radio begins to transmit, before any poll has seen it. The dial is still left.</remarks>
+    [Fact]
+    public async Task AStopPressedWhileTheRadioTransmitsLeavesTheDialToo()
+    {
+        using var world = await ScanWorld.Ready(keepsSending: true);
+        CwCatchScan? running = null;
+        var written = 0;
+
+        world.At(20, () =>
+        {
+            world.Rig.Transmitting = true;
+            written = world.Rig.Tuned.Count;
+            running!.Stop();
+        });
+
+        var (_, summary) = await world.Run(_folder, Short, s => running = s);
+
+        Assert.Equal(CwScanEnd.Stopped, summary.Ended);
+        Assert.Equal(written, world.Rig.Tuned.Count);
+        Assert.Equal(Home, world.HomeNote.Pending);
+    }
+
+    /// <remarks>
+    /// T-25, CLAUDE.md 0.2.1: whenever in a scan the transmission starts, no frequency is written after it - watching a
+    /// span, listening at a peak, trying either side of it, or centring a tone. Unit 603 ran every two seconds from 1 to 45;
+    /// these are one or two of each kind.
+    /// </remarks>
+    [Fact]
+    public async Task NoTuneGoesOutAfterATransmissionStartsWhereverTheScanIs()
+    {
+        var late = new List<string>();
+
+        foreach (var at in new[] { 3.0, 5, 15, 35, 37, 39, 41, 43 })
+        {
+            using var world = await ScanWorld.Ready(keepsSending: false);
+            var written = -1;
+
+            world.At(at, () =>
+            {
+                world.Rig.Transmitting = true;
+                written = world.Rig.Tuned.Count;
+            });
+
+            var (_, summary) = await world.Run(_folder, Short with { Length = TimeSpan.FromSeconds(60) });
+            var after = world.Rig.Tuned.Count - written;
+
+            _output.WriteLine($"from {at} s: {written} writes before, {after} after, ended {summary.Ended}");
+
+            if (after != 0 || summary.Ended != CwScanEnd.Transmitting || world.HomeNote.Pending != Home)
+            {
+                late.Add($"{at} s: {after} after, {summary.Ended}");
+            }
+        }
+
+        Assert.True(late.Count == 0, string.Join("; ", late));
+    }
+
     // Which of the three places a peak is: the scope's bins are 284 Hz wide here, so a peak is placed within half a bin.
     private static long Nearest(long hz) => new[] { Call, Noise, Carrier }.Single(p => Math.Abs(p - hz) <= 150);
 
@@ -399,6 +477,9 @@ public sealed class TheCatchScanTests : IDisposable
 
         public ListenOnlyLock ListenOnly { get; } = new();
 
+        /// <summary>The note of where the dial was.</summary>
+        public MemoryHome HomeNote { get; } = new();
+
         public DateTime Now { get; private set; } = new(2026, 10, 4, 23, 0, 0, DateTimeKind.Utc);
 
         /// <summary>When the call began, the first time the dial came near it, or null where it never did.</summary>
@@ -441,7 +522,7 @@ public sealed class TheCatchScanTests : IDisposable
         public async Task<(CwCatchScan Scan, CwScanSummary Summary)> Run(string folder, CwScanSettings settings, Action<CwCatchScan>? started = null)
         {
             using var ear = new CwCatchEar(Audio, 600, 500) { SlowForTests = EarSlow };
-            var scan = new CwCatchScan(Rig, Monitor, Scope, ear, ListenOnly, new MemoryHome(), folder, settings, Delay, () => Now);
+            var scan = new CwCatchScan(Rig, Monitor, Scope, ear, ListenOnly, HomeNote, folder, settings, Delay, () => Now);
 
             _ear = EarPaced ? ear : null;
 
@@ -692,6 +773,15 @@ public sealed class TheCatchScanTests : IDisposable
 
         public bool Connected { get; set; } = true;
 
+        /// <summary>Whether the radio is transmitting. A read sees it at once; the poll sees it at the next report.</summary>
+        public bool Transmitting { get; set; }
+
+        /// <summary>Whether the radio refuses to be tuned.</summary>
+        public bool RefusesTuning { get; set; }
+
+        /// <summary>Every frequency Hamlet wrote, in order; a hand on the dial is not one.</summary>
+        public List<long> Tuned { get; } = new();
+
         public bool IsConnected => Connected;
 
         public bool IsSimulated => true;
@@ -712,7 +802,7 @@ public sealed class TheCatchScanTests : IDisposable
             => ValuesReported?.Invoke(this, new RigValuesReportedEventArgs(new[]
             {
                 RigValue.Known(RigField.Frequency, FrequencyHz, $"{FrequencyHz / 1_000_000.0:0.000} MHz", now(), "scan test radio"),
-                RigValue.Known(RigField.TransmitStatus, 0, "receiving", now(), "scan test radio"),
+                RigValue.Known(RigField.TransmitStatus, Transmitting ? 1 : 0, Transmitting ? "transmitting" : "receiving", now(), "scan test radio"),
             }));
 
         public Task<bool> ConnectAsync(CancellationToken cancellationToken = default) => Task.FromResult(true);
@@ -724,11 +814,12 @@ public sealed class TheCatchScanTests : IDisposable
 
         public Task SetFrequencyHzAsync(long frequencyHz, CancellationToken cancellationToken = default)
         {
-            if (!Connected)
+            if (!Connected || RefusesTuning)
             {
                 return Task.FromException(new IOException("the radio stopped answering"));
             }
 
+            Tuned.Add(frequencyHz);
             FrequencyHz = frequencyHz;
             FrequencyChanged?.Invoke(this, new FrequencyChangedEventArgs(frequencyHz));
 
@@ -761,7 +852,7 @@ public sealed class TheCatchScanTests : IDisposable
             RigValue value = field switch
             {
                 RigField.Frequency => RigValue.Known(field, FrequencyHz, $"{FrequencyHz / 1_000_000.0:0.000} MHz", now(), "scan test radio"),
-                RigField.TransmitStatus => RigValue.Known(field, 0, "receiving", now(), "scan test radio"),
+                RigField.TransmitStatus => RigValue.Known(field, Transmitting ? 1 : 0, Transmitting ? "transmitting" : "receiving", now(), "scan test radio"),
                 RigField.Mode => RigValue.Known(field, 3, "CW", now(), "scan test radio"),
                 RigField.BreakIn => RigValue.Known(field, 1, "semi break-in", now(), "scan test radio"),
                 _ => RigValue.Known(field, 0, "0", now(), "scan test radio"),

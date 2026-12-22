@@ -642,24 +642,7 @@ public sealed class CwCatchScan
             _cancel = null;
         }
 
-        // **THE DIAL GOES HOME** (§0.2.1), unless the link is down - the note stays on disk and the next connect puts it
-        // back - or the band changed under the scan, which the operator did and which putting back would undo.
-        if (end is not (CwScanEnd.LinkDropped or CwScanEnd.BandChanged))
-        {
-            try
-            {
-                await _rig.SetFrequencyHzAsync(home, CancellationToken.None).ConfigureAwait(false);
-                _home.Clear();
-            }
-            catch (Exception)
-            {
-                // The note stays on disk; the next connect puts the dial back.
-            }
-        }
-        else if (end == CwScanEnd.BandChanged)
-        {
-            _home.Clear();
-        }
+        await PutTheDialBack(end, home).ConfigureAwait(false);
 
         IsRunning = false;
 
@@ -669,6 +652,44 @@ public sealed class CwCatchScan
         Say(summary.Sentence);
 
         return summary;
+    }
+
+    /// <summary>
+    /// **THE DIAL GOES HOME** (§0.2.1), unless the link is down or the radio is transmitting - the note stays on disk and the
+    /// next connect puts it back (T-25) - or the band changed under the scan, which the operator did and which putting back
+    /// would undo.
+    /// </summary>
+    /// <returns>True only where the radio took the dial home.</returns>
+    private async Task<bool> PutTheDialBack(CwScanEnd end, long home)
+    {
+        if (end == CwScanEnd.BandChanged)
+        {
+            _home.Clear();
+        }
+
+        if (end is CwScanEnd.LinkDropped or CwScanEnd.BandChanged or CwScanEnd.Transmitting)
+        {
+            return false;
+        }
+
+        try
+        {
+            // Whatever ended the scan, the radio may have begun to transmit since the last poll.
+            if (await _monitor.IsTransmittingNowAsync(CancellationToken.None).ConfigureAwait(false))
+            {
+                return false;
+            }
+
+            await _rig.SetFrequencyHzAsync(home, CancellationToken.None).ConfigureAwait(false);
+            _home.Clear();
+
+            return true;
+        }
+        catch (Exception)
+        {
+            // The note stays on disk; the next connect puts the dial back.
+            return false;
+        }
     }
 
     /// <summary>
@@ -1189,8 +1210,19 @@ public sealed class CwCatchScan
     };
 
     /// <summary>Tune, writing down where before the radio is told, so its echo is not read as a hand on the dial.</summary>
+    /// <summary>
+    /// Every tune inside a running scan. **NONE GOES OUT WHILE THE RADIO TRANSMITS** (T-25, §0.2.1): the probes either side
+    /// of a peak and the moves that centre a tone run seconds after the scan last looked, so the radio is asked here, and a
+    /// transmission stops the scan as Stop would.
+    /// </summary>
     private async Task Tune(long hz, CancellationToken token)
     {
+        if (await _monitor.IsTransmittingNowAsync(token).ConfigureAwait(false))
+        {
+            StopFor(CwScanEnd.Transmitting);
+            throw new OperationCanceledException(token);
+        }
+
         lock (_gate)
         {
             _placedHz = hz;

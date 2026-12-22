@@ -197,6 +197,96 @@ public sealed class BandScannerSafetyTests
         Assert.Null(home.Pending);
     }
 
+    /// <remarks>T-25: the radio transmits partway through. The scan ends there, writes no frequency, and keeps the note.</remarks>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task AScanTheRadioTransmitsUnderLeavesTheDialAndKeepsTheNote(bool polled)
+    {
+        var (rig, monitor) = await Ready();
+        using var _ = monitor;
+
+        var home = new MemoryScanHome();
+        var scanner = new BandScanner(rig, monitor, home, utcNow: () => rig.Now);
+
+        var outcome = await scanner.RunAsync(
+            Candidates, Fence,
+            async (hz, seconds, token) =>
+            {
+                rig.Transmitting = true;
+
+                // Whether or not a poll has seen it yet.
+                if (polled)
+                {
+                    await monitor.RefreshAsync(RigField.TransmitStatus, token);
+                }
+
+                return await HeardNothing(hz, seconds, token);
+            });
+
+        _output.WriteLine(outcome.Sentence);
+
+        Assert.Equal(ScanStopCause.Transmitting, outcome.Cause);
+        Assert.False(outcome.HomeRestored);
+        Assert.Equal(Candidates.Take(1), rig.Tuned);
+        Assert.Equal(Home, home.Pending);
+    }
+
+    /// <remarks>
+    /// T-25: Stop is pressed as the radio transmits. The dial is left, and the sentence does not say it went back.
+    /// </remarks>
+    [Fact]
+    public async Task AStopPressedWhileTheRadioTransmitsLeavesTheDialAndSaysSo()
+    {
+        var (rig, monitor) = await Ready();
+        using var _ = monitor;
+
+        var home = new MemoryScanHome();
+        var scanner = new BandScanner(rig, monitor, home, utcNow: () => rig.Now);
+
+        var outcome = await scanner.RunAsync(
+            Candidates, Fence,
+            (hz, seconds, token) =>
+            {
+                rig.Transmitting = true;
+                scanner.Stop();
+                return HeardNothing(hz, seconds, token);
+            });
+
+        _output.WriteLine(outcome.Sentence);
+
+        Assert.Equal(ScanStopCause.OperatorStopped, outcome.Cause);
+        Assert.False(outcome.HomeRestored);
+        Assert.Equal(Candidates.Take(1), rig.Tuned);
+        Assert.Equal(Home, home.Pending);
+        Assert.DoesNotContain("the dial is back", outcome.Sentence, StringComparison.Ordinal);
+        Assert.Contains("the dial could not be put back; it goes back on the next connect", outcome.Sentence, StringComparison.Ordinal);
+    }
+
+    /// <remarks>CLAUDE.md 0.2.1: the restore on connect is a tuning write too. It waits for a radio that is not transmitting.</remarks>
+    [Fact]
+    public async Task ARestoreOnConnectLeavesTheDialWhileTheRadioTransmits()
+    {
+        var (rig, monitor) = await Ready();
+        using var _ = monitor;
+
+        var home = new MemoryScanHome();
+        home.Remember(7_015_000);
+
+        var scanner = new BandScanner(rig, monitor, home, utcNow: () => rig.Now);
+
+        rig.Transmitting = true;
+
+        Assert.Null(await scanner.RestoreHomeAsync());
+        Assert.Empty(rig.Tuned);
+        Assert.Equal(7_015_000, home.Pending);
+
+        rig.Transmitting = false;
+
+        Assert.Equal(7_015_000, await scanner.RestoreHomeAsync());
+        Assert.Null(home.Pending);
+    }
+
     /// <remarks>
     /// <para>Proves §0.2.1's <c>Populated</c> gate (HM-DEC-094): **a scan will
     /// not start before the radio has answered anything.** One that did would be

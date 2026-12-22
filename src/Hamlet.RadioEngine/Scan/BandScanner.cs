@@ -104,20 +104,33 @@ public sealed record ScanOutcome(
     long? HomeHz,
     bool HomeRestored)
 {
+    /// <summary>What is said where the dial was left: the words ruled for the CW scan (T-21).</summary>
+    internal const string NotPutBack = "the dial could not be put back; it goes back on the next connect";
+
     /// <summary>What happened, in the app's voice (§0.7).</summary>
     public string Sentence => Cause switch
     {
         ScanStopCause.StoppedOnSomebody when Stopped is not null
             => $"the scan stopped at {Stopped.FrequencyHz / 1_000_000.0:0.000} MHz "
                + $"because {Stopped.Verdict.Sentence}",
-        ScanStopCause.Finished
+        // The dial is said to be back only where it is (T-25): it is left alone while the
+        // radio transmits, and a radio that refuses the tune leaves it too.
+        ScanStopCause.Finished when HomeRestored
             => $"the scan listened at {Dwells.Count} places and found nobody, so "
                + "the dial is back where you left it",
-        ScanStopCause.OperatorStopped
+        ScanStopCause.Finished
+            => $"the scan listened at {Dwells.Count} places and found nobody, but "
+               + NotPutBack,
+        ScanStopCause.OperatorStopped when HomeRestored
             => "you stopped the scan, and the dial is back where you left it",
+        ScanStopCause.OperatorStopped
+            => "you stopped the scan, but " + NotPutBack,
         ScanStopCause.DialTouched
             => "you turned the dial, so the scan got out of the way and left it "
                + "where you put it",
+        ScanStopCause.Transmitting when HomeHz is not null
+            => "the radio was transmitting, and a scan never moves the dial while "
+               + "anything is going out, so " + NotPutBack,
         ScanStopCause.Transmitting
             => "the radio was transmitting, and a scan never moves the dial while "
                + "anything is going out",
@@ -260,6 +273,13 @@ public sealed class BandScanner
 
         try
         {
+            if (await _monitor.IsTransmittingNowAsync(cancellationToken).ConfigureAwait(false))
+            {
+                // A TUNING WRITE LIKE ANY OTHER (§0.2.1). The note stays on disk,
+                // so the next connect tries again.
+                return null;
+            }
+
             await _rig.SetFrequencyHzAsync(hz, cancellationToken).ConfigureAwait(false);
         }
         catch (Exception error) when (error is not OperationCanceledException)
@@ -394,6 +414,14 @@ public sealed class BandScanner
                     _placedAtHz = candidate;
                     _placed = true;
 
+                    // ASKED OF THE RADIO AND NOT OF THE LAST POLL, right before
+                    // the write (T-25, §0.2.1).
+                    if (await _monitor.IsTransmittingNowAsync(linked.Token).ConfigureAwait(false))
+                    {
+                        return await GoHome(ScanStopCause.Transmitting, dwells, home, null)
+                            .ConfigureAwait(false);
+                    }
+
                     await _rig.SetFrequencyHzAsync(candidate, linked.Token).ConfigureAwait(false);
 
                     dwell = await listen(candidate, ScanDwell.LongestSeconds, linked.Token)
@@ -517,15 +545,22 @@ public sealed class BandScanner
 
         try
         {
-            // **NOT ON THE LINKED TOKEN.** That token is very often the reason
-            // this is being called, and a restore cancelled by the thing that
-            // stopped the scan leaves the dial exactly where §0.2.1 says it
-            // must not be left.
-            await _rig.SetFrequencyHzAsync(home, CancellationToken.None)
-                .ConfigureAwait(false);
+            // **THE DIAL IS LEFT WHILE THE RADIO TRANSMITS** (T-25, §0.2.1),
+            // whatever ended the scan. The note stays on disk.
+            if (cause != ScanStopCause.Transmitting
+                && !await _monitor.IsTransmittingNowAsync(CancellationToken.None)
+                    .ConfigureAwait(false))
+            {
+                // **NOT ON THE LINKED TOKEN.** That token is very often the reason
+                // this is being called, and a restore cancelled by the thing that
+                // stopped the scan leaves the dial exactly where §0.2.1 says it
+                // must not be left.
+                await _rig.SetFrequencyHzAsync(home, CancellationToken.None)
+                    .ConfigureAwait(false);
 
-            restored = true;
-            _home.Clear();
+                restored = true;
+                _home.Clear();
+            }
         }
         catch (Exception)
         {
