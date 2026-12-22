@@ -6,8 +6,8 @@ WORK_INSTRUCTION: 604 - DeepCW is Hamlet's CW reader
 BALL: code
 NEXT_PASTE: none
 RULES_AT: HM-DEC-307 (2026-12-21)
-UPDATED: 2026-12-22T11:26:08-05:00
-NOTE: Task 1 - gate confirmed, standard 8.7.0 applied, reading the instruction against the tree
+UPDATED: 2026-12-22T11:34:33-05:00
+NOTE: Task 1 - before-figures being measured, trace nearly done (step 6 of 7 min)
 MACHINE: LABMACHINE
 
 ---
