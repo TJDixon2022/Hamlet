@@ -1,6 +1,6 @@
 # CLAUDE_CODE.md
 
-**Version 8.7. This file is byte-identical in every project.** The golden copy is
+**Version 8.10. This file is byte-identical in every project.** The golden copy is
 `standard/CLAUDE_CODE.md` in github.com/TJDixon2022/ProjectStandard. A project's copy is
 never edited; `tools\standard\sync-standard.ps1` replaces it with the newest release, and
 `STANDARD.md` records which one this repository has (STD-DEC-003, STD-DEC-004).
@@ -322,8 +322,9 @@ on his messages:
    `PLANNING_STATUS.md` on the branch `planning`, and `STAGE: PLAN_READY` once the next
    instruction is pushed (STD-DEC-030, 8.7). Tim: "I've got 5 projects running, I'm not
    sure which one is where." `COMPLETED` alone could not tell a unit nobody had read from
-   one already analysed with the next one waiting. The fields and how the two status
-   files are read together are in `STANDARD_RULES.md` §3.
+   one already analysed with the next one waiting. Every status, on both sides, is written
+   by `tools\standard\status.ps1`; the commands and how the statuses are read are in
+   `STANDARD_RULES.md` §3 (STD-DEC-032, 8.9).
 
 ### Units side by side
 
@@ -1039,7 +1040,10 @@ In the repository, before anything else:
    If there is one on the trunk or on the previous unit's branch, stop.
 2. On the trunk, run tools\standard\sync-standard.ps1 and quote its
    STANDARD line in output.md. It works only on the trunk with no unit
-   open, and it pushes what it changes.
+   open, and it pushes what it changes. Each CHANGES line that says
+   "this unit" is your first task after the cold read: do what
+   tools\standard\PROCESS_CHANGES.md says, and record it with
+   process-changes.ps1 -Done (STANDARD_RULES.md §1).
 3. Switch to unit/<n> tracking origin/unit/<n> and confirm HEAD is
    <commit>. Untracked files never block. A modified tracked file
    blocks only outside the CARRY-ACROSS paths in CLAUDE.md; carry those
@@ -1066,10 +1070,10 @@ are the ones this prompt names.
 
 Status cadence, for this and every session:
 
-After each task, before starting the next, update PROJECT_STATUS.md per
-CLAUDE.md — STATE, TASK: n of m, BALL, UPDATED from the clock, MACHINE
-from the COMPUTERNAME environment variable, and
-NOTE saying what is moving inside the task, not restating the task name.
+After each task, before starting the next, write the status:
+tools\standard\status.ps1 -Write -State EXECUTING -Unit "<n> - <title>"
+-Task "<n of m>" -Note "<what is moving inside the task>"
+It sets the PC and the time, commits PROJECT_STATUS.md alone and pushes.
 
 Do the same every ten minutes while a task is running.
 
@@ -1080,15 +1084,16 @@ length, or 20 minutes if that is not known. While it runs, end NOTE with
 it started, carry on with work that does not depend on it, and report it
 in output.md section 4. Do not run it again until something has changed.
 
-Push every status write at once: commit PROJECT_STATUS.md alone
-(git commit -m "status: ..." -- PROJECT_STATUS.md) and push it to
-unit/<n>. The first write goes up as soon as you are on unit/<n>,
-before the cold read. Keep every line of the file you do not own.
-A push that fails is not a stop; say so in output.md.
+The first write goes up as soon as you are on unit/<n>, before the cold
+read. A push that fails is not a stop; say so in output.md. Never type a
+status by hand unless the script itself fails.
 
 Before each task, read the rules\ files that CLAUDE.md's table names for
 that kind of work, and name the ones you read in output.md section 1.
-Search DECISIONS.md before you change how something behaves.
+Search DECISIONS.md before you change how something behaves. A rule worth
+suggesting, or a fault in the standard's files, is posted with
+tools\standard\suggest.ps1 (STANDARD_RULES.md §3) and named in section 1,
+not asked of Tim.
 
 Commit and push each task before starting the next.
 
@@ -1101,9 +1106,11 @@ Once you are on unit/<n>: before you stop, for any reason at all,
 write output.md per CLAUDE_CODE.md §8. Complete, blocked, failed or stopped early are
 all reported the same way and there is no exit that leaves the file
 unwritten. If you are stopping with tasks remaining, name them and
-say why in section 1. Update README-FIRST.md in the same commit as
-output.md, with the message "report: unit <n> <complete|blocked|failed|stopped>",
-and push both. That commit is the unit's last: nothing is committed to or
+say why in section 1. Update README-FIRST.md and commit everything else.
+Then run tools\standard\status.ps1 -End <complete|blocked|failed|stopped>
+-Unit <n> -Note "<one line>": it makes and pushes the commit
+"report: unit <n> <outcome>", holding output.md, README-FIRST.md and the
+last status. That commit is the unit's last: nothing is committed to or
 pushed to unit/<n> after it, because the planning session takes it as the
 end of the unit. Then run tools\standard\merge-queue.ps1 and print its
 QUEUE lines here; it pushes only the trunk and the merge-queue branch, and
@@ -1121,7 +1128,10 @@ In the repository, before anything else:
    If there is one on the trunk or on the previous unit's branch, stop.
 2. On the trunk, run tools\standard\sync-standard.ps1 and quote its
    STANDARD line in output.md. It works only on the trunk with no unit
-   open, and it pushes what it changes.
+   open, and it pushes what it changes. Each CHANGES line that says
+   "this unit" is your first task after the cold read: do what
+   tools\standard\PROCESS_CHANGES.md says, and record it with
+   process-changes.ps1 -Done (STANDARD_RULES.md §1).
 3. Switch to unit/<n> tracking origin/unit/<n> and confirm HEAD is
    <commit>. Untracked files never block. A modified tracked file
    blocks only outside the CARRY-ACROSS paths in CLAUDE.md; carry those
@@ -1164,10 +1174,10 @@ names.
 
 Status cadence, for this and every session:
 
-After each task, before starting the next, update PROJECT_STATUS.md per
-CLAUDE.md - STATE, TASK: n of m, BALL, UPDATED from the clock, MACHINE
-from the COMPUTERNAME environment variable, and
-NOTE saying what is moving inside the task, not restating the task name.
+After each task, before starting the next, write the status:
+tools\standard\status.ps1 -Write -State EXECUTING -Unit "<n> - <title>"
+-Task "<n of m>" -Note "<what is moving inside the task>"
+It sets the PC and the time, commits PROJECT_STATUS.md alone and pushes.
 
 Do the same every ten minutes while a task is running.
 
@@ -1178,15 +1188,16 @@ length, or 20 minutes if that is not known. While it runs, end NOTE with
 it started, carry on with work that does not depend on it, and report it
 in output.md section 4. Do not run it again until something has changed.
 
-Push every status write at once: commit PROJECT_STATUS.md alone
-(git commit -m "status: ..." -- PROJECT_STATUS.md) and push it to
-unit/<n>. The first write goes up as soon as you are on unit/<n>,
-before the cold read. Keep every line of the file you do not own.
-A push that fails is not a stop; say so in output.md.
+The first write goes up as soon as you are on unit/<n>, before the cold
+read. A push that fails is not a stop; say so in output.md. Never type a
+status by hand unless the script itself fails.
 
 Before each task, read the rules\ files that CLAUDE.md's table names for
 that kind of work, and name the ones you read in output.md section 1.
-Search DECISIONS.md before you change how something behaves.
+Search DECISIONS.md before you change how something behaves. A rule worth
+suggesting, or a fault in the standard's files, is posted with
+tools\standard\suggest.ps1 (STANDARD_RULES.md §3) and named in section 1,
+not asked of Tim.
 
 Commit and push each task before starting the next.
 
@@ -1199,9 +1210,11 @@ Once you are on unit/<n>: before you stop, for any reason at all,
 write output.md per CLAUDE_CODE.md §8. Complete, blocked, failed or stopped early are
 all reported the same way and there is no exit that leaves the file
 unwritten. If you are stopping with tasks remaining, name them and
-say why in section 1. Update README-FIRST.md in the same commit as
-output.md, with the message "report: unit <n> <complete|blocked|failed|stopped>",
-and push both. That commit is the unit's last: nothing is committed to or
+say why in section 1. Update README-FIRST.md and commit everything else.
+Then run tools\standard\status.ps1 -End <complete|blocked|failed|stopped>
+-Unit <n> -Note "<one line>": it makes and pushes the commit
+"report: unit <n> <outcome>", holding output.md, README-FIRST.md and the
+last status. That commit is the unit's last: nothing is committed to or
 pushed to unit/<n> after it, because the planning session takes it as the
 end of the unit. Then run tools\standard\merge-queue.ps1 and print its
 QUEUE lines here; it pushes only the trunk and the merge-queue branch, and
@@ -1259,6 +1272,9 @@ a run, and did not act on it. A session working task 3 is looking at the work
 instruction, not at a file it read half an hour ago. **The prompt is the only copy
 still in front of a session an hour in.**
 
+- **The script does it** (STD-DEC-032, 8.9). `tools\standard\status.ps1 -Write` reads the PC and the
+  clock, keeps the lines it does not own, commits the file alone and pushes; `-End` puts the report
+  and the last status in one commit. What follows is what the script does and why.
 - **`MACHINE:` names the PC the session runs on** (STD-DEC-014, 5.3), read from
   the `COMPUTERNAME` environment variable at the moment of writing, never typed,
   the same way `UPDATED` is read from the clock. The Project Monitor reads every

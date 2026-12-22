@@ -1,7 +1,7 @@
 # Hamlet — Project Instructions and Decision Record
 
-<!-- STANDARD-BLOCK:BEGIN 8.7.0 -->
-## Standard rules — identical in every project (standard 8.7.0)
+<!-- STANDARD-BLOCK:BEGIN 8.10.0 -->
+## Standard rules — identical in every project (standard 8.10.0)
 
 The short form. The full text is `STANDARD_RULES.md`, read by section when the work needs it. This block is
 replaced by `tools\standard\sync-standard.ps1`; do not edit it here. Below its end marker is this project's own.
@@ -12,11 +12,13 @@ replaced by `tools\standard\sync-standard.ps1`; do not edit it here. Below its e
 - **Tim decides, Claude does the rest.** Rulings and publishing are his; no session invents a ruling. Pick the recommendation, act, and say "Chose X because Y". Ask only what cannot be undone, reaches outside the project, is reserved to him, or changes a goal or ruling.
 - **Tim is not a courier.** Every file is in GitHub: never ask him to fetch, paste, upload, merge or say "done".
 - **Another project must know or do something?** Write it into that project's repository as `request/<FROM>-<nnn>` (`STANDARD_RULES.md` §3), never as a file for Tim to carry. The **Conductor**, who keeps the standard, is reached the same way in `ProjectStandard`; it does not speak for Tim (§2).
+- **A rule to suggest, or a fault in the standard?** Post it yourself, at once: `tools\standard\suggest.ps1` (`STANDARD_RULES.md` §3). Never bring it to Tim to carry; he rules on it with the Conductor, and the answer comes back to you.
 - **The repository is the work.** Nothing counts until it is pushed. Push your own branch before you stop, finished or not. Never push the trunk; the merge queue, the sync and Night Shift's landing do that.
 - **Rulings bind though they are not loaded.** Before changing how something behaves, search `DECISIONS.md` for it by word and by id (the log is in this file's §1 until it has moved). Never read the log whole. Never edit a ruling: supersede it.
-- **Status.** While a unit runs, each write of `PROJECT_STATUS.md` is its own commit, pushed at once, with `MACHINE:` read from `COMPUTERNAME`.
+- **Process changes.** The Conductor posts what a project must do in `tools\standard\PROCESS_CHANGES.md`. It is done at the next unit (the sync's `CHANGES:` lines, right after the cold read) or the next review (the planner), then recorded (`STANDARD_RULES.md` §1). Tim is not asked.
+- **Status.** Never typed by hand: `tools\standard\status.ps1` writes it, with the PC and the time, and pushes it at once (`STANDARD_RULES.md` §3). While a unit runs: at the start, after each task and every ten minutes.
 - **Everything has a limit.** Set a time limit before any build, test run, fetch, install or other wait; at the limit, stop it, report it and carry on (`STANDARD_RULES.md` §4).
-- **The end of a unit** is the commit `report: unit <n> <complete|blocked|failed|stopped>`, holding the report and `README-FIRST.md`. Nothing is pushed to the unit's branch after it.
+- **The end of a unit** is the commit `report: unit <n> <complete|blocked|failed|stopped>`, made by `status.ps1 -End`, holding the report and `README-FIRST.md`. Nothing is pushed to the unit's branch after it.
 - **Never commit or print a key, password or token.**
 - **Terse.** Point first, tables over prose, one question at a time, never a multiple-choice list.
 

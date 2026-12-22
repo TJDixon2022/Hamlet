@@ -14,7 +14,9 @@
 #   STANDARD: UNREACHABLE <why>
 # then a CLAUDE.md line (its size, and whether the decision log is still in it: STD-DEC-023),
 # then REQUESTS lines (CLAUDE_CODE.md §0, messages between projects), then DELIVERY lines (STD-DEC-017:
-# every tracked script for Tim that does not report for itself is named REFUSED).
+# every tracked script for Tim that does not report for itself is named REFUSED), and before them CHANGES lines
+# (STD-DEC-031: posted process changes this repository has not done) and STATUS lines (STD-DEC-032: where the
+# project is by its commits, and what in its status file says otherwise), both printed by check-delivery.ps1.
 #
 # Rules (standard 5.0, MURC unit 198's fault 4): it writes only on the trunk with no unit open and no
 # uncommitted change to a standard file; it commits only the standard files; it pushes what it commits;

@@ -356,7 +356,7 @@ try {
         $any = $true
         $tip = (G $main @('rev-parse', $u.Ref)).Out
         $subject = (G $main @('log', '-1', '--format=%s', $u.Ref)).Out
-        if ($subject -notmatch "^report: unit $($u.N) complete\b") { Write-Host "QUEUE: unit $($u.N) waits - its last commit is not 'report: unit $($u.N) complete' ($subject)"; continue }
+        if ($subject -notmatch "^report: unit 0*$($u.N) complete\b") { Write-Host "QUEUE: unit $($u.N) waits - its last commit is not 'report: unit $($u.N) complete' ($subject)"; continue }
         $recPath = "queue/unit-$($u.N)-$($tip.Substring(0, 12)).md"
         $earlier = G $main @('show', "refs/remotes/origin/merge-queue:$recPath")
         $approved = $null

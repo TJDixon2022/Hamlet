@@ -229,6 +229,12 @@ if ($Sweep) {
 } else {
     if (-not $Root) { $Root = (& git rev-parse --show-toplevel 2>$null) }
     if (-not $Root) { Write-Host 'DELIVERY: UNCHECKED - not inside a git repository'; exit 1 }
+    # The posted process changes (STD-DEC-031). Called from here, not from sync-standard.ps1, because a sync script
+    # from before 8.8 runs this file from the release it has just applied: the first sync already shows the lines.
+    $pc = Join-Path $PSScriptRoot 'process-changes.ps1'
+    if (Test-Path -LiteralPath $pc) { & (Get-Process -Id $PID).Path -NoProfile -ExecutionPolicy Bypass -File $pc -Root $Root | ForEach-Object { Write-Host $_ } }
+    $st = Join-Path $PSScriptRoot 'status.ps1'   # what the commits say, beside what the status file says (STD-DEC-032)
+    if (Test-Path -LiteralPath $st) { & (Get-Process -Id $PID).Path -NoProfile -ExecutionPolicy Bypass -File $st -Check -Root $Root | ForEach-Object { Write-Host $_ } }
     # Scripts a session runs and Tim is never handed are named on CLAUDE.md's NOT-HANDED: line (STD-DEC-027).
     $notHanded = @()
     $cm = Join-Path $Root 'CLAUDE.md'

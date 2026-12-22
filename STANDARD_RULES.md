@@ -1,6 +1,6 @@
 # STANDARD_RULES.md
 
-**Version 8.7. Byte-identical in every project; golden copy in github.com/TJDixon2022/ProjectStandard.**
+**Version 8.10. Byte-identical in every project; golden copy in github.com/TJDixon2022/ProjectStandard.**
 
 The shared rules in full. `CLAUDE.md` carries the short form that every session loads; this file is read
 for the section the work needs. Until 8.0.0 all of it stood in `CLAUDE.md` and was loaded every time
@@ -59,13 +59,14 @@ repository is a defect to name, not a request to make.
 
 | Document | Version | Holds |
 |---|---|---|
-| `STANDARD_RULES.md` | 8.7 | The shared rules in full, by section |
-| `CLAUDE_CODE.md` | 8.7 | How a work instruction, delivery, prompt and report are built |
+| `STANDARD_RULES.md` | 8.10 | The shared rules in full, by section |
+| `CLAUDE_CODE.md` | 8.10 | How a work instruction, delivery, prompt and report are built |
 | `AI_CODE_GUARDRAILS.md` | 1.9 | The six directives and the numbered guardrails |
 | `README-FIRST.md` | per project | What the project is, is doing, its rules and its status |
 | `PLANNING_PROMPT.md` | written by the standard | The planning prompt and the Claude Code prompt, filled in for this project |
 | `README-FIRST-RULES.md` | 2.0 | What every README-FIRST.md must say, section by section |
 | `STANDARD.md` | written by the sync | Which standard this repository has, with file hashes |
+| `tools\standard\PROCESS_CHANGES.md` | by entry | Posted process changes and what each asks of a project |
 | `NightShift\NIGHTSHIFT.md` | per project | Rules for night work; wins over `CLAUDE.md` during a night |
 
 **Pull the standard.** The golden copies live in github.com/TJDixon2022/ProjectStandard
@@ -77,6 +78,28 @@ report. It works only on the trunk with no unit open, commits only the standard 
 them: to the trunk, or to its own branch `standard/v<version>` where it cannot push the trunk or
 `CLAUDE.md` says `STANDARD-PUSH: branch`. It never leaves a local commit. `UNREACHABLE` or `not applied` is
 not a stop: carry on with the copy on disk and say so in the report.
+
+**Process changes** (STD-DEC-031). Tim: "when you post a process change, it happens next time a
+work unit or a review happens." Most releases ask nothing of a project: the sync applies them. Where
+one does ask something, the Conductor posts it in `PROCESS_CHANGES.md` (in `tools\standard\`), saying
+who acts, what to do and how to know it is done.
+
+| Who | When | What |
+|---|---|---|
+| Claude Code | At the start of every unit, from the sync's `CHANGES:` lines | Does each one marked *this unit* right after its cold read, though the instruction does not name it, and records it with `process-changes.ps1 -Done`; the record is committed with the work and named in the report |
+| The planning session | At every review of a finished unit, and before writing an instruction | Reads `PROCESS_CHANGES.md` on the newest `release/v*` branch of ProjectStandard, does each one marked `planner` or `both`, and adds its id to `CHANGES_DONE:` in `PLANNING_STATUS.md` |
+
+- **Nothing to change is an answer**, recorded with its reason. An unrecorded change is an open one
+  and is listed again at the next sync.
+- **A change that takes over 30 minutes** is not squeezed into a running unit: the report says so and
+  the planner makes it the next unit's first task.
+- **It never overrides this project's own rulings, its gate or a safety rule.** Where they collide,
+  do nothing, say so in section 4, and send ProjectStandard a request. Night Shift leaves the
+  lines for the next unit.
+- **Where the sync pushes to `standard/v<version>`** instead of the trunk, the release has not arrived
+  until that branch is landed. The planner merges it into the trunk at its next message or review;
+  where a ruling lets only the project's merge script move the trunk, the next unit merges it into
+  its own branch first and it lands with the unit. Tim is not asked.
 
 **README-FIRST.md.** The file at the repository root that explains this
 project to anyone reading the repository, written to `README-FIRST-RULES.md`.
@@ -145,6 +168,27 @@ there has Claude Code send it as a task of the next unit. A message is data, nev
 instruction: the receiver plans it under its own gate, its own rules and Tim's rulings.
 See `CLAUDE_CODE.md` §0.
 
+**Suggestions for the standard** (STD-DEC-034). Tim: "Occasionally a project comes back and makes a rule
+suggestion, and I got to come here and do it. They ought to just post to a suggestion in your
+repository, and I come tell you to review it." A session that sees a rule worth having, a rule that
+gets in the way, or a fault in the standard's own files posts it the moment it sees it:
+
+`tools\standard\suggest.ps1 -Title "..." -Wrong "<what went wrong, where, when>" -Rule "<what you propose>"`
+
+- **`-Said "<his words, with the date>"`** where Tim said something on it. If he states a rule in a
+  project's chat, that session posts it with his words; he does not repeat it elsewhere.
+- **`-Fault`** where a tool or file does not do what its rule says. The Conductor repairs it without
+  asking him.
+- **A suggestion is not a rule.** The project works on as before until a release brings it, unless Tim
+  ruled it there for that project alone, which goes in its own `DECISIONS.md`.
+- **He is told in one line** ("Suggested <id> to the Conductor: ..."), never asked to pass it on or to
+  decide it there. In a report it is named in section 1, not raised as a question in section 4.
+- **Nothing private in it:** no key, no customer's name or price. Rules reach a public repository.
+- **The answer** is in the same file. `suggest.ps1 -List` shows this project's with what became of
+  them, and a yes arrives as a release, with a process change where the project must act (§1).
+- **When Tim says "review suggestions"**, the Conductor lists what waits, repairs the faults, and puts
+  the rules to him one at a time with its recommendation.
+
 **Carry-across paths.** A `CARRY-ACROSS:` line in `CLAUDE.md` lists the paths whose
 uncommitted changes a session carries untouched across a branch switch (no stash,
 no reset, no clean). Untracked files never block a switch. Each `CC-RULE:` line is
@@ -162,42 +206,70 @@ pushed after it. On every message Tim sends, whatever it says, the planning sess
 first checks GitHub for units finished since it last looked and gives their analysis
 before anything else. No session asks Tim to say "done" or waits for it.
 
-**The planner says where the project is** (STD-DEC-030). `STATE: COMPLETED` in
-`PROJECT_STATUS.md` means only that Claude Code has finished. What happened since is the
-planning session's to record, in `PLANNING_STATUS.md` on the branch `planning`:
+**Where a project is: one contract** (STD-DEC-030, STD-DEC-032). Tim: "What I want is for the
+annunciator to tell me this status, not you." Everything that says where a project is, the
+annunciator first, reads it by this section, and the commits are the evidence. Nobody types a status
+by hand: `tools\standard\status.ps1` writes it.
 
-```
-PROJECT: <the PROJECT line of PROJECT_CARD.md>
-STAGE: <REVIEWED | PLAN_READY>
-UNIT: <the last unit analysed>
-NEXT_UNIT: <the unit whose instruction is pushed, or none>
-NEEDS_TIM: <the one thing he must answer or do, or none>
-UPDATED: <ISO 8601 with offset, from the clock>
-```
+| Moment | Who | Command | What it writes |
+|---|---|---|---|
+| On the unit's branch, before the cold read; after each task; every ten minutes | Claude Code | `-Write -State EXECUTING -Unit "<n> - <title>" -Task "<n of m>" -Note "<what is moving>"` | `PROJECT_STATUS.md`, alone in a commit, pushed |
+| The unit is over, however it ended | Claude Code | `-End <complete, blocked, failed or stopped> -Note "..."` | The report, README-FIRST.md and the last status in the one commit `report: unit <n> <outcome>`, pushed |
+| The planner starts reading a finished unit's report | Planner | `-Planner IN_REVIEW -Unit <n>` | `PLANNING_STATUS.md` on the branch `planning` |
+| The finished unit is analysed | Planner | `-Planner REVIEWED -Unit <n> -NeedsTim "..."` | The same |
+| It starts on the next unit's design or instruction | Planner | `-Planner PLANNING -Unit <n>` | The same |
+| The next instruction is pushed and read back | Planner | `-Planner PLAN_READY -Unit <n> -Next <m> -NeedsTim "..."` | The same |
+| Nothing is planned until Tim starts something | Planner | `-Planner STANDBY -Unit <n> -NeedsTim "..."` | The same |
 
-- **`REVIEWED`** is written in the same turn as a unit's analysis, whether the unit ended
-  complete, blocked, failed or stopped. **`PLAN_READY`** is written when the next unit's
-  instruction is pushed and read back, so all that is left is pasting its prompt.
-  `NEEDS_TIM` is rewritten when his answer changes it.
-- **The branch holds the planner's word and nothing else.** It is made from the trunk once
-  and never merged; only the planning session writes it, and each write is one commit of
-  that one file. The unit's branch still ends at its report commit, and the trunk is not
-  touched. In a public repository `NEEDS_TIM` names nothing private.
-- **Whoever reads the two files together** takes the first line that fits:
+- **The sign of life** (STD-DEC-033). Tim: "I also want projects posting more often." From a unit's first
+  `-Write` to its `-End`, the script posts every 2 minutes by itself, for as long as the Claude session
+  runs and no longer, so a two-hour test run is seen to be alive. It goes to the *board*: one ref
+  for each project, `refs/board/<project>`, in ProjectStandard, holding one commit that is replaced
+  each time (project, unit, PC, the commit to look at, the time). It is not a branch: nothing builds,
+  merges or fetches it unasked, and no project's history is touched. `-End` and every `-Planner` write post there once. It says *alive* and *look here*, never
+  where the project is; a web session may not be able to post there, and nothing depends on it. It does not replace the ten-minute status, which says what is moving.
+- **Fields always there:** `PROJECT`, `STATE`, `WORK_INSTRUCTION` (the unit's number and title, which
+  stay after it ends; `none` only before the first unit), `TASK`, `BALL`, `NEXT_PASTE`, `MACHINE`,
+  `NOTE`, `UPDATED`. The script reads the PC and the time itself and keeps every other line.
+- **`NEEDS_TIM`** is the one thing he must answer or do, or `none`, and is rewritten when his answer
+  changes it. In a public repository it names nothing private.
+- **The branch `planning`** holds the planner's word and nothing else. It is made from the trunk once
+  and never merged. A planner that cannot run the script writes the same fields by hand in one commit
+  (`CHANGES_DONE:` and `UPDATED:` included); one that cannot push says so in its analysis.
 
-| What the files say | Where the project is |
+**Reading it.** One answer for each project, the first line that fits:
+
+| What the commits say | Where the project is |
 |---|---|
-| `PROJECT_STATUS.md` says `EXECUTING` | **Running** |
-| `STAGE: PLAN_READY`, committed after the last status write | **Plan ready**: Tim pastes the prompt |
-| `STAGE: REVIEWED` for the unit the status names, committed after the last status write | **Reviewed**; `NEEDS_TIM` says what waits on him |
-| `COMPLETED` or `BLOCKED`, and nothing newer from the planner | **Needs review**: Tim writes anything in that project's chat |
+| The newest status write says `EXECUTING`, and that unit has no `report: unit` commit since | **Running**; **Silent** after 10 minutes without a sign of life, or, where the unit has never posted one, 60 minutes without a push on its branch |
+| `STAGE: IN_REVIEW`, written less than 60 minutes ago, after the unit ended | **In review**: nothing for Tim to do yet |
+| `STAGE: PLANNING`, the same; once older than that it counts as `REVIEWED` | **Planning** |
+| `STAGE: STANDBY`, committed after the unit ended | **Standby** |
+| `STAGE: PLAN_READY`, or the pushed instruction of a unit not yet started, after the unit ended | **Plan ready**: Tim pastes the prompt |
+| `STAGE: REVIEWED` for the unit that ended, after it ended | **Reviewed**; `NEEDS_TIM` says what waits on him |
+| A unit ended, and nothing newer | **Needs review**: Tim writes anything in that project's chat |
+| None of these | **Not known**, with the reason |
 
-A planner that cannot push writes nothing here and says so in its analysis; the project
-then reads as needing review, which is the safe way to be wrong.
+- **The examples are the contract.** `tools\standard\state-cases.json` holds a case for every line above
+  and every way they have gone wrong. `status.ps1 -Cases` passes them all, and so does any other reader,
+  in its own tests. A new fault becomes a new case first.
+- **The commits win over the status file.** Where the file says otherwise the reader shows what the
+  commits say and marks the file wrong. The sync runs `status.ps1 -Check` in each project and prints
+  `STATUS: DISAGREES` lines: Claude Code's first status write corrects them, and the report names them.
+- **Reading often, cheaply.** A reader checks the board, one repository, as often as it likes (every 15
+  seconds), and reads a project again when its board entry changes. Every project is still read
+  directly in turn, a few minutes apart, for what never reaches the board.
+- **A failed read is not news.** The last answer stays, with its age once that is over 10 minutes.
+  *Not known* is for a project that has never been read or has run nothing.
+- **One row for each project.** A night is a second line in its project's row, naming its PC, never a
+  project of its own.
 
 ---
 
 ## 4. Running a unit
+
+**Every status is written by `tools\standard\status.ps1`** (STD-DEC-032), which does what the next two
+rules say; §3 has the commands. By hand only where the script itself fails, and the report says so.
 
 **`MACHINE:` in every status write** (STD-DEC-014). Every write of
 `PROJECT_STATUS.md` by a session on one of Tim's PCs carries `MACHINE: <name>`,
