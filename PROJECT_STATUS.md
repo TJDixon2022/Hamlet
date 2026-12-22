@@ -1,13 +1,13 @@
 PROTOCOL: 2
 PROJECT: Hamlet
 STATE: EXECUTING
-TASK: 2 of 5
+TASK: 3 of 5
 WORK_INSTRUCTION: 603 - the CW Stop unkeys, and a scan leaves the dial alone while the radio transmits
 BALL: code
 NEXT_PASTE: none
 RULES_AT: HM-DEC-307 (2026-12-21)
-UPDATED: 2026-12-21T23:00:49-05:00
-NOTE: Task 2 - the CW Stop: tests first, then both frames through TransmitAbort.Fire
+UPDATED: 2026-12-21T23:08:51-05:00
+NOTE: Task 3 - T-20 pushed; writing the failing tests for the scans that move the dial while transmitting
 MACHINE: LABMACHINE
 
 ---
