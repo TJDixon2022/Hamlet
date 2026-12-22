@@ -394,6 +394,66 @@ public sealed class TheCatchScanTests : IDisposable
         Assert.True(late.Count == 0, string.Join("; ", late));
     }
 
+    /// <remarks>T-21: the dial was not put back, for a transmission or a refused tune. The line says the ruled words, and scan.json says it.</remarks>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task AScanThatDidNotPutTheDialBackSaysSo(bool transmitted)
+    {
+        using var world = await ScanWorld.Ready(keepsSending: true);
+        CwCatchScan? running = null;
+        var said = new List<string>();
+
+        world.At(20, () =>
+        {
+            world.Rig.Transmitting = transmitted;
+            world.Rig.RefusesTuning = !transmitted;
+
+            if (!transmitted)
+            {
+                running!.Stop();
+            }
+        });
+
+        var (scan, summary) = await world.Run(_folder, Short, s =>
+        {
+            running = s;
+            s.Said += said.Add;
+        });
+
+        const string Ruled = "scan stopped · the dial could not be put back; it goes back on the next connect";
+
+        Assert.Equal(Ruled, summary.Sentence);
+        Assert.Equal(Ruled, said[^1]);
+        Assert.Equal(Home, world.HomeNote.Pending);
+        Assert.False(ScanJson(scan).GetProperty("restored").GetBoolean());
+    }
+
+    /// <remarks>T-21: a dial that went back reads as before, and scan.json says so. A file from before unit 603 still loads.</remarks>
+    [Fact]
+    public async Task AScanThatPutTheDialBackSaysSoAndAnOldFileStillLoads()
+    {
+        using var world = await ScanWorld.Ready(keepsSending: true);
+        CwCatchScan? running = null;
+
+        world.At(20, () => running!.Stop());
+
+        var (scan, summary) = await world.Run(_folder, Short, s => running = s);
+
+        Assert.Equal("scan stopped · 1 catch", summary.Sentence);
+        Assert.Null(world.HomeNote.Pending);
+        Assert.True(ScanJson(scan).GetProperty("restored").GetBoolean());
+
+        var old = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(Path.Combine(scan.ScanFolder!, "scan.json")))!.AsObject();
+
+        old.Remove("restored");
+
+        Assert.Equal(CwScanEnd.Stopped, old.Deserialize<CwScanSummary>(Options)!.Ended);
+    }
+
+    private static JsonElement ScanJson(CwCatchScan scan)
+        => JsonDocument.Parse(File.ReadAllText(Path.Combine(scan.ScanFolder!, "scan.json"))).RootElement;
+
     // Which of the three places a peak is: the scope's bins are 284 Hz wide here, so a peak is placed within half a bin.
     private static long Nearest(long hz) => new[] { Call, Noise, Carrier }.Single(p => Math.Abs(p - hz) <= 150);
 

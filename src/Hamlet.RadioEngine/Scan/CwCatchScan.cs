@@ -243,6 +243,10 @@ public sealed record CwScanSurvey(
 /// <param name="SurveySeconds">How long each span was watched (work instruction 543).</param>
 /// <param name="Surveys">Every survey, in order, with every peak it considered.</param>
 /// <param name="Carriers">Every carrier the scan found, at its true frequency (work instruction 544).</param>
+/// <param name="Restored">
+/// Whether the dial was put back when the scan ended (T-21); null while it runs, where it never moved the dial, and in a file
+/// written before unit 603.
+/// </param>
 public sealed record CwScanSummary(
     DateTime StartUtc,
     DateTime? EndUtc,
@@ -261,7 +265,8 @@ public sealed record CwScanSummary(
     bool? ScopeFollowsDial,
     double SurveySeconds = 0,
     IReadOnlyList<CwScanSurvey>? Surveys = null,
-    IReadOnlyList<long>? Carriers = null);
+    IReadOnlyList<long>? Carriers = null,
+    bool? Restored = null);
 
 /// <summary>
 /// **THE SCAN: CATCH CW UNATTENDED, POSITIVES AND NEGATIVES, LISTEN ONLY** (work instruction 540, HM-DEC-244).
@@ -391,6 +396,12 @@ public sealed class CwCatchScan
         {
         }
     }
+
+    /// <summary>
+    /// What the line says where the dial was not put back, for a transmission or a failed write: ruled word for word (T-21,
+    /// 2026-12-08).
+    /// </summary>
+    internal const string NotPutBack = "scan stopped · the dial could not be put back; it goes back on the next connect";
 
     /// <summary>The line under the header, in the app's voice (§0.7).</summary>
     internal static string Line(CwScanEnd end, int catches) => end switch
@@ -642,11 +653,17 @@ public sealed class CwCatchScan
             _cancel = null;
         }
 
-        await PutTheDialBack(end, home).ConfigureAwait(false);
+        var restored = await PutTheDialBack(end, home).ConfigureAwait(false);
 
         IsRunning = false;
 
-        var summary = Summary(end, _utcNow());
+        var summary = Summary(end, _utcNow()) with { Restored = restored };
+
+        // A dropped link and a changed band have lines of their own, and those are not this.
+        if (!restored && end is not (CwScanEnd.LinkDropped or CwScanEnd.BandChanged))
+        {
+            summary = summary with { Sentence = NotPutBack };
+        }
 
         Write("scan.json", summary);
         Say(summary.Sentence);
