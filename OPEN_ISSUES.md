@@ -15,8 +15,7 @@ refs: tests/Hamlet.RadioEngine.Tests/Cw/HamletDoesNotDecodeYourOwnSendingTests.c
 
 Three tests that never set the radio's passband read nothing at all, so they fail.
 
-The two own-sending tests fail the same way on unit 603's code. The app's test could not be tried on
-that code: the machine ran short of memory. With no pitch and filter from the radio no
+All three fail the same way on unit 603's code. With no pitch and filter from the radio no
 reader is built and only the old grid path runs, and it printed nothing in all three. What the operator sees in the
 seconds before the radio answers was not looked at. Left alone under `CLAUDE.md` 12.6.
 
