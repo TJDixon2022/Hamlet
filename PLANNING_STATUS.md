@@ -1,6 +1,6 @@
 PROJECT: Hamlet
-STAGE: PLAN_READY
-UNIT: 603
-NEXT_UNIT: 604
-NEEDS_TIM: paste the unit 604 prompt into Claude Code
-UPDATED: 2026-12-22T10:58:27-05:00
+STAGE: REVIEWED
+UNIT: 604
+NEXT_UNIT: none
+NEEDS_TIM: try the DeepCW reader at the radio and say how it reads
+UPDATED: 2026-12-22T14:53:15-05:00
