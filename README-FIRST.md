@@ -2,7 +2,7 @@
 
 ```
 PROJECT:  Hamlet. Master copy: github.com/TJDixon2022/Hamlet (public)
-CURRENT:  1.13.287, unit 602
+CURRENT:  1.13.288, unit 603
 UPDATED:  2026-12-21
 OWNER:    Tim Dixon
 KEPT BY:  the Hamlet project. This file is updated in the same commit as every unit and every night.
@@ -164,14 +164,16 @@ scans. None of it belongs in this public repository.
 
 | What happened | What to do |
 |---|---|
-| The CW Stop sends one silent stop frame, with no PTT-off fallback (night finding T-20) | Not fixed. Tim ruled the fix on 2026-12-08: use `TransmitAbort.Fire` |
-| The CW catch scan writes the dial back while the radio is transmitting (T-25) | Not fixed. Tim ruled the fix on 2026-12-08: leave the dial |
+| The CW Stop sent one silent frame, with no PTT-off fallback (T-20, fixed in unit 603) | Send every stop through `TransmitAbort.Fire`, and raise logs only after both frames have gone |
+| Both scanners could move the dial while the radio was transmitting (T-25, fixed in unit 603) | Before any tuning write a scan makes, ask the radio with `IsTransmittingNowAsync`; the last poll is not enough |
+| A scan that left the dial keeps a note, and the next scan overwrites it (unit 603) | Not changed. A question for Tim in `output.md` |
 | Three sessions worked on a branch, and Tim ran his radio against code without their work (HM-DEC-113) | Commit and push to `main` |
 | Three sessions died waiting in polling loops (HM-DEC-155) | Run tests in the foreground with a time limit; no whole suite |
 | The FT8 guard skipped quietly in unit 601, because `ft8_lib` was missing | Read the skipped count, not only "Passed" |
 | Months of green tests hid a fault, because the fixtures repeated the code's mistake (HM-DEC-094) | When a test passes and the radio disagrees, suspect the fixture |
 | Two units chased a fault in an empty folder on a PC with no radio (FACT-004) | Nothing on LABMACHINE is evidence about the radio |
 | Sessions advised changing radio settings that were already right (FACT-001) | Read `SHACK_FACTS.md` first |
+| The app line's test host crashed once after 114 of 278 tests (HM-OPEN-091) | Read the total, not only the failures; 278 is a whole run |
 | Five app-line tests failed once inside the line and passed alone (T-28) | Report such a failure; do not rerun until it passes |
 | `SESSION.lock` is not in `.gitignore` | Never commit it |
 | The sync leaves `PLANNING_PROMPT.md` alone when the version is unchanged (unit 602) | After changing the card or a `CC-RULE:` line, regenerate it as unit 602's `output.md` says |
@@ -182,13 +184,13 @@ scans. None of it belongs in this public repository.
 |---|---|
 | State | idle; **ready** for the next unit |
 | Phase | CW requirements: steps 0 to 2 done; 3 to 7, 9 and 11 partial; 8 and 12 not started (`PHASE_STATUS.md`) |
-| Last unit | 602, complete: unit 601's three blockers cleared |
+| Last unit | 603, complete: the CW Stop unkeys, and scans leave the dial alone while the radio transmits |
 | Last night | 2026-12-08, second night: reviewed, approved and on `main` |
-| Tests (passed / failed / skipped) | FT8 read guard 1 / 0 / 0 and document tests 16 / 0 / 0, unit 602. App line 278 / 0 / 0 and engine line 175 / 0 / 1, unit 601; the one skipped was that FT8 guard. Product code unchanged since |
-| Open defects | Night findings T-20, T-21, T-22, T-25, T-26, T-27 and T-28 (`NightShift/tasks.json`). T-25 and T-20 concern transmit safety |
-| Open questions for Tim | The asks at the end of `output.md`, and 41 of the 66 open entries in `OPEN_ISSUES.md` |
+| Tests (passed / failed / skipped) | Unit 603: app line 278 / 0 / 0 on its second run, the first having crashed at 114; engine line 176 / 0 / 0. Two scan tests on neither line fail, and did before (HM-OPEN-093, HM-OPEN-094) |
+| Open defects | Night findings T-22, T-26, T-27 and T-28 (`NightShift/tasks.json`); HM-OPEN-091 to 094. HM-OPEN-092 concerns the dial |
+| Open questions for Tim | The asks at the end of `output.md`, and 41 of the 70 open entries in `OPEN_ISSUES.md` |
 | Waiting on others | Requests Hamlet-001 and Hamlet-002, in ProjectStandard |
-| Next | Suggested: T-25 and T-20, then phase step 3 |
+| Next | Suggested: HM-OPEN-092 and HM-OPEN-091, then phase step 3 |
 
 ## 10. Version history
 
@@ -197,6 +199,7 @@ One row per change in behaviour since the CW reader was last replaced; `DECISION
 
 | Version or unit | Date | What changed |
 |---|---|---|
+| 1.13.288, unit 603 | 2026-12-21 | The CW Stop sends PTT off after the stop code and records both; no scan moves the dial while the radio transmits, and a CW scan says when the dial was not put back |
 | Unit 602 | 2026-12-21 | No product change. Units are unattended (HM-DEC-307); the FT8 guard runs on LABMACHINE; this file written |
 | Unit 601 | 2026-12-21 | No product change. Standard 8.6.0; Hamlet stays on `main` only (HM-DEC-306) |
 | 1.13.287, unit 600 | 2026-11-07 | The network's probability is kept per letter; nothing on screen changed (HM-DEC-305) |
