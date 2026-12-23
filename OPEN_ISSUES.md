@@ -4,6 +4,23 @@ Questions with owner and severity. `owner` is who must act next. Format in
 `CLAUDE.md` §3.
 
 ---
+id: HM-OPEN-098
+status: open
+owner: claude
+raised: 2026-12-22
+severity: slows
+blocks: two tests on the engine line can fail on a busy PC, so a red line there may mean nothing
+refs: tests/Hamlet.RadioEngine.Tests/Cw/TheCheckReadingsTests.cs (ReadingsThatFailHoldNothingUp, InTheBackgroundTheyAnswerTheSame), docs/unit605-timing-tests.patch, HM-DEC-309, unit 605
+---
+
+Two of unit 605's own tests failed in its engine line, 219 of 221, and passed by themselves afterwards on the same code.
+
+They push half a minute of sound in a second or two and expect the background work to keep pace. Beside other tests it could not, and the
+check readings said `check_readings_behind`, which is what they are meant to say. The repair makes the tests wait for the work.
+`docs/unit605-timing-tests.patch` holds it, **not compiled and not run**: the PC had no memory left to build. Apply it with
+`git apply --ignore-whitespace`, build, run the class, and delete the patch.
+
+---
 id: HM-OPEN-097
 status: open
 owner: claude
