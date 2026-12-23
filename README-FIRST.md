@@ -2,11 +2,11 @@
 
 ```
 PROJECT:  Hamlet. Master copy: github.com/TJDixon2022/Hamlet (public)
-CURRENT:  1.13.289, unit 604
+CURRENT:  1.13.290, unit 605
 UPDATED:  2026-12-22
 OWNER:    Tim Dixon
 KEPT BY:  the Hamlet project. This file is updated in the same commit as every unit and every night.
-STANDARD: 8.7.0
+STANDARD: 8.10.0
 STATE:    idle
 ```
 
@@ -94,6 +94,10 @@ HM-DEC-308. Hamlet's own network, `CwLearnedReader`, hears the same audio: it na
 pitch and speed, and prints instead when the radio's CW pitch is under 450 Hz. One line, `CwRules.DeepCw`, switches back
 to it. The older sequence reader is kept, switched off.
 
+**A doubted letter prints dimmed** (HM-DEC-309). DeepCW reads the same sound twice more, at 0.90 and 1.25 times the speed
+(`CwCheckReadings`), and a letter both readings do not have is dimmed. No letter is changed or dropped for it.
+`CwRules.CheckReadings` switches it.
+
 **How a unit runs.** The planner commits `WORK_INSTRUCTIONS.md` to `main`. A Claude Code session runs it there,
 unattended (HM-DEC-307), pushes status as it goes, and ends with one `report: unit <n> <outcome>` commit holding
 `output.md` and this file. A session takes the lock first: `tools\arbiter\lock.bat take C:\Source\HamLet`.
@@ -102,7 +106,7 @@ unattended (HM-DEC-307), pushes status as it goes, and ends with one `report: un
 |---|---|
 | Build | `dotnet build Hamlet.sln` (warnings are errors) |
 | App line | line 7 of `docs/carry-forward-tests.txt` (278 tests, about 3 min) |
-| Engine line | line 9 of the same file (211 tests, about 15 min) |
+| Engine line | line 9 of the same file (221 tests, about 15 min) |
 | One test | `dotnet test <project> --no-build --filter "FullyQualifiedName~<name>"` |
 | Run the app | `dotnet run --project src/Hamlet.App` (not run by this unit). A simulated "Training radio" needs no hardware (HM-DEC-026) |
 
@@ -169,8 +173,10 @@ scans. None of it belongs in this public repository.
 | The CW Stop sent one silent frame, with no PTT-off fallback (T-20, fixed in unit 603) | Send every stop through `TransmitAbort.Fire`, and raise logs only after both frames have gone |
 | Both scanners could move the dial while the radio was transmitting (T-25, fixed in unit 603) | Before any tuning write a scan makes, ask the radio with `IsTransmittingNowAsync`; the last poll is not enough |
 | A scan that left the dial keeps a note, and the next scan overwrites it (unit 603) | Not changed. A question for Tim in `output.md` |
-| DeepCW is sure of itself when it is wrong (unit 604) | Do not take a bright letter as proof. The dimming line catches almost none of its errors; where it sits is Tim's to rule |
-| Two board references that DeepCW disagrees with look wrong, `MIKROWAVE` and `H RD` (unit 604) | Do not tune to them. The list is in `output.md`, for Tim |
+| DeepCW is sure of itself when it is wrong (unit 604) | Do not take a bright letter as proof. Since unit 605 some wrong letters are dimmed; most are still bright |
+| 13 letters in six board references are not what was sent (unit 605) | Do not tune to them. They are in `docs/unit605-references.md`, for Tim to rule on |
+| A station above about 960 Hz in the audio prints with every letter dimmed (unit 605) | Expected: the faster check reading cannot hear it |
+| Test runs and builds ran out of memory while McAfee's `mc-fw-host` held 21 GB (unit 605) | Check free memory first, run one test line at a time, and build with `-m:1 -nodeReuse:false` |
 | `sed -i` and `grep -r` over `bin` folders time out while tests run (unit 604) | Search with `git grep` |
 | Three sessions worked on a branch, and Tim ran his radio against code without their work (HM-DEC-113) | Commit and push to `main` |
 | Three sessions died waiting in polling loops (HM-DEC-155) | Run tests in the foreground with a time limit; no whole suite |
@@ -189,13 +195,13 @@ scans. None of it belongs in this public repository.
 |---|---|
 | State | idle; **ready** for the next unit |
 | Phase | CW requirements: steps 0 to 2 done; 3 to 7, 9 and 11 partial; 8 and 12 not started (`PHASE_STATUS.md`) |
-| Last unit | 604, complete: DeepCW is the CW reader |
+| Last unit | 605, complete: a letter the check readings do not have prints dimmed |
 | Last night | 2026-12-08, second night: reviewed, approved and on `main` |
-| Tests (passed / failed / skipped) | Unit 604: app line 278 / 0 / 0; engine line 176 / 0 / 0, before 35 new tests joined it, which pass by themselves. Five tests on neither line fail, and did before (HM-OPEN-093, 094 and 096) |
-| Open defects | Night findings T-22, T-26, T-27 and T-28 (`NightShift/tasks.json`); HM-OPEN-091 to 096. HM-OPEN-092 concerns the dial |
-| Open questions for Tim | The asks at the end of `output.md`, and 41 of the 72 open entries in `OPEN_ISSUES.md` |
+| Tests (passed / failed / skipped) | Unit 605: app line 277 / 1 / 0, the one repaired since; engine line 219 / 2 / 0: two timing tests that pass by themselves (HM-OPEN-098). Twelve tests on neither line fail, and did before (HM-OPEN-093, 094, 096 and 097) |
+| Open defects | Night findings T-22, T-26, T-27 and T-28 (`NightShift/tasks.json`); HM-OPEN-091 to 098. HM-OPEN-092 concerns the dial |
+| Open questions for Tim | Six references to change (`output.md` section 4), the asks at its end, and 41 of the 74 open entries in `OPEN_ISSUES.md` |
 | Waiting on others | Requests Hamlet-001, 002 and 003, in ProjectStandard |
-| Next | Suggested: judge DeepCW at the radio, then words and callsigns for hands like Ken's |
+| Next | First, free memory on LABMACHINE and apply `docs/unit605-timing-tests.patch`. Then suggested: hear it at the radio, then the wrong letters that are still bright |
 
 ## 10. Version history
 
@@ -204,6 +210,7 @@ One row per change in behaviour since the CW reader was last replaced; `DECISION
 
 | Version or unit | Date | What changed |
 |---|---|---|
+| 1.13.290, unit 605 | 2026-12-22 | A letter DeepCW's check readings do not have prints dimmed (HM-DEC-309): 3 of 17 wrong letters on the owner's recordings, from none. Letters print about half a second later. The capture sheet and the record count the dimmed |
 | 1.13.289, unit 604 | 2026-12-22 | DeepCW reads CW (HM-DEC-308): 297 from 286 on the owner's recordings. The capture sheet and the record name the reader that printed |
 | 1.13.288, unit 603 | 2026-12-21 | The CW Stop sends PTT off after the stop code and records both; no scan moves the dial while the radio transmits, and a CW scan says when the dial was not put back |
 | Unit 602 | 2026-12-21 | No product change. Units are unattended (HM-DEC-307); the FT8 guard runs on LABMACHINE; this file written |
