@@ -73,3 +73,11 @@ every letter of the October recordings and W1AW piece 2, before the rules of sec
 Dimming by the probability catches almost none (HM-DEC-308). Dimming where the learned reader disagrees would dim 52 of 290
 right letters on the hands for 10 of 19 wrong. Any figure from 0.1 to 0.5 s for *near* gives the same result within one
 letter each way. A third and fourth speed, 0.80 and 1.12, catch 5 more wrong letters and dim 12 more right ones.
+
+**Which readings vote (work instruction 606).** A check reading moves the pitch with the speed, and DeepCW hears nothing
+outside its own 400 to 1200 Hz. A reading votes on a letter only where the letter's pitch times the reading's speed lies from
+400 to 1200 Hz: the 0.90 reading from 444 Hz up, the 1.25 reading up to 960 Hz. One of them can always vote. A letter is
+backed where every reading that votes has it.
+
+*Measured, 2026-12-23, in Python:* one 21-letter call at 6 dB in 250 Hz, at 19 pitches. The 0.90 reading had all 21 from
+430 Hz up and at most 1 at 420 Hz and under; the 1.25 reading had all 21 up to 970 Hz and at most 1 from 980 Hz.
