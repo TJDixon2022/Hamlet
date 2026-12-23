@@ -6,8 +6,8 @@ WORK_INSTRUCTION: 605 - Hamlet shows which letters to doubt
 BALL: code
 NEXT_PASTE: none
 RULES_AT: HM-DEC-308 (2026-12-22)
-UPDATED: 2026-12-22T19:01:01-05:00
-NOTE: Engine line running, report drafted (step 11 of 45 min)
+UPDATED: 2026-12-22T19:08:37-05:00
+NOTE: Engine line 219 of 221; two timing tests of this unit repaired, waiting for free memory to build (step 2 of 20 min)
 MACHINE: LABMACHINE
 
 ---
