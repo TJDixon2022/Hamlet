@@ -6,8 +6,8 @@ WORK_INSTRUCTION: 606 - Hamlet brought up to date
 BALL: code
 NEXT_PASTE: none
 RULES_AT: HM-DEC-308 (2026-12-22)
-UPDATED: 2026-12-23T20:21:41-05:00
-NOTE: the outside tools on the changed lines (step 12 of 95 min)
+UPDATED: 2026-12-23T20:31:52-05:00
+NOTE: the outside tools on the changed lines (step 24 of 95 min)
 MACHINE: LABMACHINE
 
 ---
