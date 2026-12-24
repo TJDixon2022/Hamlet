@@ -6,8 +6,8 @@ WORK_INSTRUCTION: 607 - Park and record
 BALL: code
 NEXT_PASTE: none
 RULES_AT: HM-DEC-308 (2026-12-22)
-UPDATED: 2026-12-24T10:23:29-05:00
-NOTE: the long run is sorting (step 15 of 90 min); quick tests of the sorter, then the outside tools
+UPDATED: 2026-12-24T10:25:33-05:00
+NOTE: the outside tools (step 5 of 90 min) and the long run (step 25 of 90 min)
 MACHINE: LABMACHINE
 
 ---
