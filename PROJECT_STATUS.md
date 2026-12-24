@@ -6,8 +6,8 @@ WORK_INSTRUCTION: 607 - Park and record
 BALL: code
 NEXT_PASTE: none
 RULES_AT: HM-DEC-308 (2026-12-22)
-UPDATED: 2026-12-24T13:43:59-05:00
-NOTE: the tools are done; the app line, then the engine line (step 1 of 33 min)
+UPDATED: 2026-12-24T13:53:28-05:00
+NOTE: app line: 297 of 298, the one was mine and is fixed; engine line running (step 9 of 25 min)
 MACHINE: LABMACHINE
 
 ---
