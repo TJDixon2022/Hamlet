@@ -14,6 +14,9 @@ public sealed class TheCheckReadingsTests(ITestOutputHelper output)
 {
     private const int Rate = 48000;
 
+    // The net hears 3200 samples a second whatever the rate, so the long calls are pushed at a sixth of the work.
+    private const int Light = 8000;
+
     private static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
     /// <remarks>
@@ -117,7 +120,7 @@ public sealed class TheCheckReadingsTests(ITestOutputHelper output)
     [InlineData(1000)]
     public void ACallAtAnyPitchIsNotDimmed(double pitch)
     {
-        var letters = PrintAt(TheDeepReaderTests.Call(Rate, "CQ CQ DE W1AW W1AW K", pitch, noise: 2), on: true, null, out var printer);
+        var letters = PrintAt(TheDeepReaderTests.Call(Light, "CQ CQ DE W1AW W1AW K", pitch, noise: 0.82), on: true, null, out var printer, Light);
 
         Assert.Equal("CQCQDEW1AWW1AWK", string.Concat(letters.Select(l => MorseAlphabet.Lookup(l.Letter.Pattern))));
         Assert.All(letters, l => Assert.Equal((CwConfidence.High, null), (l.Letter.Confidence, l.Letter.DimmedBy)));
@@ -147,12 +150,12 @@ public sealed class TheCheckReadingsTests(ITestOutputHelper output)
     public void ReadingsThatFellBehindStartAgain()
     {
         using var hold = new ManualResetEventSlim();
-        var audio = Enumerable.Repeat(CallAt(Rate, "CQ CQ DE W1AW W1AW K"), 5).SelectMany(a => a).ToArray();
-        var free = PrintAt(audio, on: false, null, out _);
+        var audio = Enumerable.Repeat(CallAt(Light, "CQ CQ DE W1AW W1AW K"), 5).SelectMany(a => a).ToArray();
+        var free = PrintAt(audio, on: false, null, out _, Light);
         CwCheckReadings? checks = null;
         double? stopped = null, back = null;
 
-        var letters = PrintAt(audio, on: true, c => (checks, c.InBackground, c.SlowForTests) = (c, true, hold.Wait), out var printer, during: at =>
+        var letters = PrintAt(audio, on: true, c => (checks, c.InBackground, c.SlowForTests) = (c, true, hold.Wait), out var printer, Light, during: at =>
         {
             if (stopped is null && checks!.Stopped is not null)
             {
