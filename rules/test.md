@@ -28,3 +28,19 @@ Each rule carries its ruling. The ruling whole, with its reasons and what was re
 - The score is letters right, less wrong, less invented. Nothing should print in a silence of two seconds or more, and what does is counted. (HM-DEC-243)
 - `TheScoreboardGuardsCwTests` holds the boards to their last row. (HM-DEC-256)
 - A rule ships against a truth. A recording without one is looked at afterwards and never shipped on. (HM-DEC-284)
+
+---
+
+*From here on, whole sections moved from `CLAUDE.md` by unit 606 under the numbers they had there. A section number in the text is one of these or a heading left in `CLAUDE.md`, which names its file.*
+
+## 12.5 A fixture built from the same misunderstanding as the code proves nothing
+
+Two faults in this repository survived months of green tests that way: the
+scope parser and the fixtures that certified it, and the CW noiseless fixtures
+whose digital silence between elements no receiver ever produces
+(HM-OPEN-018). **When a test passes and the instrument disagrees, suspect the
+fixture.** Rebuilt fixtures land under new names, the old failures are
+adjudicated one at a time with a recorded reason each, and a reference
+implementation must score well on a fixture before that fixture is allowed to
+judge Hamlet. A fixture the reference cannot decode is a bad fixture, not a
+Hamlet failure.

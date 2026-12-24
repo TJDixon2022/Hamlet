@@ -19,6 +19,7 @@ nothing checked it. `DecisionLogOrderTests` checks it now.
 
 | Date | Decision | Why | Ref |
 |---|---|---|---|
+| 2026-12-23 | **What the shared standard now contradicts leaves `CLAUDE.md`** (work instruction 606). Gone: the options table for every question (HM-DEC-010), "makes no decisions" in 0.4, section 9's zips, check-in blocks, listings and get-files (HM-DEC-013, HM-DEC-100), section 10's supplied graph and section 11's list (HM-DEC-014), the report's own four headings (HM-DEC-106) and the two-line prompt (HM-DEC-135). Section 6 says the light theme, as HM-DEC-012 rules. Rulings stay Tim's. Everything else moved whole to `rules\`, and each heading stays with its number. | Two rules that disagree leave a session to choose, and this file was read whole by every one. | HM-DEC-312 |
 | 2026-12-23 | **The five outside tools run in every unit, and the run budget does not count them** (work instruction 606, PC-003). Lizard, Roslynator, AltCover, Stryker.NET and Cppcheck go over every line of code a unit changed, by `code-check.py`. Tim, 2026-12-22: "All code that is added or modified must go through all 5 of the tools, whether that's night shift or not. Let's run them on everything with each work unit." Supersedes HM-DEC-301 where its budget would leave no room for them, and nothing else: one engine line, one app line, one survey, as before. | Mutation testing had been kept for the nights, so a unit's own changes were never tried by it. | HM-DEC-311 |
 | 2026-12-23 | **Only a check reading that can hear a letter votes on it, and readings that fell behind start again** (work instruction 606). A reading moves the pitch with the speed and DeepCW hears 400 to 1200 Hz, so 0.90 votes from 444 Hz up and 1.25 up to 960 Hz; a letter is backed where every reading that votes has it. Readings that fell behind start afresh once caught up and after a wait of 30 s, 2 min and 8 min, three times at most; the record names the stop and the return, and the operator is told once. Supersedes HM-DEC-309 where it asked both readings of every letter and where it gave them up for good, and nothing else. | At 420 or 1000 Hz a call that read right was dimmed whole, and one busy minute cost the checking for the rest of an evening. | HM-DEC-310 |
 | 2026-12-22 | **A letter DeepCW prints is dimmed where its check readings do not have it**, superseding HM-DEC-305's line of one half for letters DeepCW prints and nothing else. The same network reads the sound again at 0.90 and 1.25 times the speed; a letter both have within 0.2 s is backed. The planner put the rule to Tim with its figures and told him that starting the unit is his yes. Dimmed, wrong and right: the twelve-plus-three 3 and 0, 2 and 1 once `H RD` was corrected to `HARD`; Ken 8 and 3; Bryan 4 and 0; W1AW 1 and 0. No letter or space moves; 0.24 s a second of audio; letters print about half a second later. Ordered by work instruction 605. | DeepCW is sure of itself when it is wrong. | HM-DEC-309 |
@@ -331,6 +332,34 @@ nothing checked it. `DecisionLogOrderTests` checks it now.
 
 Rulings, newest first. A ruling is never edited — a later decision supersedes
 it by id. Index in `CLAUDE.md` §1.
+
+---
+id: HM-DEC-312
+date: 2026-12-23
+supersedes: HM-DEC-010, HM-DEC-013, HM-DEC-014, HM-DEC-100, HM-DEC-106 (the report's headings), HM-DEC-135 (the two-line prompt)
+refs: work instruction 606, STD-DEC-023, HM-DEC-011, HM-DEC-012, HM-DEC-132, HM-DEC-137, CLAUDE.md, rules/, docs/unit606-claude-md.md
+---
+
+**HM-DEC-312 - What the shared standard now contradicts leaves `CLAUDE.md`.**
+
+| Removed | Ruling superseded | What stands instead |
+|---|---|---|
+| 0.3: every question as options A, B and C in a table | HM-DEC-010 | The standard: one question at a time, never a multiple-choice list, with a recommendation |
+| 0.4: Claude "makes no assumptions, no decisions, and no forward progress without his say" | none by number | The standard: pick the recommendation, act, and say why. **Rulings and publishing stay Tim's**, and 0.4 still says so |
+| 9.0 to 9.4: which surface, zips, the four lists, check-in blocks, listings, get-files | HM-DEC-013, HM-DEC-100 | Every file is in GitHub, and Tim is not a courier |
+| 10: a dependency graph Tim supplies with every conversation | HM-DEC-014 | Nothing is supplied. 10.1's warnings about reading a graph moved, since Night Shift still makes one |
+| 11: the list for the start of a session | HM-DEC-014 | `CLAUDE_CODE.md` section 6 |
+| 12.2: the report's four headings | HM-DEC-106, on the headings | `CLAUDE_CODE.md` section 8. What 12.2 asked beyond the headings moved |
+| 9.6: the two-line prompt | HM-DEC-135, on the prompt | The prompt in `CLAUDE_CODE.md`. That an instruction is a committed file stands |
+| The head of the file: re-upload it to a web project when it changes | none by number | Every file is read from GitHub |
+
+**Section 6 said "dark variant".** HM-DEC-012 rules the light theme and the app has used it since. The words are corrected and no color in the app changed.
+
+**Nothing else was removed.** Each section moved whole to the `rules\` file for its kind of work, under its old number, and its heading stays in `CLAUDE.md` with that file's name. `docs\unit606-claude-md.md` has one row for each. 0.0, 0.2, 0.2.1 and 13.4 stay word for word.
+
+HM-DEC-106 and HM-DEC-135 are not among the rulings the instruction named; they are here by its rule that what the standard contradicts is named with what it supersedes.
+
+Recorded by work instruction 606.
 
 ---
 id: HM-DEC-311

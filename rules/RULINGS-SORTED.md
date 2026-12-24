@@ -175,11 +175,11 @@ Where every ruling in the decision log went when the log left `CLAUDE.md` (STD-D
 | HM-DEC-140 | The outstanding-asks queue lists questions handed back for a ruling in a session report, and nothing else. | live | rules\verify.md |
 | HM-DEC-139 | Every session report carries a heading for asks still outstanding, and every work order carries the same li... | live | rules\verify.md |
 | HM-DEC-138 | The frequency is read on the live poll and stays there, superseding HM-DEC-109 on this field's cadence and ... | live | rules\radio.md |
-| HM-DEC-137 | The status-write instruction lives in `CLAUDE.md` and in every Claude Code work order, and an order deliver... | superseded | HM-DEC-312 |
+| HM-DEC-137 | The status-write instruction lives in `CLAUDE.md` and in every Claude Code work order, and an order deliver... | live | rules\verify.md |
 | HM-DEC-135 | A Claude Code work order is delivered as `WORK_INSTRUCTIONS.md` at the repository root, and the pasted prom... | superseded | HM-DEC-312 |
 | HM-DEC-134 | A return to a place already in the recent list is noted on the entry that is there, and the operator can re... | live | rules\design.md |
 | HM-DEC-133 | §13 gains a HAZARD line, and the ratings stay in §4 rather than being copied beside it. | live | CLAUDE.md |
-| HM-DEC-132 | The project reports status to the panel per `ANNUNCIATOR.md`, and §13 carries the six status fields and the... | superseded | HM-DEC-312 |
+| HM-DEC-132 | The project reports status to the panel per `ANNUNCIATOR.md`, and §13 carries the six status fields and the... | live | rules\verify.md |
 | HM-DEC-131 | The project maintains `PROJECT_CARD.md` and `PROJECT_STATUS.md` at the repository root, and every session w... | live | rules\verify.md |
 | HM-DEC-130 | A message too long for one keyer send stays refused until the seam between two sends has been measured at t... | live | rules\radio.md |
 | HM-DEC-129 | HM-DEC-114's bar does not apply to `prosigns-easy`, and the cold-start bin choice becomes its own work order. | history |  |
