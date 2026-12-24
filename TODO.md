@@ -4,8 +4,8 @@ Tim's phases with the items under each, and his one-off tasks. Written by `tools
 (STD-DEC-036). He says a thing is done in any chat of the project. Never a key, password or token here.
 
 PROJECT: Hamlet
-OPEN: 2
-UPDATED: 2026-12-24T02:43:45+00:00
+OPEN: 3
+UPDATED: 2026-12-24T02:43:47+00:00
 
 ## P-1 [OPEN] Get CW up to 80%
 
@@ -15,3 +15,4 @@ GOAL: CW reads at 80%, whether it is computer-generated Morse code or Morse code
 |---|---|---|---|---|---|---|---|---|
 | T-001 | OPEN | Tim | 2026-12-24 | - | - | Turn on recording mode | - | - |
 | T-002 | OPEN | Claude | 2026-12-24 | - | - | Analyze the recordings | - | - |
+| T-003 | OPEN | Claude | 2026-12-24 | - | - | Add the recordings to the library | - | - |
