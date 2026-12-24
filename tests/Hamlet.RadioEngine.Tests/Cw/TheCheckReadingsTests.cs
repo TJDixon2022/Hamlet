@@ -316,6 +316,57 @@ public sealed class TheCheckReadingsTests(ITestOutputHelper output)
         }
     }
 
+    /// <summary>
+    /// A letter the new start may have cut is never judged, however long they listen after it: they could only say they do not have it, and dim it. One
+    /// that began two seconds after the start, to the sample, is judged.
+    /// </summary>
+    [Fact]
+    public void ALetterTheNewStartCutIsNeverJudged()
+    {
+        const int Slow = 4000;
+        using var hold = new ManualResetEventSlim();
+        var checks = new CwCheckReadings(Slow, 0) { InBackground = true, SlowForTests = hold.Wait };
+        var heard = 0;
+
+        void Hear()
+        {
+            checks.Push(0);
+            heard++;
+        }
+
+        while (checks.Stopped is null)
+        {
+            Hear();
+        }
+
+        hold.Set();
+        checks.CatchUpForTests();
+
+        while (checks.Stopped is not null && heard < 100 * Slow)
+        {
+            Hear();
+        }
+
+        // The sample that started them is the last one heard.
+        var first = ((heard - 1) / (double)Slow) + 2;
+
+        Assert.True(checks.WillAnswer(At(first)));
+        Assert.False(checks.WillAnswer(At(first - (1.0 / Slow))));
+
+        for (var second = 0; second < 20; second++)
+        {
+            for (var i = 0; i < Slow; i++)
+            {
+                Hear();
+            }
+
+            checks.CatchUpForTests();
+        }
+
+        Assert.Null(checks.Backed(At(first - (1.0 / Slow))));
+        Assert.False(checks.Backed(At(first)));
+    }
+
     private static CwDeepLetter At(double seconds) => new("E", seconds, 1, seconds + 0.1, seconds - 0.1, 600);
 
     /// <summary>What the record says of the readings is what they say of themselves, and nought where none run.</summary>
