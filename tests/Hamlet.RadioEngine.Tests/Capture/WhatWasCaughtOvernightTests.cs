@@ -86,6 +86,24 @@ public sealed class WhatWasCaughtOvernightTests(ITestOutputHelper output) : Park
         Assert.Equal(4, Files("*").Length);
     }
 
+    /// <summary>A recording open in a player is not deleted, and its row comes back; a file cut short is a file that is not there.</summary>
+    [Fact]
+    public void WhatIsOpenStaysAndWhatIsBrokenIsLeftOut()
+    {
+        var folder = Session("one", Now, 3600, ("kept-0001-240", null, "CQ"));
+        var caught = ParkCatches.Read(Parked, null).Catches[0];
+
+        using (new FileStream(Path.Combine(folder, "kept-0001-240.wav"), FileMode.Open, FileAccess.Read, FileShare.Read))
+        {
+            Assert.False(ParkCatches.Delete(Parked, caught));
+        }
+
+        Assert.Single(ParkCatches.Read(Parked, null).Catches);
+        File.WriteAllText(Path.Combine(folder, "kept-0001-240.json"), "{ \"Name\": ");
+        Assert.Empty(ParkCatches.Read(Parked, null).Catches);
+        Assert.Equal(0, ParkCatches.CountNew(Parked, null));
+    }
+
     /// <summary>The speed of a call made at 18 words a minute, read as the sorter reads it.</summary>
     [Fact]
     public void TheSpeedIsNearWhatWasSent()

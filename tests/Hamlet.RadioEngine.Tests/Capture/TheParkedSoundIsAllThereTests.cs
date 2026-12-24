@@ -347,6 +347,11 @@ public sealed class TheParkedSoundIsAllThereTests : ParkFolder
         Assert.False(new KeepAwake(_ => 0).Hold());
         Assert.False(new KeepAwake(_ => 0x80000000).Hold());
         Assert.False(new KeepAwake(_ => throw new DllNotFoundException()).Hold());
+
+        // It takes the asking and fails the reading back: not known to be holding, so not said to be.
+        var asked = 0;
+
+        Assert.False(new KeepAwake(_ => asked++ == 0 ? 0x80000000 : throw new DllNotFoundException()).Hold());
     }
 
     [DllImport("kernel32.dll", EntryPoint = "SetThreadExecutionState")]

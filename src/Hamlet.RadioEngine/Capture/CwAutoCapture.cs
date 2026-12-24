@@ -22,7 +22,11 @@ public sealed record AutoCaptureConditions(
     double? FilterWidthHz,
     int SendersHeld = 0,
     double AudioLostMilliseconds = 0,
-    bool Parked = false);
+    bool Parked = false)
+{
+    /// <summary>Whether a W1AW capture may begin: Hamlet listens in CW, and neither the scan nor Park and record has the radio.</summary>
+    public bool MayBegin => Listening && InCw && !Scanning && !Parked;
+}
 
 /// <summary>
 /// **HAMLET CAPTURES FOR ITSELF** (work instruction 549, HM-DEC-253): every W1AW session the radio sits on, whole.
@@ -234,7 +238,7 @@ public sealed class CwAutoCapture : IDisposable
                 }
             }
 
-            if (_w1aw is null && now.Listening && now.InCw && !now.Scanning && !now.Parked && session is not null && row is not null
+            if (_w1aw is null && now.MayBegin && session is not null && row is not null
                 && !(_disk?.Paused ?? false) && session.StartUtc != _refused)
             {
                 StartLocked(session, row, W1awSessionWindow.ToleranceHz(now.FilterWidthHz), at);
@@ -262,7 +266,7 @@ public sealed class CwAutoCapture : IDisposable
     // a W1AW capture it is noted on that capture's sheet instead, since the capture already holds the audio.
     private void Trouble(AutoCaptureConditions now, DateTime at)
     {
-        if (!now.Listening || !now.InCw || now.Scanning || now.Parked)
+        if (!now.MayBegin)
         {
             _watch.Pause(now.AudioLostMilliseconds);
             return;

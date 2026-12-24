@@ -206,8 +206,113 @@ public sealed class TheSortersRulesTests : ParkPieces
         Assert.Empty(Files("piece-*"));
     }
 
+    /// <summary>A reader that fails as the sound ends leaves every piece still undecided whole.</summary>
+    [Fact]
+    public void AReaderThatFailsAtTheEndKeepsWhatIsUndecided()
+    {
+        var sorter = new ParkSorter(Parked) { MakeReader = rate => new Laid(rate, fails: true) };
+
+        Lay(Letters(100, (10, 5)), 50, 50).ForEach(sorter.Add);
+        sorter.End(Session);
+        sorter.SortAll();
+
+        Assert.Equal(["the end failed", "the end failed"], ParkSorter.SessionOf(Session).Pieces.Select(p => p.KeptWhole));
+        Assert.Equal(0, sorter.Left);
+        Assert.Equal(2, Files("piece-*.wav").Length);
+        Assert.Empty(Files("kept-*"));
+    }
+
+    /// <summary>A recording that cannot be written costs nothing: the piece it was to be cut from stays whole.</summary>
+    [Fact]
+    public void WhereTheMorseCannotBeWrittenThePieceStays()
+    {
+        var pieces = Lay(Letters(300, (100, 5)), 300);
+
+        Directory.CreateDirectory(Path.Combine(Session, "kept-0001-070.wav.part"));
+
+        var sorter = Quick(pieces);
+
+        Assert.NotNull(Of(1).KeptWhole);
+        Assert.Equal((300.0, 0.0), (Of(1).HeardSeconds, Of(1).DeletedSeconds));
+        Assert.Equal(["piece-01.wav"], Files("piece-*.wav"));
+        Assert.Equal(0, sorter.KeptFrom(Session));
+    }
+
+    /// <summary>What a sorting cut short by a crash had written is written afresh, not left beside the new.</summary>
+    [Fact]
+    public void WhatACutShortSortingWroteIsReplaced()
+    {
+        var pieces = Lay(Letters(300, (100, 5)), 300);
+
+        File.WriteAllText(Path.Combine(Session, "kept-0001-042.wav"), "half");
+        Quick(pieces);
+
+        Assert.Equal(["kept-0001-070.wav"], Files("kept-*.wav"));
+    }
+
+    /// <summary>A piece somebody has open cannot be deleted; it is not sorted twice, and goes when Hamlet next opens.</summary>
+    [Fact]
+    public void APieceHeldOpenIsDeletedAtTheNextOpening()
+    {
+        var pieces = Lay(Letters(300, (100, 5)), 300);
+
+        using (new FileStream(pieces[0].WavPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+        {
+            Quick(pieces);
+            Assert.Null(Of(1).KeptWhole);
+            Assert.Equal(["piece-01.wav"], Files("piece-*"));
+        }
+
+        var next = new ParkSorter(Parked);
+
+        next.Recover();
+        Assert.Equal(0, next.Left);
+        Assert.Empty(Files("piece-*"));
+        Assert.Equal(["kept-0001-070.wav"], Files("kept-*.wav"));
+    }
+
+    /// <summary>A piece whose folder is not directly under the parked one is read, and nothing of it is deleted.</summary>
+    [Fact]
+    public void NothingIsDeletedOutsideTheParkedFolder()
+    {
+        var elsewhere = Path.Combine(Captures, "auto");
+        var piece = Lay(Letters(60), 60)[0];
+
+        Directory.Move(Session, elsewhere);
+        Quick([piece with { Folder = elsewhere }]);
+
+        Assert.True(File.Exists(Path.Combine(elsewhere, "piece-01.wav")));
+        Assert.True(File.Exists(Path.Combine(elsewhere, "piece-01.txt")));
+    }
+
+    /// <summary>A file that is not a recording is said to be one Hamlet did not write, and one that is gone is said to have held nothing.</summary>
+    [Fact]
+    public void AFileThatIsNoRecordingIsLeft()
+    {
+        var pieces = Lay(Letters(60), 60);
+
+        File.WriteAllBytes(pieces[0].WavPath, new byte[100]);
+        Quick([pieces[0], pieces[0] with { Number = 7 }]);
+
+        Assert.Equal(("not a recording Hamlet wrote", 0.0), (Of(1).KeptWhole, Of(1).HeardSeconds));
+        Assert.Equal(0, Of(7).HeardSeconds);
+        Assert.Equal(["piece-01.wav"], Files("piece-*.wav"));
+    }
+
+    /// <summary>With nothing ever recorded there is nothing to sort, and starting twice is starting once.</summary>
+    [Fact]
+    public void NothingToRecoverAndStartingTwice()
+    {
+        using var sorter = new ParkSorter(Parked);
+
+        sorter.Recover();
+        sorter.Start();
+        sorter.Start();
+        Assert.Equal(0, sorter.Left);
+    }
+
     // Reads the letters laid by Letters: a second at a time, everything decided as soon as it is heard.
-    private sealed class Laid(int rate) : IBackedReader
+    private sealed class Laid(int rate, bool fails = false) : IBackedReader
     {
         private long _heard;
 
@@ -230,6 +335,10 @@ public sealed class TheSortersRulesTests : ParkPieces
 
         public void Finish()
         {
+            if (fails)
+            {
+                throw new InvalidOperationException("the end failed");
+            }
         }
     }
 }

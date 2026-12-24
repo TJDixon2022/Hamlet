@@ -182,7 +182,7 @@ public sealed partial class MainWindowViewModel
             _settings.ParkedDevice = source.DeviceName;
         }
 
-        Park.Listen(source is null || source.IsSimulated || source.DeviceName == _settings.ParkedDevice ? source : null);
+        Park.Listen(source is { IsSimulated: false } && source.DeviceName != _settings.ParkedDevice ? null : source);
     }
 
     /// <summary>Four times a second while it is on or sorting.</summary>

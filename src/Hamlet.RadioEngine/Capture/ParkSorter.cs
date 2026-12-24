@@ -403,7 +403,7 @@ public sealed partial class ParkSorter : IDisposable
     private static double Quiet(Heard heard, List<(double From, double To)> kept)
     {
         var piece = heard.Piece;
-        var last = SessionOf(piece.Folder).Pieces.Where(p => p.QuietSeconds > 0).Select(p => (DateTime?)p.StartUtc).Max();
+        var last = SessionOf(piece.Folder).Pieces.Where(p => p.QuietSeconds > 0).Max(p => (DateTime?)p.StartUtc);
 
         if (last is { } before && (piece.StartUtc - before).TotalSeconds < QuietEverySeconds)
         {

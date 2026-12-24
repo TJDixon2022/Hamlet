@@ -197,6 +197,21 @@ public sealed class OnePressOnAndOnePressOffTests : ParkFolder
         Assert.Equal("sorting · 1 left", next.Line);
     }
 
+    /// <summary>A diary that cannot be written costs its lines and nothing else.</summary>
+    [Fact]
+    public void ADiaryThatCannotBeWrittenStopsNothing()
+    {
+        using var station = Station();
+        var source = new Source();
+
+        station.Listen(source);
+        station.TurnOn();
+        Directory.CreateDirectory(Path.Combine(station.Folder!, "diary.txt"));
+        station.Tick(Cw);
+        Run(station, source, 20, Cw);
+        Assert.StartsWith("recording · 7.055 · 20 s", station.Line, StringComparison.Ordinal);
+    }
+
     /// <summary>A Hamlet that has never recorded makes no folder by opening.</summary>
     [Fact]
     public void OpeningMakesNoFolder()

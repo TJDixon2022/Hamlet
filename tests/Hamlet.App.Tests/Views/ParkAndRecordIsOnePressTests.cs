@@ -1,3 +1,4 @@
+using System.Reflection;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
@@ -7,6 +8,7 @@ using Hamlet.App.ViewModels;
 using Hamlet.App.Views;
 using Hamlet.RadioEngine.Audio;
 using Hamlet.RadioEngine.Capture;
+using Hamlet.RadioEngine.Rig;
 using Xunit;
 
 namespace Hamlet.App.Tests.Views;
@@ -20,6 +22,7 @@ public sealed class ParkAndRecordIsOnePressTests : IDisposable
     private readonly string _folder = Path.Combine(Path.GetTempPath(), "hamlet-607-app-" + Guid.NewGuid().ToString("N")[..8]);
     private readonly AppSettings _settings = TheControlsTimCanPress.Fixture();
 
+    private long _free = 100L << 30;
     private DateTime _now = new(2026, 12, 24, 3, 0, 0, DateTimeKind.Utc);
 
     public ParkAndRecordIsOnePressTests() => MainWindowViewModel.CaptureFolder = _folder;
@@ -40,7 +43,7 @@ public sealed class ParkAndRecordIsOnePressTests : IDisposable
 
         panel.MakePark = _ => new ParkStation(
             MainWindowViewModel.ParkedFolder, () => _now, () => false,
-            new ParkDisk(MainWindowViewModel.ParkedFolder, () => 100L << 30), new KeepAwake(_ => 0x80000001), threaded: false);
+            new ParkDisk(MainWindowViewModel.ParkedFolder, () => _free), new KeepAwake(_ => 0x80000001), threaded: false);
 
         var window = new MainWindow { DataContext = panel, Width = width, Height = height };
 
@@ -230,6 +233,110 @@ public sealed class ParkAndRecordIsOnePressTests : IDisposable
         finally
         {
             await Close(window, panel);
+        }
+    }
+
+    /// <summary>
+    /// A sound card that went away is opened again once a minute where it is there, and only it; what the terminal has printed stays (HM-DEC-192).
+    /// </summary>
+    [AvaloniaFact]
+    public async Task ALostSoundCardIsOpenedAgainAndNoOther()
+    {
+        var (window, panel) = Open();
+        var cards = new List<AudioDevice> { new("1", "a microphone") };
+        var asked = 0;
+
+        panel.SoundCards = () =>
+        {
+            asked++;
+            return cards;
+        };
+
+        object Opened() => typeof(MainWindowViewModel).GetField("_audioInput", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(panel)!;
+
+        try
+        {
+            await TheControlsTimCanPress.ConnectAsync(window, panel);
+            await panel.ToggleParkCommand.ExecuteAsync(null);
+            panel.ParkHears(new Source());
+
+            var was = Opened();
+
+            Quiet(panel, 65);
+            Assert.Equal(1, asked);
+            Assert.Same(was, Opened());
+
+            cards.Add(new AudioDevice("2", "made"));
+            Quiet(panel, 60);
+            Assert.Equal(2, asked);
+            Assert.NotSame(was, Opened());
+            Assert.True(panel.IsDecoding && panel.ParkIsOn);
+        }
+        finally
+        {
+            await Close(window, panel);
+        }
+    }
+
+    /// <summary>At the disk's limit it turns off by itself, the button and the setting with it, and the line says why.</summary>
+    [AvaloniaFact]
+    public async Task AtTheDisksLimitItTurnsOffAndSaysWhy()
+    {
+        var (window, panel) = Open();
+
+        try
+        {
+            await TheControlsTimCanPress.ConnectAsync(window, panel);
+            await panel.ToggleParkCommand.ExecuteAsync(null);
+
+            var source = new Source();
+
+            panel.ParkHears(source);
+            Hear(panel, source, 5);
+            _free = 0;
+            Hear(panel, source, 305);
+
+            Assert.False(panel.ParkIsOn || _settings.ParkAndRecord);
+            Assert.StartsWith("recording stopped · the disk has under 20 GB free", panel.AutoCaptureLine, StringComparison.Ordinal);
+        }
+        finally
+        {
+            await Close(window, panel);
+        }
+    }
+
+    /// <summary>A hidden window still asks the radio where it is while this is on, and stops asking when it is off.</summary>
+    [AvaloniaFact]
+    public async Task AHiddenWindowStillAsksTheRadioWhileItIsOn()
+    {
+        var (window, panel) = Open();
+
+        bool Watching() => ((RigStateMonitor)typeof(MainWindowViewModel).GetField("_rigMonitor", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(panel)!).IsWatching;
+
+        try
+        {
+            await TheControlsTimCanPress.ConnectAsync(window, panel);
+            await panel.ToggleParkCommand.ExecuteAsync(null);
+            panel.SetWindowVisible(false);
+            Assert.True(Watching());
+            await panel.ToggleParkCommand.ExecuteAsync(null);
+            Assert.False(Watching());
+            panel.SetWindowVisible(true);
+            Assert.True(Watching());
+        }
+        finally
+        {
+            await Close(window, panel);
+        }
+    }
+
+    // Ticks with no sound.
+    private void Quiet(MainWindowViewModel panel, int seconds)
+    {
+        for (var i = 0; i < seconds * 4; i++)
+        {
+            _now += TimeSpan.FromMilliseconds(250);
+            panel.TickPark();
         }
     }
 
