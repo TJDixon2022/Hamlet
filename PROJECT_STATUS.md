@@ -6,8 +6,8 @@ WORK_INSTRUCTION: 607 - Park and record
 BALL: code
 NEXT_PASTE: none
 RULES_AT: HM-DEC-308 (2026-12-22)
-UPDATED: 2026-12-24T14:03:25-05:00
-NOTE: engine line running (step 20 of 25 min)
+UPDATED: 2026-12-24T14:19:49-05:00
+NOTE: two timed tests of mine repaired and proved on a loaded PC; the outside tools once more
 MACHINE: LABMACHINE
 
 ---
