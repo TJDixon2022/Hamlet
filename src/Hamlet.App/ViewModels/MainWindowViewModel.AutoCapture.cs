@@ -123,6 +123,23 @@ public sealed partial class MainWindowViewModel
         }
     }
 
+    /// <summary>What the automatic capture is told.</summary>
+    /// <returns>What the app knows now.</returns>
+    internal AutoCaptureConditions AutoConditionsNow()
+    {
+        var state = RigState;
+
+        return new AutoCaptureConditions(
+            IsDecoding,
+            state[RigField.Mode] is { IsKnown: true, Number: { } mode } && CivValues.IsCw((CivMode)(int)mode),
+            IsCatchScanning,
+            state[RigField.Frequency] is { IsKnown: true, Number: { } read } ? (long)read : null,
+            state.FilterBandwidthHz,
+            _decoder?.ShapeSide.HeldSenders.Count ?? 0,
+            _liveFeed?.Continuity.LostMilliseconds ?? 0,
+            ParkIsOn);
+    }
+
     /// <summary>Once a second, from the decode tick: what the app knows, handed to the automatic capture.</summary>
     private void TickAutoCapture()
     {
@@ -140,22 +157,10 @@ public sealed partial class MainWindowViewModel
 
         _lastAutoTickUtc = now;
 
-        var state = RigState;
-        var inCw = state[RigField.Mode] is { IsKnown: true, Number: { } mode } && CivValues.IsCw((CivMode)(int)mode);
-        long? hz = state[RigField.Frequency] is { IsKnown: true, Number: { } read } ? (long)read : null;
-
         // **THE SHEET'S OWN LINES ARE COMPOSED HERE, ON THE APP'S THREAD**, and handed to the capture's as one string.
         Volatile.Write(ref _autoSheetExtra, AutoSheetLines());
 
-        auto.Tick(new AutoCaptureConditions(
-            IsDecoding,
-            inCw,
-            IsCatchScanning,
-            hz,
-            state.FilterBandwidthHz,
-            _decoder?.ShapeSide.HeldSenders.Count ?? 0,
-            _liveFeed?.Continuity.LostMilliseconds ?? 0,
-            ParkIsOn));
+        auto.Tick(AutoConditionsNow());
 
         // **THE SENDERS HELD WHEN THE CAPTURE BEGAN** (work instruction 555, task 2), noted on the first tick it is under way.
         if (auto.CaptureUnderWay != _captureNoted)

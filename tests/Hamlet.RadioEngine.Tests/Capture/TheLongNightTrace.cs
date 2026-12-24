@@ -137,7 +137,7 @@ public sealed class TheLongNightTrace(ITestOutputHelper output) : ParkFolder
         // What was sent while the sound was missing never reached the recorder, so it cannot be kept.
         var missed = sent.Where(s => Covered(kept.Select(k => (k.From, k.To)).Append((HoleAt * 60, (HoleAt * 60) + 5)), s.From, s.To) < s.To - s.From - 1).ToList();
         var nothing = kept.Where(k => !sent.Exists(s => s.From < k.To && s.To > k.From) && k.Kept.FollowsOn is null).ToList();
-        var sessions = folders.Select(ParkSorter.SessionOf).ToList();
+        var sessions = folders.ConvertAll(ParkSorter.SessionOf);
 
         foreach (var s in sent)
         {

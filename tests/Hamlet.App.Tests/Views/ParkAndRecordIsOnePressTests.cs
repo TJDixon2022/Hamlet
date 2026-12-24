@@ -323,6 +323,40 @@ public sealed class ParkAndRecordIsOnePressTests : IDisposable
             Assert.False(Watching());
             panel.SetWindowVisible(true);
             Assert.True(Watching());
+            await panel.ToggleParkCommand.ExecuteAsync(null);
+            await panel.ToggleParkCommand.ExecuteAsync(null);
+            Assert.True(Watching(), "turning it off in a window on show stopped the radio being asked");
+        }
+        finally
+        {
+            await Close(window, panel);
+        }
+    }
+
+    /// <summary>The radio's own sending is not recorded, and nothing else is captured while this is on.</summary>
+    [AvaloniaFact]
+    public async Task HisOwnSendingIsNotRecordedAndNothingElseCaptures()
+    {
+        var (window, panel) = Open();
+
+        try
+        {
+            await TheControlsTimCanPress.ConnectAsync(window, panel);
+            Assert.False(panel.AutoConditionsNow().Parked);
+            await panel.ToggleParkCommand.ExecuteAsync(null);
+            Assert.True(panel.AutoConditionsNow() is { Parked: true, Listening: true, MayBegin: false });
+
+            var source = new Source();
+
+            panel.ParkHears(source);
+            Hear(panel, source, 20);
+            panel.DecodingIsSuspended = true;
+            panel.TickPark();
+            Hear(panel, source, 60);
+            Assert.DoesNotContain("1 min", panel.AutoCaptureLine, StringComparison.Ordinal);
+            panel.DecodingIsSuspended = false;
+            Hear(panel, source, 60);
+            Assert.Contains("1 min", panel.AutoCaptureLine, StringComparison.Ordinal);
         }
         finally
         {

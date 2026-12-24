@@ -150,7 +150,7 @@ public sealed class TheParkedSoundIsAllThereTests : ParkFolder
 
         Assert.Equal([(0L, 32000L - Behind, (long?)7_055_000), (32000L - Behind, 72000L, (long?)7_030_000)], _closed.Select(p => (p.FirstSample, p.EndSample, p.Radio.FrequencyHz)));
 
-        var sheets = _closed.Select(p => File.ReadAllText(p.PathOf(".txt"))).ToList();
+        var sheets = _closed.ConvertAll(p => File.ReadAllText(p.PathOf(".txt")));
 
         Assert.Contains("frequency  7055000 Hz", sheets[0], StringComparison.Ordinal);
         Assert.Contains("mode       CW", sheets[0], StringComparison.Ordinal);
