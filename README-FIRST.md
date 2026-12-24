@@ -2,11 +2,11 @@
 
 ```
 PROJECT:  Hamlet. Master copy: github.com/TJDixon2022/Hamlet (public)
-CURRENT:  1.13.291, unit 606
-UPDATED:  2026-12-23
+CURRENT:  1.13.292, unit 607
+UPDATED:  2026-12-24
 OWNER:    Tim Dixon
 KEPT BY:  the Hamlet project. This file is updated in the same commit as every unit and every night.
-STANDARD: 9.0.0
+STANDARD: 9.1.0
 STATE:    idle
 ```
 
@@ -98,6 +98,10 @@ to it. The older sequence reader is kept, switched off.
 letter is changed or dropped for it. Readings that fall behind on a busy PC start again, three times at most.
 `CwRules.CheckReadings` switches it.
 
+**Park & record** (HM-DEC-313). One press on the CW tab and Hamlet records everything it hears on one spot, five minutes at a
+time, until the next press. A second reading of each piece (`ParkSorter`) keeps the stretches with Morse in them and deletes the
+rest. What it kept is in `captures\parked`, never in this repository, and in the `Caught` list. It never tunes or transmits.
+
 **How a unit runs.** The planner commits `WORK_INSTRUCTIONS.md` to `main`. A Claude Code session runs it there,
 unattended (HM-DEC-307), pushes status as it goes, and ends with one `report: unit <n> <outcome>` commit holding
 `output.md` and this file. A session takes the lock first: `tools\arbiter\lock.bat take C:\Source\HamLet`.
@@ -105,8 +109,8 @@ unattended (HM-DEC-307), pushes status as it goes, and ends with one `report: un
 | To | Command, from the repository root |
 |---|---|
 | Build | `dotnet build Hamlet.sln` (warnings are errors) |
-| App line | line 7 of `docs/carry-forward-tests.txt` (278 tests, about 3 min) |
-| Engine line | line 9 of the same file (237 tests, about 17 min) |
+| App line | line 7 of `docs/carry-forward-tests.txt` (298 tests, about 5 min) |
+| Engine line | line 9 of the same file (277 tests, about 24 min) |
 | The five outside tools | `python tools/standard/code-check.py --unit <n>`, about 30 min; commit `code-check/` |
 | One test | `dotnet test <project> --no-build --filter "FullyQualifiedName~<name>"` |
 | Run the app | `dotnet run --project src/Hamlet.App` (not run by this unit). A simulated "Training radio" needs no hardware (HM-DEC-026) |
@@ -188,24 +192,29 @@ scans. None of it belongs in this public repository.
 | Months of green tests hid a fault, because the fixtures repeated the code's mistake (HM-DEC-094) | When a test passes and the radio disagrees, suspect the fixture |
 | Two units chased a fault in an empty folder on a PC with no radio (FACT-004) | Nothing on LABMACHINE is evidence about the radio |
 | Sessions advised changing radio settings that were already right (FACT-001) | Read `SHACK_FACTS.md` first |
-| The app line's test host crashed once after 114 of 278 tests (HM-OPEN-091) | Read the total, not only the failures; 278 is a whole run |
+| The app line's test host crashed once after 114 of 278 tests (HM-OPEN-091) | Read the total, not only the failures; 298 is a whole run since unit 607 |
 | Five app-line tests failed once inside the line and passed alone (T-28) | Report such a failure; do not rerun until it passes |
+| Park & record's sorting took about 8 minutes for a 5-minute piece while other work filled the PC (unit 607) | It runs at the lowest priority on purpose. Nothing is lost: pieces wait. Leave the PC to it overnight |
+| The sorter's tests with the real network took minutes, too slow for mutation testing (unit 607) | Test its rules through `MakeReader` with a stand-in, and leave a few tests with the network |
+| Avalonia's test host paints nothing, so a picture needs Skia (unit 607) | Make it in a throwaway project outside the repository with `UseSkia()` and `UseHeadlessDrawing = false` |
+| Stryker does not follow the headless window tests, and says no test reaches code they run (unit 607) | Read AltCover for the app's screens, and make a few faults by hand |
+| Two tests timed a thread that runs at the lowest priority, and starved in the engine line (unit 607) | Give such a thread normal priority in a timed test, and build nothing while a line runs |
 | `SESSION.lock` is not in `.gitignore` | Never commit it |
 | The sync leaves `PLANNING_PROMPT.md` alone when the version is unchanged (unit 602) | After changing the card or a `CC-RULE:` line, regenerate it as unit 602's `output.md` says |
 
-## 9. Where things stand (2026-12-23)
+## 9. Where things stand (2026-12-24)
 
 | Item | Value |
 |---|---|
 | State | idle; **ready** for the next unit |
 | Phase | CW requirements: steps 0 to 2 done; 3 to 7, 9 and 11 partial; 8 and 12 not started (`PHASE_STATUS.md`) |
-| Last unit | 606, complete: outside tools on every changed line, dimming right at every pitch, six references corrected, `CLAUDE.md` short |
+| Last unit | 607, complete: `Park & record` records one spot until it is turned off and keeps only the Morse; `Caught` lists it |
 | Last night | 2026-12-08, second night: reviewed, approved and on `main` |
-| Tests (passed / failed / skipped) | Unit 606: app line 278 / 0 / 0; engine line 237 / 0 / 0. Twelve tests on neither line failed at unit 605 (HM-OPEN-093, 094, 096 and 097); unit 606 met one more, a British spelling in `CwSenderGate.cs` |
+| Tests (passed / failed / skipped) | Unit 607: app line 297 / 1 / 0; engine line 273 / 3 / 0. Three were this unit's and are repaired; the fourth, `InTheBackgroundTheyAnswerTheSame`, failed on a busy PC and passes alone. The lines were not run again (HM-DEC-301). Tests on neither line that fail: HM-OPEN-093, 094, 096 and 097, and `output.md` section 4 |
 | Open defects | Night findings T-22, T-26, T-27 and T-28 (`NightShift/tasks.json`); HM-OPEN-091 to 097. HM-OPEN-092 concerns the dial |
-| Open questions for Tim | The state of eight old rulings (`output.md` section 4), the asks at its end, and the open entries in `OPEN_ISSUES.md` that name him |
-| Waiting on others | Requests Hamlet-001, 002 and 003, in ProjectStandard |
-| Next | Suggested: hear it at the radio, then the wrong letters that are still bright |
+| Open questions for Tim | The state of eight old rulings (unit 606's `output.md`), the asks at the end of `output.md`, and the open entries in `OPEN_ISSUES.md` that name him |
+| Waiting on others | Requests Hamlet-001, 002, 004 and 005, in ProjectStandard |
+| Next | Tim's first night with `Park & record`; then how the recordings travel. Stryker's run on unit 607's engine code is owed |
 
 ## 10. Version history
 
@@ -214,6 +223,7 @@ One row per change in behaviour since the CW reader was last replaced; `DECISION
 
 | Version or unit | Date | What changed |
 |---|---|---|
+| 1.13.292, unit 607 | 2026-12-24 | `Park & record` and `Caught` on the CW tab: everything heard on one spot is recorded and only the Morse kept (HM-DEC-313). Nothing that reads, prints or dims changed |
 | 1.13.291, unit 606 | 2026-12-23 | A check reading votes only on a letter it can hear, so a station under 444 Hz or over 960 Hz is no longer dimmed throughout. Readings that fall behind start again by themselves, and the status line says so once (HM-DEC-310) |
 | 1.13.290, unit 605 | 2026-12-22 | A letter DeepCW's check readings do not have prints dimmed (HM-DEC-309): 3 of 17 wrong letters on the owner's recordings, from none. Letters print about half a second later. The capture sheet and the record count the dimmed |
 | 1.13.289, unit 604 | 2026-12-22 | DeepCW reads CW (HM-DEC-308): 297 from 286 on the owner's recordings. The capture sheet and the record name the reader that printed |

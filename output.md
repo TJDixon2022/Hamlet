@@ -1,97 +1,115 @@
-UNIT:       606 - complete at task 5 of 5 (Hamlet brought up to date) - 2026-12-23 23:09
-STANDARD:   8.10.0 -> 9.0.0 updated, pushed to main
-TOOLS:      CODE-CHECK: OK - Lizard, Roslynator, AltCover, Stryker.NET ran; Cppcheck not for this code; 3 findings, 0 unanswered (code-check/unit-606.md)
+UNIT:       607 - complete at task 5 of 5 (Park and record) - 2026-12-24 14:59
+STANDARD:   9.0.0 -> 9.1.0 updated, pushed to main (CHANGES: none open)
+TOOLS:      CODE-CHECK: OK - Lizard, Roslynator, AltCover ran; Cppcheck not for this code; Stryker.NET OWED to the next unit; 214 findings, 0 unanswered (code-check/unit-607.md)
 PHASE GOAL: Hamlet meets the CW requirements
-UNIT GOAL:  Outside tools read every changed line, the dimming is right at every pitch, and `CLAUDE.md` is short
-ADVANCED:   yes - a station near either edge of the audio is no longer printed with every letter dimmed
-NUMBER:     board 300 -> 320, all of it from fairer references; Hamlet prints the same letters as before
+UNIT GOAL:  One press records everything heard until the next press, and only the Morse is kept
+ADVANCED:   yes - Hamlet can now collect real hand-sent Morse overnight, which the reader needs; how well it reads has not changed
+NUMBER:     long run without a radio: 30 of 30 calls kept; the CW board is unchanged, because nothing that reads was touched
 DRIFT:      0 consecutive units without advance (was 0)
 
 ## 1. What Claude did
 
-**Complete.** All four parts are done. LABMACHINE, branch `main`, from `a1ec1f3a`. No radio is attached and nothing keyed, transmitted or opened a serial port, so nothing here is evidence about a radio.
+**Complete.** All five parts are done, the undo included. LABMACHINE, branch `main`, from `a5c91051`, gate confirmed. No radio is attached and nothing keyed, transmitted or opened a serial port, so nothing here is evidence about a radio.
 
 | Task | Result |
 |---|---|
-| 1. The outside tools | Installed. `CLAUDE.md` names their tests (`7956f3f8`, HM-DEC-311) |
-| 2. The check readings and the references | A reading votes only on a letter it can hear; readings that fall behind start again; six references corrected; unit 605's two timing tests repaired (`7957a979`, HM-DEC-310) |
-| 3. The log | Moved to `DECISIONS.md`, all 303 rulings unchanged; each one sorted (`ee2708fa`) |
-| 4. `CLAUDE.md` | Shortened; the rest is in five `rules\` files (`f65d9210`, HM-DEC-312) |
-| 5. Proof and records | The tools, both test lines, version 1.13.291, PC-003 recorded |
+| 1. The recorder | Every sample heard is written, five minutes a file, one frequency a file (`1b6f2086`) |
+| 2. The sorter | Reads each file back, keeps the Morse, deletes the rest only once the Morse is written and read back (`426e27b5`) |
+| 3. On and off | One button, `Park & record` (`eea308e2`) |
+| 4. The morning list | `Caught`, with delete and undo (`03f309b2`) |
+| 5. Proof and records | The long run, two repairs from unit 606, the tools, both test lines, version 1.13.292 |
 
-**Tests**, on the last commit that changed code, `a51e6279`
+**Tests: each line ran once, and each found something**
 
-| Run | Result |
-|---|---|
-| App line, once | 278 of 278 |
-| Engine line, once | 237 of 237 in 17 minutes; it was 221 before this unit's tests |
-| New check-reading tests | 9 of 23 failed before the change; all pass after it |
-| Dimming, voting on and off, on the owner's, W1AW, Ken and Bryan recordings | No letter's dimming differs, so the gain is only at the edges of the audio |
+| Run | Result | After |
+|---|---|---|
+| App line | 297 of 298 | The failure was mine: the check that no callsign is logged did not cover this mode's new log entry. Now covered, and passes |
+| Engine line | 273 of 276 in 24 minutes | Two were mine: they timed the sorter, which gives way to other work on purpose. Repaired, and pass with every core kept busy |
+| | | The third, `InTheBackgroundTheyAnswerTheSame`, is unit 606's. It failed because the check readings fell behind; I was building at the time. It passes alone |
+
+**Neither line was run again after those repairs,** because the budget is one of each (HM-DEC-301). I ran the repaired tests by themselves.
 
 **The outside tools**
 
-- The first full run gave 28 findings. I fixed them or closed them with tests, and ran the tools twice more. Three are left and answered in the record: one call that only runs with a live audio source open, which no test opens. What it calls is tested.
-- Three runs before that one did not finish. Claude Code stopped the first when memory ran low; I stopped two that were too slow.
-- **The tools ran fewer tests than `CLAUDE.md` names.** I used `--filter` to keep six classes and leave out six long tests in them, because Stryker reruns the chosen tests for every change it makes. This can only add findings. All six long tests pass in my own runs.
-- One test of mine failed by chance during this work, because it asked whether background work had caught up before that work had begun. It is repaired and passed six times running.
+- **Stryker gave no result for the engine.** It makes small deliberate faults to see whether a test notices. It reached its 30 minutes on every run, so the recorder and the sorter have not had this check. It is owed to the next unit.
+- **In the app it caught 79 of 260,** and cannot measure most of the rest, because it does not follow the headless window tests. I made 16 faults there by hand: 12 were caught, one changed nothing, and three showed real gaps, now closed. The rest of Stryker's findings there are answered as not measured.
+- Tests run 1,348 of the 1,392 changed lines. The others are answered one by one in `code-check/unit-607.md`.
+- I ran the tools with `--filter`, on the quick tests only.
 
-**Done beyond the instruction**
-- HM-DEC-312 also supersedes HM-DEC-106 and HM-DEC-135, about headings and prompts the standard now rules. It says so.
-- Three `tools\arbiter` scripts read the log in `CLAUDE.md`; they now read `DECISIONS.md`.
+**How I proved the PC stays awake:** Windows answers each request with the one it replaces, so asking twice reads back what is in force. The test does that. It has not been left overnight.
 
-**Read:** `CLAUDE.md`, `STANDARD_RULES.md` and `CLAUDE_CODE.md` in part, `README-FIRST-RULES.md`, `DEEPCW_SPEC.md`, and the new `rules\` files as I wrote them. I have no record of reading `AI_CODE_GUARDRAILS.md` before task 2; I read it in task 5 and checked the code against it then.
+**Decision recorded, HM-DEC-313, in full**
+
+> **Park & record: Hamlet may sit on one spot, record everything it hears in CW and keep the Morse, and what it records may be used for training** (work instruction 607). Tim, 2026-12-23: "I wanted a mode where I'd sit on a site that is known for activity and then stuff would record automatically for me. But that never has worked very well. It probably needs to happen." And of the plan put to him: "Yes, and make it easy for me to turn on and off." His yes covers this mode and the use of recordings made by it for training; his existing recordings stay the test and are never trained on. It narrows HM-DEC-303, whose nets hear made keying only, for these recordings and no others, and HM-DEC-253, whose 10 GB and whose deleting are `captures\auto`'s: `captures\parked` has 20 GB of its own, stops at its limit and never deletes kept Morse, and deletes only its own pieces once their Morse is written and read back. Kept is 30 seconds with at least five letters that DeepCW's check readings back, and 30 seconds either side; the five is the planner's. It only listens: it tunes nothing, writes no radio setting and never transmits.
+>
+> *Why:* The automatic captures wait for W1AW or for trouble, so an evening on a busy spot left nothing behind.
+
+**Choices I made where the instruction was silent**
+
+| Choice | Because |
+|---|---|
+| Only the sound card in use when it was turned on is recorded | With the radio's gone, Windows offers a microphone, and a room must not be recorded |
+| The training radio is not recorded | It is not on the air |
+| If the radio is off when Hamlet restarts, it waits until you connect | It never opens the port by itself |
+| The radio is still asked its frequency while the window is minimized | Each file must name its frequency |
+| If the radio's mode is not known, it goes on as it was | A missed answer is not a mode change |
+| Kept stretches may start at any letter, and reading carries on across files | A call across a file's edge is not lost |
+| One Hamlet at a time uses the folder | Two would sort each other's files |
+| The counts on top of the list cover the sessions since you last looked, or the newest | |
+| Speed is shown as "about" | It is estimated from the letters' times |
+
+**Read:** `rules\cw.md`, `rules\test.md`, `rules\design.md`, `AI_CODE_GUARDRAILS.md`, `rules\verify.md` 12.2 to 12.4, `STANDARD_RULES.md` sections 4 and 5, `CLAUDE_CODE.md` section 8, and `README-FIRST-RULES.md` in part.
 
 ## 2. What the owner should expect
 
-- **Sessions start lighter.** `CLAUDE.md` names the rules file to read for each kind of work, instead of holding it all.
-- **Units take longer to close.** The tools need about 30 minutes, and from now on no unit ends complete without them.
-- **Scores from before this unit are not comparable** unless marked against the same references. `docs\cw-scoreboard.md` gives both figures.
+- **It keeps more than the Morse.** Each kept stretch has 30 seconds either side, so a ten-second call is about a minute and a half.
+- **Sorting runs behind, and can run far behind on a busy PC.** It gives way to everything else on purpose. The files wait and nothing is lost.
+- **It stops at 20 GB, or when the disk has under 20 GB free,** and says so. It never deletes Morse to make room.
+- **Your own sending is not recorded,** and the W1AW and trouble captures stand aside while it is on.
+- What it keeps stays on your PC, in `captures\parked`.
 
 ## 3. What you should see
 
-| Part | Done | Figure |
-|---|---|---|
-| Outside tools | yes | 4 ran, Cppcheck had no C or C++ to read; 105 of 106 deliberate faults in the changed lines caught by tests |
-| Check readings | yes | made calls at 420 and 1000 Hz: dimmed before, no letter dimmed now |
-| Six references | yes | board 300 -> 320 |
-| `CLAUDE.md` | yes | 310,532 -> 15,468 characters |
+![The button off, on and sorting](assets/unit607-park-and-record.png)
 
-- **`CLAUDE.md`:** 1,586 lines before, 227 now. The aim was 200. The transmit and tuning rules stay word for word, and each old heading keeps a line saying where it went.
-- **Rulings:** 174 live, 91 superseded, 38 history.
+*Off, on, and sorting after it is turned off. Made without a radio. The list is in `assets/unit607-caught.png`.*
 
-**On the CW tab, very little:**
-- A station under about 444 Hz or over 960 Hz in the audio no longer prints with every letter dimmed.
-- If the computer gets too busy to double-check letters, the status line says so once. Checking starts again by itself after 30 seconds, then 2 minutes, then 8. After a fourth stop it stays off until listening is restarted.
+**The long run:** three hours of made audio, with noise, your recordings, a dial move, a gap in the sound, a stop and a restart.
+
+| Measured | Result |
+|---|---|
+| Calls put in | 30, each 10 to 30 seconds |
+| Calls kept | 30 |
+| Kept, of 3 hours heard | 52 min, for 11.5 min of calls; most of the rest is the 30 seconds either side |
+| Kept with no call in it | 1 stretch, 56 s, just after the gap in the sound |
+| Deleted | 2 h 6 min, plus 2 min kept in `quiet` to check the rule |
+| Memory, start and end | 144 MB and 19 MB; steady at 146 MB between |
+| Work per second of sound | 0.24 s of processor |
+
+- **The run's own report said 29 of 30.** The last second of one call fell in the gap I had put in the sound, so it never reached the recorder. All its letters were kept. I corrected that sum in the test and did not repeat the run.
+- The sorter ran at normal priority for this, because other work on the PC had starved the first attempt. The run was before the last small changes to the code.
+
+**The first night**
+
+1. On the CW tab, tune to a busy Morse spot and press `Park & record`. Check that the button says `Stop recording` and the line names your frequency.
+2. Leave Hamlet running and the radio on. The screen may go dark.
+3. In the morning press `Stop recording`, then `Caught`.
 
 ## 4. What's blocking us
 
-Nothing blocks. One question for Tim.
-
-**1. Are these eight old rulings in the right state?** One yes takes all of them. I marked all eight live; I recommend changing one, HM-DEC-276.
-
-| Ruling | About | Recommended |
-|---|---|---|
-| HM-DEC-101 | When a test recording the reference decoder cannot read may be used | live |
-| HM-DEC-130 | A message over thirty characters is refused | live |
-| HM-DEC-149 | Hamlet changes the radio's mode and nothing else | live |
-| HM-DEC-184 | No tuning against the old recordings | live; the later scoreboard rulings allow your own |
-| HM-DEC-189 | Your report at the radio is the test | live, beside the standard's tests |
-| HM-DEC-239 | The light claims no more than the printer | live |
-| HM-DEC-276 | The `Weak stations` setting | **history**: it no longer steers what prints |
-| HM-DEC-278 | A weak station that prints splinters | live |
+Nothing blocks, and there is no question for Tim.
 
 **Limits met and steps not finished**
-- No tool owes anything, and no step reached its limit. The three unfinished tools runs are in section 1.
-- `.bat` files are read by none of the five tools. I ran the three I changed, and they work.
+- Stryker, on the engine, at 30 minutes each time. Owed to the next unit. It needs a higher `CODE-CHECK-LIMIT` or fewer engine tests to finish.
+- Claude Code stopped one tools run and the first watch on the long run when the PC ran low on memory. The tools were run again; the long run itself carried on and finished.
 
 **Seen and left alone**
-- `VoiceTests.NoOperatorFacingStringUsesABritishSpelling` fails on "centre" in `CwSenderGate.cs`, lines 336 and 339. This unit did not touch that file, and the test is on neither line.
-- `MainWindow.axaml:1291`, the text for calling CQ on a cycle, still speaks of a dummy load, against HM-DEC-156.
-- `SESSION_PROTOCOL.md` describes the old report headings. `CLAUDE.md` wins where they differ.
+- These fail on the code from before this unit too, and are on neither line: `TheTwoNamedPatternIsNamedAsTheTerminalIsSetTests` (6), `EveryControlSaysWhatItDoesTests` (2) and `ClippingTests` (1).
+- Two more fail that I did not run on the old code, though what they name is older: `EveryResourceKeyResolvesTests`, on the achievements window, and `HowMuchTheApplicationSaysTests`. The second counts 725 characters on the CW tab against a limit of 550; my two buttons add about 19.
 
-**Suggested next:** hear the dimming at the radio, then the wrong letters that are still bright.
+**Suggested next:** your first night, then how the recordings travel from the radio's PC.
 
-**Requests:** two in the inbox, `ProjectStandard-002` and `-003`. Four of Hamlet's are open.
+**Requests:** two in the inbox, `ProjectStandard-002` and `-003`, not touched by this unit. I posted `Hamlet-005` to the standard: the tools' record says no test reaches lines that tests do run.
 
 ### Asks still outstanding
 
