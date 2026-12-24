@@ -189,7 +189,16 @@ public sealed class TheCheckReadingsTests(ITestOutputHelper output)
     {
         const int Slow = 4000;
         using var hold = new ManualResetEventSlim();
-        var checks = new CwCheckReadings(Slow, 0) { InBackground = true, SlowForTests = hold.Wait };
+        using var held = new ManualResetEventSlim();
+        var checks = new CwCheckReadings(Slow, 0)
+        {
+            InBackground = true,
+            SlowForTests = () =>
+            {
+                held.Set();
+                hold.Wait();
+            },
+        };
 
         void Hear(double seconds)
         {
@@ -199,15 +208,23 @@ public sealed class TheCheckReadingsTests(ITestOutputHelper output)
             }
         }
 
-        for (var i = 0; i < 3; i++)
+        // Each longer than the wait after that stop.
+        var longer = new[] { 31, 121, 481 };
+
+        for (var i = 0; i < longer.Length; i++)
         {
             hold.Reset();
-            Hear(11);
+            held.Reset();
+            Hear(1);
+
+            // The work is under way and held, or it would find itself stopped before it began and be caught up at once.
+            Assert.True(held.Wait(TimeSpan.FromSeconds(30)));
+            Hear(10);
             Assert.Equal(CwDimming.Behind, checks.Stopped);
             Assert.True(checks.WillStartAgain);
 
             // Not caught up: no wait is long enough.
-            Hear(600);
+            Hear(longer[i]);
             Assert.Equal(i, checks.Restarts);
             hold.Set();
             checks.CatchUpForTests();
@@ -220,7 +237,7 @@ public sealed class TheCheckReadingsTests(ITestOutputHelper output)
         Hear(11);
         hold.Set();
         checks.CatchUpForTests();
-        Hear(3600);
+        Hear(600);
 
         Assert.Equal((CwDimming.Behind, 3, false), (checks.Stopped, checks.Restarts, checks.WillStartAgain));
     }
