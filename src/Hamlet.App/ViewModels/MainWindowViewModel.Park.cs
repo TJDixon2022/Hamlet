@@ -109,7 +109,8 @@ public sealed partial class MainWindowViewModel
             StartDecoding();
         }
 
-        _settings.ParkedDevice = AudioInputName;
+        // Turned on with the training radio, it takes the first real sound card he connects.
+        _settings.ParkedDevice = _audioInput is { IsSimulated: false } card ? card.DeviceName : string.Empty;
         TurnParkOn();
     }
 
@@ -169,12 +170,19 @@ public sealed partial class MainWindowViewModel
 
     /// <summary>Give it the sound, where it is on and the sound is from the card he turned it on with.</summary>
     /// <param name="source">What Hamlet is listening to, or null.</param>
-    private void ParkHears(IAudioSource? source)
+    internal void ParkHears(IAudioSource? source)
     {
-        if (ParkIsOn)
+        if (!ParkIsOn)
         {
-            Park.Listen(source is null || source.IsSimulated || source.DeviceName == _settings.ParkedDevice ? source : null);
+            return;
         }
+
+        if (source is { IsSimulated: false } && _settings.ParkedDevice.Length == 0)
+        {
+            _settings.ParkedDevice = source.DeviceName;
+        }
+
+        Park.Listen(source is null || source.IsSimulated || source.DeviceName == _settings.ParkedDevice ? source : null);
     }
 
     /// <summary>Four times a second while it is on or sorting.</summary>

@@ -199,6 +199,40 @@ public sealed class ParkAndRecordIsOnePressTests : IDisposable
         Assert.Equal(on, _settings.ParkAndRecord);
     }
 
+    /// <summary>
+    /// Turned on with the training radio, it records the first real sound card and no other after it: with the radio's gone, Windows offers a microphone.
+    /// </summary>
+    [AvaloniaFact]
+    public async Task OnlyTheCardItWasTurnedOnWithIsRecorded()
+    {
+        var (window, panel) = Open();
+
+        try
+        {
+            await TheControlsTimCanPress.ConnectAsync(window, panel);
+            await panel.ToggleParkCommand.ExecuteAsync(null);
+            Assert.Equal(string.Empty, _settings.ParkedDevice);
+
+            var radio = new Source();
+
+            panel.ParkHears(radio);
+            Assert.Equal("made", _settings.ParkedDevice);
+            Hear(panel, radio, 5);
+            Assert.InRange(panel.Park.Recorded.TotalSeconds, 3, 5);
+
+            var microphone = new Source { DeviceName = "a microphone" };
+
+            panel.ParkHears(microphone);
+            Hear(panel, microphone, 5);
+            Assert.InRange(panel.Park.Recorded.TotalSeconds, 3, 5);
+            Assert.StartsWith("recording waits · no sound is reaching Hamlet", panel.AutoCaptureLine, StringComparison.Ordinal);
+        }
+        finally
+        {
+            await Close(window, panel);
+        }
+    }
+
     /// <summary>With nothing answering the press says so in its line, and is not on.</summary>
     [AvaloniaFact]
     public async Task WithNoRadioItSaysSo()
@@ -224,7 +258,7 @@ public sealed class ParkAndRecordIsOnePressTests : IDisposable
 
         public event AudioChunkHandler? SamplesReady;
 
-        public string DeviceName => "made";
+        public string DeviceName { get; init; } = "made";
 
         public int SampleRate => 8000;
 
