@@ -1,13 +1,13 @@
 PROTOCOL: 2
 PROJECT: Hamlet
-STATE: EXECUTING
+STATE: COMPLETED
 TASK: 5 of 5
 WORK_INSTRUCTION: 606 - Hamlet brought up to date
-BALL: code
+BALL: web
 NEXT_PASTE: none
 RULES_AT: HM-DEC-308 (2026-12-22)
-UPDATED: 2026-12-23T23:07:15-05:00
-NOTE: both test lines pass; mutation of the changed lines (step 39 of 95 min)
+UPDATED: 2026-12-23T23:09:54-05:00
+NOTE: all four parts done; app line 278 of 278, engine line 237 of 237, outside tools answered
 MACHINE: LABMACHINE
 
 ---

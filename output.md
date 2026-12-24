@@ -1,154 +1,101 @@
-UNIT:       605 - complete at task 5 of 5 (Hamlet shows which letters to doubt) - 2026-12-22 19:44
-STANDARD:   8.7.0 -> 8.10.0 updated, pushed to main
-PHASE GOAL: Hamlet meets the CW requirements.
-UNIT GOAL:  A letter Hamlet should doubt is shown dimmed, and the references are checked against the sound
-ADVANCED:   yes - wrong letters that looked sure now show as doubtful, some of them
-NUMBER:     wrong letters dimmed on the twelve-plus-three: 0 of 17 -> 3 of 17 (2 of 16 once a reference was corrected)
+UNIT:       606 - complete at task 5 of 5 (Hamlet brought up to date) - 2026-12-23 23:09
+STANDARD:   8.10.0 -> 9.0.0 updated, pushed to main
+TOOLS:      CODE-CHECK: OK - Lizard, Roslynator, AltCover, Stryker.NET ran; Cppcheck not for this code; 3 findings, 0 unanswered (code-check/unit-606.md)
+PHASE GOAL: Hamlet meets the CW requirements
+UNIT GOAL:  Outside tools read every changed line, the dimming is right at every pitch, and `CLAUDE.md` is short
+ADVANCED:   yes - a station near either edge of the audio is no longer printed with every letter dimmed
+NUMBER:     board 300 -> 320, all of it from fairer references; Hamlet prints the same letters as before
 DRIFT:      0 consecutive units without advance (was 0)
 
 ## 1. What Claude did
 
-**The check readings are on, and dim some of the letters Hamlet should doubt.** LABMACHINE, project Hamlet, branch `main`, from `137b99f0`; the gate was checked against `SHACK_FACTS.md`, `PROJECT_CARD.md`, `Hamlet.sln` and the namespaces. No radio is attached, so nothing here is evidence about one.
-
-**One thing to know first: the bar for turning it on was met by one letter that has since changed sides.** The bar was at least 3 wrong letters dimmed and at most 6 right. Task 3 measured 3 and 0, so it went on. Task 4 then corrected `H RD` to `HARD`, as ordered, and the dimmed `A` it had lacked became a right letter: 2 and 1. I left it on because the instruction tests before it corrects. If you or the planner read the bar the other way, turning it off is one line: add `CheckReadings` to `CwRules.OffByDefault`.
+**Complete.** All four parts are done. LABMACHINE, branch `main`, from `a1ec1f3a`. No radio is attached and nothing keyed, transmitted or opened a serial port, so nothing here is evidence about a radio.
 
 | Task | Result |
 |---|---|
-| 1. Process change and trace | PC-001 done and recorded: `status.ps1` writes every status (`12c1a19f`). `docs/unit605-cold-read.md` says where dimming is decided and what reads it (`91ca3217`) |
-| 2. The check readings | `CwCheckReadings`, `402e10d8`. Against `deepcw-checks.csv`: 5 of 586 letters differ, 23 allowed |
-| 3. The screen and the record | On (`55775c72`). The capture sheets have a `dimmed` line; `cw_listen` counts letters dimmed and names the rule |
-| 4. The references | Two corrected; 30 other letters checked by sound in `docs/unit605-references.md` (`1679d373`) |
-| 5. Proof and records | HM-DEC-309, scoreboard, `CW_SPEC.md` section 15, HM-OPEN-097 and 098, version 1.13.289 to 1.13.290 (`ed076b45`) |
+| 1. The outside tools | Installed. `CLAUDE.md` names their tests (`7956f3f8`, HM-DEC-311) |
+| 2. The check readings and the references | A reading votes only on a letter it can hear; readings that fall behind start again; six references corrected; unit 605's two timing tests repaired (`7957a979`, HM-DEC-310) |
+| 3. The log | Moved to `DECISIONS.md`, all 303 rulings unchanged; each one sorted (`ee2708fa`) |
+| 4. `CLAUDE.md` | Shortened; the rest is in five `rules\` files (`f65d9210`, HM-DEC-312) |
+| 5. Proof and records | The tools, both test lines, version 1.13.291, PC-003 recorded |
 
-**The conditions for turning it on**
-
-| Condition | Measured |
-|---|---|
-| Dims at least 3 letters the board calls wrong | 3 before the correction, 2 after |
-| Dims at most 6 it calls right | 0 before, 1 after |
-| No letter or space printed changes | None, on 21 recordings read with it on and off |
-| A second of audio under 0.35 s on one thread | 0.24 s, everything together; 0.12 s without it |
-
-**The five letters that differ from the reference file**
-
-| Recording | Second | Difference |
-|---|---|---|
-| `143906` | 2.73 | `N` not read |
-| `143951` | 19.53 | `I` read where the file has `E` (counts as two) |
-| `221828` | 29.82 | `3` backed; the file says not |
-| `212015` | 23.79 | a `,` the file does not have |
-
-**Guards restated**, for the references and not for Hamlet
-
-| Guard | Before | After |
-|---|---|---|
-| Twelve-plus-three | 297; 327 of 353, 17 wrong, 13 invented | 300; 329 of 354, 16 wrong, 13 invented |
-| Its spaces | 87 of 110, 7 added | 87 of 109, 7 added |
-| W1AW | 2133; 8 wrong | 2135; 7 wrong |
-
-**Tests**
+**Tests**, on the last commit that changed code, `a51e6279`
 
 | Run | Result |
 |---|---|
-| Survey, once | Finished in 20 minutes. Apart from the two corrected references, no figure in it differs from unit 604's, on any recording |
-| App line, once | 277 of 278. The one failure was this unit's: the new `cw_check_readings` event was missing from the test that proves no event can carry a callsign. Added (`8249746c`), and that test class now passes; the line was not run again |
-| Engine line, once | **219 of 221**, in 15 minutes. The two failures are this unit's own timing tests; see section 4 |
-| New record tests, on neither line | All pass: 17 in `TheRecordNamesTheReaderTests` and its neighbour |
+| App line, once | 278 of 278 |
+| Engine line, once | 237 of 237 in 17 minutes; it was 221 before this unit's tests |
+| New check-reading tests | 9 of 23 failed before the change; all pass after it |
+| Dimming, voting on and off, on the owner's, W1AW, Ken and Bryan recordings | No letter's dimming differs, so the gain is only at the edges of the audio |
 
-**Done beyond the letter of the instruction**
-- The scan's own ear does not run the check readings, because it keeps only the text.
-- The sheet's letter counts stood at zero while a network printed. They now count.
-- The tests' keying map reads three pitches at a time instead of one per core. It had run out of memory. No figure depends on it.
+**The outside tools**
 
-**Rules read:** `CLAUDE.md` 0.0, 0.0.1 and 8.1, the CW rulings, and `AI_CODE_GUARDRAILS.md`. Hamlet has no `rules\` folder. **Recorded:** HM-DEC-309. It says the planner put the rule to Tim with its figures and told him that starting this unit is his yes; its full text is at the top of `DECISIONS.md`.
+- The first full run gave 28 findings. I fixed them or closed them with tests, and ran the tools twice more. Three are left and answered in the record: one call that only runs with a live audio source open, which no test opens. What it calls is tested.
+- Three runs before that one did not finish. Claude Code stopped the first when memory ran low; I stopped two that were too slow.
+- **The tools ran fewer tests than `CLAUDE.md` names.** I used `--filter` to keep six classes and leave out six long tests in them, because Stryker reruns the chosen tests for every change it makes. This can only add findings. All six long tests pass in my own runs.
+- One test of mine failed by chance during this work, because it asked whether background work had caught up before that work had begun. It is repaired and passed six times running.
+
+**Done beyond the instruction**
+- HM-DEC-312 also supersedes HM-DEC-106 and HM-DEC-135, about headings and prompts the standard now rules. It says so.
+- Three `tools\arbiter` scripts read the log in `CLAUDE.md`; they now read `DECISIONS.md`.
+
+**Read:** `CLAUDE.md`, `STANDARD_RULES.md` and `CLAUDE_CODE.md` in part, `README-FIRST-RULES.md`, `DEEPCW_SPEC.md`, and the new `rules\` files as I wrote them. I have no record of reading `AI_CODE_GUARDRAILS.md` before task 2; I read it in task 5 and checked the code against it then.
 
 ## 2. What the owner should expect
 
-- Some letters now print dimmed, in the look dimmed letters already had. Nothing was added to the screen.
-- Letters appear about half a second later: 0.5 s in the middle case, 1.75 s at most.
-- With the radio's CW pitch under 450 Hz the learned reader prints and dims as before.
-- **A station more than about 960 Hz up in the audio prints with every letter dimmed**, because the faster check reading cannot hear it. The same happens under about 444 Hz.
-- If the PC cannot keep up, letters print undimmed as before, and the record says so once.
-- Looks wrong but isn't: a carrier keyed at random prints letters at all 20 seeds, as before.
-- Red before this unit and still red, on neither line: seven app tests (HM-OPEN-097), besides the five already logged.
+- **Sessions start lighter.** `CLAUDE.md` names the rules file to read for each kind of work, instead of holding it all.
+- **Units take longer to close.** The tools need about 30 minutes, and from now on no unit ends complete without them.
+- **Scores from before this unit are not comparable** unless marked against the same references. `docs\cw-scoreboard.md` gives both figures.
 
 ## 3. What you should see
 
-**Does Hamlet now dim the letters it should doubt? Some of them.** When it dims a letter it is usually right to, but most wrong letters still look sure.
+| Part | Done | Figure |
+|---|---|---|
+| Outside tools | yes | 4 ran, Cppcheck had no C or C++ to read; 105 of 106 deliberate faults in the changed lines caught by tests |
+| Check readings | yes | made calls at 420 and 1000 Hz: dimmed before, no letter dimmed now |
+| Six references | yes | board 300 -> 320 |
+| `CLAUDE.md` | yes | 310,532 -> 15,468 characters |
 
-| | Before: wrong / right dimmed | After: wrong / right dimmed | Wrong letters in all |
-|---|---|---|---|
-| Twelve-plus-three | 0 / 0 | 3 / 0; **2 / 1** with `HARD` corrected | 17; 16 corrected |
-| Ken | 1 / 0 | 8 / 3 | 22 |
-| Bryan | 2 / 0 | 4 / 0 | 9, and 6 invented |
-| W1AW | 0 / 0 | 1 / 0 | 7 |
+- **`CLAUDE.md`:** 1,586 lines before, 227 now. The aim was 200. The transmit and tuning rules stay word for word, and each old heading keeps a line saying where it went.
+- **Rulings:** 174 live, 91 superseded, 38 history.
 
-Of the 11 letters printed in the recordings' silences, 1 is dimmed. Ken's and Bryan's truths are drafts. The before column is unit 604's count.
-
-**Each hand stretch as it prints**, dimmed letters in brackets
-
-| Stretch | Prints |
-|---|---|
-| `200157` | `FER C HAT<BT> BEST 7V 73 <SK> KC4ZGP DEWA` |
-| `143906`, no reference | `T 7[E]R[B]W[G][2]FUVEE QSY QSYDEWB2FUVEEE` |
-| `143951`, low | `O WAE E[I][I]EU[R] [K] U AGNS` |
-| `144020`, 500 Hz | `S OK ON PA <BT>` |
-| `144020`, 600 Hz | `WX IN NETAGET IAN TEMP` |
-| `144045` | `NTEMP 5 7 57<BT> BTU BOB DE KG8V K` |
-| `221502`, low | `ID OF ITS OWN HEE BK BK WHATBUGA[A] EU USING? ITH A 66 K` |
-| `221530`, 492 Hz | `6 CHA MPIONBKE` |
-| `221530`, 598 Hz | `NFB WHENI[.]S AGE 12I LEARED CW USINGA V` |
-| `221548`, 598 Hz, low | `E2I LEARED CW USINGA V BPLX Z EP[H]` |
-| `221548`, 498 Hz | `YR HEE MY SCOET T QSTER` |
-| `221745` | `ELAND ON 40M TONITE .UROWTE H[A]RD TOOE` |
-| `221805` | `T ON 40M [U] THESE DAYS . TNX FER ANOTH ER FT` |
-| `221828` | `T FER ANOTH ER FB QSO ES HOPE U HAVE AGN ED ESBESTTH3RW3` |
-| `221851`, low | `IBESTTH3RW2LCQ DE NA8S BK` |
-| `121324` | `POTA DE KM3STU KKQ4PAK` |
-| `121357` | `RR UR 55N 55N VA VA BK BK TI` |
-| `121414` | `TR 55N 55N VA VA BK BK TURON VAS72 KM3S TU EE TE` |
-| Ken | `UF N[C]ALLBT WWNST SI89 58N [X]THI I NWKENSINGTON ,P[T] PA NRPITT[S]NIURGH TU NAME [T]U KEN [K]EN UGV [?].K[X]2UZ[W] T[E]EN[3]A[N]S [U] N3AFS DE KB2UZY / M` |
-| Bryan | `LLO GM KEN NICE TO MEET UES TNXFER RPRT UR [M][E]579 57N LIL QSB [S]AM IN MOBILE STN TUWY NAME BRYAN BRYANS Q TH IS I CHICOP E , MA CHICOP E E M[W] MA PARKED IN MY MOBILE BT SO BTU KEN N3AFS DE KB2UZY/ M K R D` |
-
-**The references against the sound:** of 30 disputed letters, the reference is wrong on 13, the reader on 6, and the sound cannot tell on 11. If all 13 were taken the board would read 320, from 300: 343 of 363 right, 10 wrong, 13 invented. The message on commit `1679d373` says 14 and 10; the table is right.
-
-**What changes for callsigns:** a callsign holding a dimmed letter is not claimed. A wrong letter now stops a false claim more often, and a doubted right letter will now and then stop a true one. Both hands' `KB2UZY` shows the limit: the last letter should be `K`, and it is not dimmed either time.
+**On the CW tab, very little:**
+- A station under about 444 Hz or over 960 Hz in the audio no longer prints with every letter dimmed.
+- If the computer gets too busy to double-check letters, the status line says so once. Checking starts again by itself after 30 seconds, then 2 minutes, then 8. After a fourth stop it stays off until listening is restarted.
 
 ## 4. What's blocking us
 
-**The next unit needs memory freed on LABMACHINE first:** restart it. Otherwise nothing blocks. One question for Tim.
+Nothing blocks. One question for Tim.
 
-**1. Shall these six references be changed?** One yes takes all of them. Changed so far: none.
+**1. Are these eight old rulings in the right state?** One yes takes all of them. I marked all eight live; I recommend changing one, HM-DEC-276.
 
-| Recording | Now | Recommended | What the sound holds |
-|---|---|---|---|
-| `144020`, 600 Hz | `IUN` | `IAN` | +120 -45 +285: a dit and a dah |
-| `221548`, 498 Hz | `SCOUT MASTER` | `SCOET T MASTER` | +70 -105 +185, then +190 alone. He meant SCOUT; this is what he sent |
-| `221745` | `DAND`, `EUR EE` | `LAND`, `EURO EE` | L: +40 -25 +220 -40 +80 -25 +100. O: +215 -45 +215 -20 +255 |
-| `221805` | `40T` | `40M` | +490, twice his dah, with a dip at its middle |
-| `121357` | `55N 55N ... BK BK` | `RR UR 55N 55N ... BK BK T` | R +90 -55 +225 -60 +85; R +80 -65 +215 -60 +85; U +85 -60 +85 -60 +220; R +85 -55 +225 -60 +85; T +165 |
-| `121414` | `... KM3STU` | `... KM3STU EE` | +65, then +60 alone 175 ms later: a sign-off |
-
-`+` is key down and `-` key up, in milliseconds.
-- *Recommended:* yes. The board would then stop charging Hamlet for letters that were sent.
-- *Weakest of the six:* `40M`, since the two dahs run together, and `SCOET T`, which scores what was sent and not what was meant.
+| Ruling | About | Recommended |
+|---|---|---|
+| HM-DEC-101 | When a test recording the reference decoder cannot read may be used | live |
+| HM-DEC-130 | A message over thirty characters is refused | live |
+| HM-DEC-149 | Hamlet changes the radio's mode and nothing else | live |
+| HM-DEC-184 | No tuning against the old recordings | live; the later scoreboard rulings allow your own |
+| HM-DEC-189 | Your report at the radio is the test | live, beside the standard's tests |
+| HM-DEC-239 | The light claims no more than the printer | live |
+| HM-DEC-276 | The `Weak stations` setting | **history**: it no longer steers what prints |
+| HM-DEC-278 | A weak station that prints splinters | live |
 
 **Limits met and steps not finished**
-- **LABMACHINE is short of memory.** McAfee's firewall process, `mc-fw-host`, grew from 21 to 23 GB during the unit and left under 1 GB by the end. Test runs and builds ran out of memory several times, and at the end none would build. I did not touch that process; restarting the PC would probably free it, and **the next unit needs that first**. Another project's tests were also running here.
-- The first read of Ken and Bryan failed that way twice, and was done after the keying map was changed.
-- **Two of this unit's tests are not repaired on `main`.** `ReadingsThatFailHoldNothingUp` and `InTheBackgroundTheyAnswerTheSame` failed in the engine line and passed by themselves on the same code, 10 of 10 in their class. They push sound far faster than a radio does, and beside other tests the background work fell behind. I found no fault in Hamlet.
-- The repair is written but was never compiled, because no build would run in the memory left. I waited 25 minutes for room and stopped at that limit. It is in `docs/unit605-timing-tests.patch`, logged as HM-OPEN-098, for the next unit.
-- Apart from that, everything on `main` was built and tested. The final build was `8249746c`'s, with no warnings.
+- No tool owes anything, and no step reached its limit. The three unfinished tools runs are in section 1.
+- `.bat` files are read by none of the five tools. I ran the three I changed, and they work.
 
-**Logged and left alone:** HM-OPEN-098, above, and HM-OPEN-097, seven app tests that never set the radio's pitch, so nothing prints in them. They fail the same way on `137b99f0`.
+**Seen and left alone**
+- `VoiceTests.NoOperatorFacingStringUsesABritishSpelling` fails on "centre" in `CwSenderGate.cs`, lines 336 and 339. This unit did not touch that file, and the test is on neither line.
+- `MainWindow.axaml:1291`, the text for calling CQ on a cycle, still speaks of a dummy load, against HM-DEC-156.
+- `SESSION_PROTOCOL.md` describes the old report headings. `CLAUDE.md` wins where they differ.
 
-**Suggested next:** apply the saved patch, hear the dimming at the radio, then the wrong letters that are still bright.
+**Suggested next:** hear the dimming at the radio, then the wrong letters that are still bright.
 
-**Standard:** the sync printed `STANDARD: 8.7.0 -> 8.10.0 updated, pushed to main`, and that `CLAUDE.md` is too big. **Requests:** two in the inbox, `ProjectStandard-002` and `-003`. Sent and open: Hamlet-001, 002 and 003.
+**Requests:** two in the inbox, `ProjectStandard-002` and `-003`. Four of Hamlet's are open.
 
 ### Asks still outstanding
 
-Carried unchanged from unit 604's report.
+Carried unchanged from the work instruction.
 
 - **Unit 587, 2026-10-22:** the IC-7300's CW rise time, the owner's setting and the manual's default. `KeyingEdgeMs` is 4 ms, the default as the author recalls it from `A7292-4EX-6` p. 4-21, not re-read; the owner's setting is on no sheet. Waiting on the owner. The constant sits in `CwColumnFinder`, marked.
 - **Unit 575, 2026-10-19:** what could part a hand's letter gaps from his word gaps, since they overlap in length and no line drawn from his dit alone parts every hand. Waiting on the owner. `CwRules.StraddleSplit` sits in the tree, off.
