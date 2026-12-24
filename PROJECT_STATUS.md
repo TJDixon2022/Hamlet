@@ -6,8 +6,8 @@ WORK_INSTRUCTION: 607 - Park and record
 BALL: code
 NEXT_PASTE: none
 RULES_AT: HM-DEC-308 (2026-12-22)
-UPDATED: 2026-12-24T14:47:01-05:00
-NOTE: the outside tools on the last code (step 31 of 90 min)
+UPDATED: 2026-12-24T14:56:05-05:00
+NOTE: the outside tools on the last code (step 40 of 90 min)
 MACHINE: LABMACHINE
 
 ---
