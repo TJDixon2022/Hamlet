@@ -1,13 +1,13 @@
 PROTOCOL: 2
 PROJECT: Hamlet
-STATE: COMPLETED
-TASK: 5 of 5
-WORK_INSTRUCTION: 606 - Hamlet brought up to date
-BALL: web
+STATE: EXECUTING
+TASK: 0 of 5
+WORK_INSTRUCTION: 607 - Park and record
+BALL: code
 NEXT_PASTE: none
 RULES_AT: HM-DEC-308 (2026-12-22)
-UPDATED: 2026-12-23T23:09:54-05:00
-NOTE: all four parts done; app line 278 of 278, engine line 237 of 237, outside tools answered
+UPDATED: 2026-12-24T09:37:08-05:00
+NOTE: reading the instruction and the rules
 MACHINE: LABMACHINE
 
 ---
