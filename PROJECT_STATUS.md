@@ -6,8 +6,8 @@ WORK_INSTRUCTION: 608 - The recordings' library
 BALL: code
 NEXT_PASTE: none
 RULES_AT: HM-DEC-308 (2026-12-22)
-UPDATED: 2026-12-24T16:46:46-05:00
-NOTE: writing the sender's tests and the sender
+UPDATED: 2026-12-24T16:52:21-05:00
+NOTE: the sender's tests against a library on this disk (step 1 of 7 min)
 MACHINE: LABMACHINE
 
 ---
