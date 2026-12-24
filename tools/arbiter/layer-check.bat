@@ -185,14 +185,14 @@ rem  FROM WHAT IS ALREADY IN THIS PROJECT.
 rem
 rem  WHAT I CHOSE: it compares the date its capability list was
 rem  written against THE NEWEST DATED RULING IN THIS PROJECT'S OWN
-rem  CLAUDE.md section 1. Rulings are what add capabilities, so a
+rem  DECISIONS.md. Rulings are what add capabilities, so a
 rem  project carrying a ruling NEWER than the list is a project
 rem  whose list may not know about it.
 rem
 rem  WHY THAT AND NOT A VERSION COMPARISON: nothing in this loop
 rem  may reach another repository. The ruling is explicit and it is
 rem  the whole point - a project must be able to run this ALONE.
-rem  Its own CLAUDE.md is already here.
+rem  Its own DECISIONS.md is already here.
 rem
 rem  IT IS A HINT AND IS WORDED AS ONE. A ruling can be recorded
 rem  without adding a capability, so a newer ruling proves nothing
@@ -203,10 +203,10 @@ rem  with no ruling at all, which is why the limit below is printed
 rem  every run whatever this comparison says.
 rem ============================================================
 set "NEWESTRULE="
-for /f "usebackq delims=" %%R in (`powershell -NoProfile -Command "$p='%ROOT%\CLAUDE.md'; if(-not (Test-Path -LiteralPath $p)){ exit }; $d=@(Select-String -Path $p -Pattern '^\| *([0-9]{4}-[0-9]{2}-[0-9]{2}) *\|' -AllMatches | ForEach-Object { $_.Matches[0].Groups[1].Value }); if($d.Count -gt 0){ $srt=@($d | Sort-Object); $srt[$srt.Count-1] }"`) do set "NEWESTRULE=%%R"
+for /f "usebackq delims=" %%R in (`powershell -NoProfile -Command "$p='%ROOT%\DECISIONS.md'; if(-not (Test-Path -LiteralPath $p)){ exit }; $d=@(Select-String -Path $p -Pattern '^\| *([0-9]{4}-[0-9]{2}-[0-9]{2}) *\|' -AllMatches | ForEach-Object { $_.Matches[0].Groups[1].Value }); if($d.Count -gt 0){ $srt=@($d | Sort-Object); $srt[$srt.Count-1] }"`) do set "NEWESTRULE=%%R"
 echo.
 if not defined NEWESTRULE (
-  echo   THIS PROJECT'S CLAUDE.md CARRIES NO DATED RULING ROWS, so this script
+  echo   THIS PROJECT'S DECISIONS.md CARRIES NO DATED RULING ROWS, so this script
   echo   cannot compare its list against anything. That is not a fault; it is
   echo   one fewer signal.
 ) else if "%NEWESTRULE%" GTR "%LIST_UPDATED%" (
@@ -226,7 +226,7 @@ echo   THIS LIST WAS LAST UPDATED %LIST_UPDATED% AND KNOWS %NTOTAL% CAPABILITIES
 echo   If the layer has gained one since, THIS SCRIPT CANNOT KNOW THAT and will
 echo   report green while you are behind. A copy of this script is only as
 echo   current as the day it was copied. Compare %LIST_UPDATED% against the
-echo   newest ruling in your CLAUDE.md; if that is later, get a newer copy.
+echo   newest ruling in your DECISIONS.md; if that is later, get a newer copy.
 echo   NOTHING HERE REACHES ANOTHER REPOSITORY TO FIND OUT - by design.
 echo.
 echo   It reads files. It does not run the launcher, so a label present with a

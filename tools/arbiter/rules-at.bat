@@ -2,7 +2,7 @@
 rem ============================================================
 rem  rules-at.bat  -  what RULES_AT should say, measured
 rem
-rem  Prints the highest ruling id in CLAUDE.md section 1 and its
+rem  Prints the highest ruling id in the table of DECISIONS.md and its
 rem  date, in the exact form PROJECT_STATUS.md's RULES_AT field
 rem  takes, and compares it against what that file currently says.
 rem
@@ -36,7 +36,7 @@ rem  runs this before it writes its status file and copies what it
 rem  prints. That is the whole mechanism: the number nobody can
 rem  get wrong is the one nobody types.
 rem
-rem  HIGHEST BY ID, NOT BY POSITION. CLAUDE.md section 1 is
+rem  HIGHEST BY ID, NOT BY POSITION. The table is
 rem  newest-first by convention, but the convention is what failed
 rem  here, so this reads every row and takes the largest number
 rem  rather than trusting the top row to be the newest.
@@ -63,11 +63,11 @@ if not exist "%REPO%\" (
   goto :end
 )
 
-set "LOG=%REPO%\CLAUDE.md"
+set "LOG=%REPO%\DECISIONS.md"
 set "STATUS=%REPO%\PROJECT_STATUS.md"
 
 if not exist "%LOG%" (
-  echo ERROR: no CLAUDE.md at %REPO%
+  echo ERROR: no DECISIONS.md at %REPO%
   set "RC=2"
   goto :end
 )
@@ -93,7 +93,7 @@ for /f "usebackq tokens=1,2 delims= " %%A in (`powershell -NoProfile -Command "$
 )
 
 if not defined HIGH (
-  echo ERROR: no ruling rows found in CLAUDE.md section 1.
+  echo ERROR: no ruling rows found in DECISIONS.md.
   echo Nothing to measure against - refusing to guess a value.
   set "RC=2"
   goto :end
@@ -111,8 +111,8 @@ call "%~dp0readkey.bat" "%STATUS%" "RULES_AT" CURRENT
 set "WANT=%HIGH% (%HIGHDATE%)"
 
 echo.
-echo   highest ruling in CLAUDE.md : %HIGH%
-echo   the date on its row         : %HIGHDATE%
+echo   highest ruling in DECISIONS.md : %HIGH%
+echo   the date on its row            : %HIGHDATE%
 echo.
 echo   RULES_AT should read        : %WANT%
 echo   RULES_AT currently reads    : %CURRENT%

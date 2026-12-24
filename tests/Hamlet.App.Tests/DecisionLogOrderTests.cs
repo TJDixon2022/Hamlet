@@ -4,7 +4,7 @@ using Xunit;
 namespace Hamlet.App.Tests;
 
 /// <summary>
-/// `CLAUDE.md` §1 is newest-first, and stays that way.
+/// The table of rulings at the top of `DECISIONS.md` is newest-first, and stays that way.
 /// </summary>
 /// <remarks>
 /// <para>**IT SAYS "EVERY RULING, MOST RECENT FIRST" AND IT WAS NOT.** Five rows
@@ -23,6 +23,8 @@ namespace Hamlet.App.Tests;
 /// is checked too, and the one place where a row's date and its id disagree about
 /// which ruling is newer is named below rather than sorted away: **changing a
 /// ruling's date to make a test pass is falsifying the record.**</para>
+/// <para>**THE TABLE MOVED** out of `CLAUDE.md` §1 whole (work instruction 606), so these read `DECISIONS.md`, and a row
+/// written where it used to be fails.</para>
 /// </remarks>
 public sealed class DecisionLogOrderTests
 {
@@ -44,7 +46,7 @@ public sealed class DecisionLogOrderTests
     /// </remarks>
     private static readonly (int Above, int Below) KnownDateConflict = (51, 50);
 
-    private static IReadOnlyList<(string Date, int Id, int Line)> Rows()
+    private static string[] Lines(string name)
     {
         var here = new DirectoryInfo(AppContext.BaseDirectory);
 
@@ -55,8 +57,13 @@ public sealed class DecisionLogOrderTests
 
         Assert.NotNull(here);
 
+        return File.ReadAllLines(Path.Combine(here!.FullName, name));
+    }
+
+    private static List<(string Date, int Id, int Line)> Rows(string name = "DECISIONS.md")
+    {
         var rows = new List<(string, int, int)>();
-        var lines = File.ReadAllLines(Path.Combine(here!.FullName, "CLAUDE.md"));
+        var lines = Lines(name);
 
         for (var i = 0; i < lines.Length; i++)
         {
@@ -70,7 +77,7 @@ public sealed class DecisionLogOrderTests
     }
 
     /// <remarks>
-    /// Proves §1's own instruction: every ruling, most recent first. The one pair
+    /// Proves the table's own instruction: every ruling, most recent first. The one pair
     /// whose dates and ids disagree is named as an exception rather than sorted
     /// away, because the disagreement is in the data.
     /// </remarks>
@@ -116,11 +123,29 @@ public sealed class DecisionLogOrderTests
 
         Assert.True(
             wrong.Count == 0,
-            "§1 says every ruling, most recent first. A new row goes immediately "
+            "the table in DECISIONS.md is every ruling, most recent first. A new row goes immediately "
             + "below the |---| separator and above every existing row, and a batch "
             + "goes in newest first:"
             + Environment.NewLine
             + string.Join(Environment.NewLine, wrong));
+    }
+
+    /// <remarks>
+    /// Proves that the log stays in one place (work instruction 606): a ruling written in full has its row in the table, and no row
+    /// goes back into `CLAUDE.md`, where every session would load it and the scripts would not find it.
+    /// </remarks>
+    [Fact]
+    public void EveryFullEntryHasItsRowAndNoneIsInClaudeMd()
+    {
+        var rows = Rows().Select(r => r.Id).ToHashSet();
+        var entries = Lines("DECISIONS.md")
+            .Where(l => l.StartsWith("id: HM-DEC-", StringComparison.Ordinal))
+            .Select(l => int.Parse(l["id: HM-DEC-".Length..]))
+            .ToList();
+
+        Assert.True(entries.Count >= 262, $"only {entries.Count} full entries were found");
+        Assert.Empty(entries.Where(id => !rows.Contains(id)));
+        Assert.Empty(Rows("CLAUDE.md"));
     }
 
     /// <summary>
