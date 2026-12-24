@@ -1,6 +1,6 @@
 # STANDARD_RULES.md
 
-**Version 9.0. Byte-identical in every project; golden copy in github.com/TJDixon2022/ProjectStandard.**
+**Version 9.1. Byte-identical in every project; golden copy in github.com/TJDixon2022/ProjectStandard.**
 
 The shared rules in full. `CLAUDE.md` carries the short form that every session loads; this file is read
 for the section the work needs. Until 8.0.0 all of it stood in `CLAUDE.md` and was loaded every time
@@ -59,8 +59,8 @@ repository is a defect to name, not a request to make.
 
 | Document | Version | Holds |
 |---|---|---|
-| `STANDARD_RULES.md` | 9.0 | The shared rules in full, by section |
-| `CLAUDE_CODE.md` | 9.0 | How a work instruction, delivery, prompt and report are built |
+| `STANDARD_RULES.md` | 9.1 | The shared rules in full, by section |
+| `CLAUDE_CODE.md` | 9.1 | How a work instruction, delivery, prompt and report are built |
 | `AI_CODE_GUARDRAILS.md` | 1.9 | The six directives and the numbered guardrails |
 | `README-FIRST.md` | per project | What the project is, is doing, its rules and its status |
 | `PLANNING_PROMPT.md` | written by the standard | The planning prompt and the Claude Code prompt, filled in for this project |
@@ -188,6 +188,40 @@ gets in the way, or a fault in the standard's own files posts it the moment it s
   them, and a yes arrives as a release, with a process change where the project must act (§1).
 - **When Tim says "review suggestions"**, the Conductor lists what waits, repairs the faults, and puts
   the rules to him one at a time with its recommendation.
+
+**Tim's to-do list** (STD-DEC-036). Tim: "I have tasks that are not coding related that belong to projects.
+... every project needs to build their to-do list and manage it. ... I'm losing things, I'm dropping things." And: "I set
+up a phase and I say, all right, Hamlet, in this phase, we're going to get CW up to 80% ... that can go under a topic
+in the to-do list, and then there can be items underneath there." Each project keeps one list, `TODO.md` on the branch
+`todo` of its own repository, and the annunciator shows it on the project's card. Nobody edits it by hand:
+`tools\standard\todo.ps1` writes it and pushes at once.
+
+| Moment | Command |
+|---|---|
+| Something comes up that only he can do and no unit will: a backup, a key to file, a call, a purchase | `-Add "<what>" -How "<steps, or a link>"`, with `-Where <PC>` and `-Due <day>` where he or the facts give one |
+| He sets a phase | `-AddPhase "<his words>" -Goal "<how he will know it is reached>"`, then one `-Add ... -Phase P-<n>` for each step; `-Who Claude` for a step a unit will do |
+| He says a thing is done, in any words | `-Done T-<n> -Note "<his words>"`, in the same turn |
+| A unit that did a phase's step has landed | `-Done T-<n> -Note "unit <n>"` |
+| It no longer matters | `-Drop T-<n> -Note "<why>"` |
+| He asks what is on his list | `-List` for this project, `-All` for every project |
+
+- **Who keeps it.** The planner, with each analysis: it reads the list, closes what the commits show is done, adds what
+  the report found, and ends with one line: how many are open, and the one that has waited longest. A Claude Code
+  session adds what it comes across. Any session may add to another project's list with `-Project "<name>"`.
+- **What belongs on it.** Of the one-offs, only what truly needs him: what a session can do, it does (§2). A question he
+  must answer stays in `NEEDS_TIM` or the chat. Something he must do outside the code goes on the list even if
+  `NEEDS_TIM` names it too, because `NEEDS_TIM` is rewritten and the list is not.
+- **A phase is his.** A session never invents one, or closes one without his word. Where `PROJECT_CARD.md` or
+  `PHASE_PLAN.md` names a phase, the list carries the same one and the plan keeps the detail.
+- **Written so it can be done cold.** Each item says what to do in plain words, starting with a verb, and `-How` tells
+  him how without looking anything up. He reads it weeks later.
+- **Never the secret itself:** no key, password or token; name it and say where it is. The script refuses what looks like
+  one. In a public repository, nothing private at all.
+- **The branch `todo`** holds that file and nothing else, and is never merged. A closed item stays with its date. A
+  session that cannot push says the item in its report, and the planner adds it.
+- **For a reader:** each phase is a heading `## P-<n> [OPEN] <name>` with a `GOAL:` line; `## One-offs` holds the rest.
+  Each item is a table row `| T-<nnn> | OPEN, DONE or DROPPED | Tim or Claude | since | due | where | what | how | closed |`,
+  with `-` for an empty cell and never a bar inside one. No branch means no list yet, which is not an empty list.
 
 **Carry-across paths.** A `CARRY-ACROSS:` line in `CLAUDE.md` lists the paths whose
 uncommitted changes a session carries untouched across a branch switch (no stash,

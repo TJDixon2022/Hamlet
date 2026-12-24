@@ -49,3 +49,16 @@ merge script has it call `code-check.py --verify`. (5) Run the tools on this uni
 DONE WHEN: the record in `code-check\` shows every tool that reads this project's languages as `ran` or `n/a`, or as
 `owed` for time or memory. A tool that cannot build or start here is not done: put it right, or say in section 4 why not
 and leave this open. From the moment it is recorded, no unit ends complete without the tools.
+
+
+## PC-004 | 9.1.0 | planner | Build Tim's to-do list for this project
+
+WHY: Tim, 2026-12-24: "every project needs to build their to-do list and manage it. And I need to see it on the
+enunciator". The rule is `STANDARD_RULES.md` §3, *Tim's to-do list* (STD-DEC-036).
+DO: (1) Run `todo.ps1 -List`; the Conductor may have put items there already. (2) Go through this project's chat, its last
+reports, `OPEN_ISSUES.md` and `NEEDS_TIM` for anything only Tim can do outside the code that is still undone, and add each
+with how to do it. Check first that it is still undone. (3) Where he has set a phase that is still running, add it in his
+words with its remaining steps, his and the units'. Copy the steps from `PHASE_PLAN.md` where there is one; a dozen at
+most. (4) Show him the list once, in the chat, and ask one question: what is missing. (5) From then on keep it with each
+analysis.
+DONE WHEN: the branch `todo` holds the list, or this project has nothing for one, which is recorded as such.

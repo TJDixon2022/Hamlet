@@ -1,6 +1,6 @@
 # CLAUDE_CODE.md
 
-**Version 9.0. This file is byte-identical in every project.** The golden copy is
+**Version 9.1. This file is byte-identical in every project.** The golden copy is
 `standard/CLAUDE_CODE.md` in github.com/TJDixon2022/ProjectStandard. A project's copy is
 never edited; `tools\standard\sync-standard.ps1` replaces it with the newest release, and
 `STANDARD.md` records which one this repository has (STD-DEC-003, STD-DEC-004).
@@ -1092,7 +1092,9 @@ that kind of work, and name the ones you read in output.md section 1.
 Search DECISIONS.md before you change how something behaves. A rule worth
 suggesting, or a fault in the standard's files, is posted with
 tools\standard\suggest.ps1 (STANDARD_RULES.md §3) and named in section 1,
-not asked of Tim.
+not asked of Tim. Something only Tim can do outside the code goes on his
+list with tools\standard\todo.ps1 -Add (STANDARD_RULES.md §3), and is named
+in section 1.
 
 Commit and push each task before starting the next.
 
@@ -1202,7 +1204,9 @@ that kind of work, and name the ones you read in output.md section 1.
 Search DECISIONS.md before you change how something behaves. A rule worth
 suggesting, or a fault in the standard's files, is posted with
 tools\standard\suggest.ps1 (STANDARD_RULES.md §3) and named in section 1,
-not asked of Tim.
+not asked of Tim. Something only Tim can do outside the code goes on his
+list with tools\standard\todo.ps1 -Add (STANDARD_RULES.md §3), and is named
+in section 1.
 
 Commit and push each task before starting the next.
 
