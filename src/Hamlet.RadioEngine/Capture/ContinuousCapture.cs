@@ -29,6 +29,9 @@ public sealed record CapturePiece(
 {
     /// <summary>How long it is.</summary>
     public double Seconds => SampleRate > 0 ? Samples / (double)SampleRate : 0;
+
+    /// <summary>Why it was closed early while the capture went on, or null where it ran its length (work instruction 607).</summary>
+    public string? CutReason { get; init; }
 }
 
 /// <summary>
@@ -64,6 +67,7 @@ public sealed class ContinuousCapture
     private long _pieceMissing;
     private DateTime _pieceStart;
     private long _expectedNext = -1;
+    private string? _skipping;
 
     /// <summary>A capture into a folder.</summary>
     /// <param name="folder">Where its pieces go; made when the first is written.</param>
@@ -88,6 +92,12 @@ public sealed class ContinuousCapture
         _pieceSeconds = Math.Max(1, pieceSeconds);
         StartedUtc = clock();
     }
+
+    /// <summary>Told as a piece opens, before its first sample: nothing of it is known but where and when it begins (work instruction 607).</summary>
+    public Action<CapturePiece>? Opened { get; init; }
+
+    /// <summary>Told as a piece closes, its sheet written (work instruction 607).</summary>
+    public Action<CapturePiece>? Closed { get; init; }
 
     /// <summary>Where the pieces go.</summary>
     public string Folder { get; }
@@ -141,12 +151,15 @@ public sealed class ContinuousCapture
                     _pieceMissing += gap;
                     _notes.Add(string.Format(
                         CultureInfo.InvariantCulture,
-                        "hole       {0} samples ({1:0} ms) never arrived before sample {2}; nothing was written in their place",
+                        "hole       {0} samples ({1:0} ms) {2} before sample {3}; nothing was written in their place",
                         gap,
                         gap * 1000.0 / sampleRate,
+                        _skipping ?? "never arrived",
                         firstSampleIndex));
                 }
             }
+
+            _skipping = null;
 
             _expectedNext = firstSampleIndex + samples.Length;
 
@@ -171,6 +184,29 @@ public sealed class ContinuousCapture
                     Close(null);
                 }
             }
+        }
+    }
+
+    /// <summary>Close the piece being written and go on: the next sample opens the next one (work instruction 607).</summary>
+    /// <param name="why">Why, for its sheet.</param>
+    public void Cut(string why)
+    {
+        lock (_gate)
+        {
+            if (_writer is not null)
+            {
+                Close(null, why);
+            }
+        }
+    }
+
+    /// <summary>Say why the samples about to be missing are: the next hole is noted in these words (work instruction 607).</summary>
+    /// <param name="why">What became of them, as in "were the radio's own sending".</param>
+    public void Skipping(string why)
+    {
+        lock (_gate)
+        {
+            _skipping = why;
         }
     }
 
@@ -238,11 +274,14 @@ public sealed class ContinuousCapture
         _pieceFirst = index;
         _pieceMissing = 0;
         _pieceStart = _clock();
+        Opened?.Invoke(new CapturePiece(number, _writer.FilePath, SheetPath(number), index, 0, 0, sampleRate, _pieceStart, _pieceStart, null, []));
 
         return true;
     }
 
-    private void Close(string? reason)
+    private string SheetPath(int number) => Path.Combine(Folder, $"piece-{number:00}.txt");
+
+    private void Close(string? reason, string? cut = null)
     {
         var writer = _writer!;
 
@@ -253,7 +292,7 @@ public sealed class ContinuousCapture
         var piece = new CapturePiece(
             number,
             writer.FilePath,
-            Path.Combine(Folder, $"piece-{number:00}.txt"),
+            SheetPath(number),
             _pieceFirst,
             writer.Samples,
             _pieceMissing,
@@ -261,11 +300,15 @@ public sealed class ContinuousCapture
             _pieceStart,
             _clock(),
             reason,
-            _notes);
+            _notes)
+        {
+            CutReason = cut,
+        };
 
         _notes = new List<string>();
         _pieces.Add(piece);
         WriteSheet(piece);
+        Closed?.Invoke(piece);
     }
 
     private void WriteSheet(CapturePiece piece)

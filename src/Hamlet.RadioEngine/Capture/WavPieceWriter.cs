@@ -73,6 +73,19 @@ public sealed class WavPieceWriter : IDisposable
         Samples += samples.Length;
     }
 
+    /// <summary>Append samples already 16 bits, exactly as they are (work instruction 607): what is copied out of one file into another.</summary>
+    /// <param name="samples">The samples.</param>
+    public void WriteRaw(ReadOnlySpan<short> samples)
+    {
+        if (_closed)
+        {
+            return;
+        }
+
+        _stream.Write(System.Runtime.InteropServices.MemoryMarshal.AsBytes(samples));
+        Samples += samples.Length;
+    }
+
     /// <summary>Put the sizes in the header and close the file.</summary>
     public void Close()
     {

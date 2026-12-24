@@ -16,7 +16,13 @@ namespace Hamlet.RadioEngine.Capture;
 /// </remarks>
 public sealed class CaptureFeed
 {
-    private readonly ContinuousCapture _capture;
+    /// <summary>What the capture thread does with a chunk.</summary>
+    /// <param name="firstSampleIndex">Its place on the audio clock.</param>
+    /// <param name="sampleRate">Samples per second.</param>
+    /// <param name="samples">The samples, valid for the call.</param>
+    public delegate void Writer(long firstSampleIndex, int sampleRate, ReadOnlySpan<float> samples);
+
+    private readonly Writer _write;
     private readonly AudioHandoff _handoff;
     private readonly Thread _worker;
 
@@ -24,8 +30,16 @@ public sealed class CaptureFeed
     /// <param name="capture">The capture.</param>
     /// <param name="sampleRate">The audio's rate, to size the queue.</param>
     public CaptureFeed(ContinuousCapture capture, int sampleRate)
+        : this((capture ?? throw new ArgumentNullException(nameof(capture))).Append, sampleRate)
     {
-        _capture = capture ?? throw new ArgumentNullException(nameof(capture));
+    }
+
+    /// <summary>Start draining into whatever writes (work instruction 607).</summary>
+    /// <param name="write">Called for each chunk, on the capture thread.</param>
+    /// <param name="sampleRate">The audio's rate, to size the queue.</param>
+    public CaptureFeed(Writer write, int sampleRate)
+    {
+        _write = write ?? throw new ArgumentNullException(nameof(write));
         _handoff = new AudioHandoff(sampleRate, Math.Max(1, sampleRate * WasapiAudioSource.BufferMilliseconds / 1000));
         _worker = new Thread(Drain) { IsBackground = true, Name = "auto-capture" };
         _worker.Start();
@@ -61,7 +75,7 @@ public sealed class CaptureFeed
         {
             try
             {
-                _capture.Append(first, rate, buffer.AsSpan(0, count));
+                _write(first, rate, buffer.AsSpan(0, count));
             }
             catch
             {
