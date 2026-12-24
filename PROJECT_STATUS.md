@@ -6,8 +6,8 @@ WORK_INSTRUCTION: 608 - The recordings' library
 BALL: code
 NEXT_PASTE: none
 RULES_AT: HM-DEC-308 (2026-12-22)
-UPDATED: 2026-12-24T18:43:12-05:00
-NOTE: the five outside tools are running (step 83 of 215 min)
+UPDATED: 2026-12-24T18:56:23-05:00
+NOTE: memory ran low and stopped the tools at 18:52; finding out what failed, then a smaller run
 MACHINE: LABMACHINE
 
 ---
