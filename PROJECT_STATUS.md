@@ -6,8 +6,8 @@ WORK_INSTRUCTION: 607 - Park and record
 BALL: code
 NEXT_PASTE: none
 RULES_AT: HM-DEC-308 (2026-12-22)
-UPDATED: 2026-12-24T10:01:22-05:00
-NOTE: the button and its line; the three-hour run goes on beside it (step 8 of 90 min)
+UPDATED: 2026-12-24T10:04:32-05:00
+NOTE: testing the button; the three-hour run is still sorting
 MACHINE: LABMACHINE
 
 ---
