@@ -107,6 +107,175 @@ public sealed class TheCheckReadingsTests(ITestOutputHelper output)
         Assert.All(on, l => Assert.Equal(l.Confidence == CwConfidence.Low ? CwDimming.Unbacked : null, l.DimmedBy));
     }
 
+    /// <remarks>
+    /// **ONLY A READING THAT CAN HEAR A LETTER VOTES ON IT** (work instruction 606, HM-DEC-310): a reading moves the pitch with the speed, so at 420 Hz the
+    /// slower one hears nothing and at 1000 Hz the faster one does not. A call 11 dB over the noise in 250 Hz reads right at each and none of it is dimmed.
+    /// </remarks>
+    [Theory]
+    [InlineData(420)]
+    [InlineData(600)]
+    [InlineData(1000)]
+    public void ACallAtAnyPitchIsNotDimmed(double pitch)
+    {
+        var letters = PrintAt(TheDeepReaderTests.Call(Rate, "CQ CQ DE W1AW W1AW K", pitch, noise: 2), on: true, null, out var printer);
+
+        Assert.Equal("CQCQDEW1AWW1AWK", string.Concat(letters.Select(l => MorseAlphabet.Lookup(l.Letter.Pattern))));
+        Assert.All(letters, l => Assert.Equal((CwConfidence.High, null), (l.Letter.Confidence, l.Letter.DimmedBy)));
+        Assert.Equal(0, printer.LettersUnchecked);
+    }
+
+    /// <remarks>
+    /// The two readings' edges: 0.90 hears a letter from 444.4 Hz up and 1.25 up to 960. A letter neither gave is backed by none of those that vote, and at
+    /// every pitch at least one does.
+    /// </remarks>
+    [Theory]
+    [InlineData(400, false, true)]
+    [InlineData(444, false, true)]
+    [InlineData(445, true, true)]
+    [InlineData(960, true, true)]
+    [InlineData(961, true, false)]
+    [InlineData(1200, true, false)]
+    [InlineData(double.NaN, true, true)]
+    public void WhichReadingsVote(double pitch, bool slower, bool faster)
+        => Assert.Equal((slower, faster), (CwCheckReadings.CanHear(pitch, 9, 10), CwCheckReadings.CanHear(pitch, 5, 4)));
+
+    /// <remarks>
+    /// **READINGS THAT FELL BEHIND START AGAIN** (work instruction 606, HM-DEC-310): once the work has caught up and half a minute has gone by. The
+    /// letters in between print by the line of one half, no letter is lost or judged by a reading that did not hear it, and later ones are checked.
+    /// </remarks>
+    [Fact]
+    public void ReadingsThatFellBehindStartAgain()
+    {
+        using var hold = new ManualResetEventSlim();
+        var audio = Enumerable.Repeat(CallAt(Rate, "CQ CQ DE W1AW W1AW K"), 5).SelectMany(a => a).ToArray();
+        var free = PrintAt(audio, on: false, null, out _);
+        CwCheckReadings? checks = null;
+        double? stopped = null, back = null;
+
+        var letters = PrintAt(audio, on: true, c => (checks, c.InBackground, c.SlowForTests) = (c, true, hold.Wait), out var printer, during: at =>
+        {
+            if (stopped is null && checks!.Stopped is not null)
+            {
+                stopped = at;
+                Assert.True(checks.WillStartAgain);
+                hold.Set();
+            }
+
+            if (stopped is not null)
+            {
+                checks!.CatchUpForTests();
+                back ??= checks.Restarts > 0 ? at : null;
+            }
+        });
+
+        Assert.InRange(stopped!.Value, CwCheckReadings.GiveUpSeconds, CwCheckReadings.GiveUpSeconds + 1);
+        Assert.InRange(back!.Value - stopped.Value, 30, 30.1);
+        Assert.Equal(CwDimming.Checks, printer.Dimming);
+        Assert.Equal(1, checks!.Restarts);
+        Assert.Equal(free.Select(l => l.Letter.Pattern), letters.Select(l => l.Letter.Pattern));
+        Assert.All(letters, l => Assert.Equal((CwConfidence.High, null), (l.Letter.Confidence, l.Letter.DimmedBy)));
+
+        // Every letter sent from two seconds after the return was checked, and none before it.
+        Assert.Equal(letters.Count(l => l.Letter.At.TotalSeconds < back.Value + 2), printer.LettersUnchecked);
+        Assert.InRange(printer.LettersUnchecked, 20, letters.Count - 20);
+    }
+
+    /// <remarks>
+    /// **A SLOW COMPUTER DOES NOT CYCLE ALL EVENING**: the waits are half a minute, two minutes and eight, then the readings stay stopped. While the work
+    /// has not caught up they do not start whatever the wait.
+    /// </remarks>
+    [Fact]
+    public void TheyStartAgainThreeTimesAndNoMore()
+    {
+        const int Slow = 4000;
+        using var hold = new ManualResetEventSlim();
+        var checks = new CwCheckReadings(Slow, 0) { InBackground = true, SlowForTests = hold.Wait };
+
+        void Hear(double seconds)
+        {
+            for (var i = 0; i < seconds * Slow; i++)
+            {
+                checks.Push(0);
+            }
+        }
+
+        for (var i = 0; i < 3; i++)
+        {
+            hold.Reset();
+            Hear(11);
+            Assert.Equal(CwDimming.Behind, checks.Stopped);
+            Assert.True(checks.WillStartAgain);
+
+            // Not caught up: no wait is long enough.
+            Hear(600);
+            Assert.Equal(i, checks.Restarts);
+            hold.Set();
+            checks.CatchUpForTests();
+            Hear(0.01);
+            Assert.Null(checks.Stopped);
+            Assert.Equal(i + 1, checks.Restarts);
+        }
+
+        hold.Reset();
+        Hear(11);
+        hold.Set();
+        checks.CatchUpForTests();
+        Hear(3600);
+
+        Assert.Equal((CwDimming.Behind, 3, false), (checks.Stopped, checks.Restarts, checks.WillStartAgain));
+    }
+
+    /// <remarks>Each wait is counted from its own stop: under it the readings stay stopped, and at it they start.</remarks>
+    [Fact]
+    public void EachWaitIsLongerThanTheLast()
+    {
+        const int Slow = 4000;
+        using var hold = new ManualResetEventSlim();
+        var checks = new CwCheckReadings(Slow, 0) { InBackground = true, SlowForTests = hold.Wait };
+
+        foreach (var wait in new[] { 30, 120, 480 })
+        {
+            var before = checks.Restarts;
+            var pushed = 0;
+
+            hold.Reset();
+
+            while (checks.Stopped is null)
+            {
+                checks.Push(0);
+            }
+
+            hold.Set();
+            checks.CatchUpForTests();
+
+            while (checks.Stopped is not null && pushed < 1000 * Slow)
+            {
+                checks.Push(0);
+                pushed++;
+            }
+
+            // The sample after the whole wait is the first they hear again.
+            Assert.Equal((wait * Slow) + 1, pushed);
+            Assert.Equal(before + 1, checks.Restarts);
+        }
+    }
+
+    /// <remarks>A reading that threw would throw again: it stays stopped, and says it will.</remarks>
+    [Fact]
+    public void ReadingsThatFailedDoNotStartAgain()
+    {
+        const int Slow = 4000;
+        var checks = new CwCheckReadings(Slow, 0) { InBackground = true, SlowForTests = () => throw new InvalidOperationException() };
+
+        for (var i = 0; i < 100 * Slow; i++)
+        {
+            checks.Push(0);
+            checks.CatchUpForTests();
+        }
+
+        Assert.Equal((CwDimming.Failed, 0, false), (checks.Stopped, checks.Restarts, checks.WillStartAgain));
+    }
+
     /// <remarks>A prosign is backed where both its letters are, each at its own time, and not where either is missing.</remarks>
     [Fact]
     public void AProsignIsBackedByBothItsLetters()
@@ -174,7 +343,7 @@ public sealed class TheCheckReadingsTests(ITestOutputHelper output)
     public void ReadingsThatFailHoldNothingUp()
     {
         var audio = CallAt(Rate, "CQ CQ DE W1AW W1AW K");
-        var letters = PrintAt(audio, on: true, c => (c.InBackground, c.SlowForTests) = (true, () => throw new InvalidOperationException()), out var printer);
+        var letters = PrintAt(audio, on: true, c => (c.InBackground, c.SlowForTests) = (true, () => throw new InvalidOperationException()), out var printer, keepPace: true);
 
         Assert.Equal("CQCQDEW1AWW1AWK", string.Concat(letters.Select(l => MorseAlphabet.Lookup(l.Letter.Pattern))));
         Assert.Equal(CwDimming.ChecksFailed, printer.Dimming);
@@ -195,15 +364,16 @@ public sealed class TheCheckReadingsTests(ITestOutputHelper output)
             step.Push(audio.Samples[i]);
             apart.Push(audio.Samples[i]);
 
-            // About as fast as the background work can read, as live audio comes far slower than it.
+            // Live audio comes far slower than the background work reads it, so it is let catch up each second.
             if (i % audio.SampleRate == 0)
             {
-                Thread.Sleep(400);
+                apart.CatchUpForTests();
             }
         }
 
         letters.Finish();
         step.Finish();
+        apart.CatchUpForTests();
         apart.Finish();
 
         Assert.Null(apart.Stopped);
@@ -276,7 +446,7 @@ public sealed class TheCheckReadingsTests(ITestOutputHelper output)
     }
 
     /// <summary>Every letter the printer lets out, with the second of audio it was let out at.</summary>
-    internal static List<(CwCharacter Letter, double PrintedAt)> PrintAt(float[] samples, bool on, Action<CwCheckReadings>? set, out CwDeepPrinter printer, int rate = Rate)
+    internal static List<(CwCharacter Letter, double PrintedAt)> PrintAt(float[] samples, bool on, Action<CwCheckReadings>? set, out CwDeepPrinter printer, int rate = Rate, bool keepPace = false, Action<double>? during = null)
     {
         using var rule = on ? CwRules.Choose(CwRules.CheckReadings) : CwRules.Off(CwRules.CheckReadings);
         var learned = new CwLearnedReader(rate);
@@ -293,6 +463,16 @@ public sealed class TheCheckReadingsTests(ITestOutputHelper output)
         {
             learned.Push(samples[i]);
             printer.Push(samples[i]);
+
+            if (i % (rate / 100) == 0)
+            {
+                during?.Invoke(i / (double)rate);
+            }
+
+            if (keepPace && i % rate == 0)
+            {
+                printer.Checks!.CatchUpForTests();
+            }
 
             if (i % (rate / 100) == 0 || i == samples.Length - 1)
             {

@@ -5,10 +5,11 @@ Questions with owner and severity. `owner` is who must act next. Format in
 
 ---
 id: HM-OPEN-098
-status: open
+status: closed
 owner: claude
 raised: 2026-12-22
 severity: slows
+closed: 2026-12-23
 blocks: two tests on the engine line can fail on a busy PC, so a red line there may mean nothing
 refs: tests/Hamlet.RadioEngine.Tests/Cw/TheCheckReadingsTests.cs (ReadingsThatFailHoldNothingUp, InTheBackgroundTheyAnswerTheSame), docs/unit605-timing-tests.patch, HM-DEC-309, unit 605
 ---
@@ -19,6 +20,9 @@ They push half a minute of sound in a second or two and expect the background wo
 check readings said `check_readings_behind`, which is what they are meant to say. The repair makes the tests wait for the work.
 `docs/unit605-timing-tests.patch` holds it, **not compiled and not run**: the PC had no memory left to build. Apply it with
 `git apply --ignore-whitespace`, build, run the class, and delete the patch.
+
+**Closed by unit 606.** The patch was applied, with one method in place of the task it handed out, which the test analyzers refuse. The class passed three
+times running, 24 of 24, and the patch file is deleted.
 
 ---
 id: HM-OPEN-097

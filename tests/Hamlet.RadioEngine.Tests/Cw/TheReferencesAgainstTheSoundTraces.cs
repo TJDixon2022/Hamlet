@@ -53,32 +53,35 @@ public sealed class TheReferencesAgainstTheSoundTraces(ITestOutputHelper output)
         output.WriteLine($"DISPUTED {disputed} letters");
     }
 
-    // The references as the table recommends them: every row whose verdict is that the reference is wrong, and no other.
-    private static readonly Dictionary<string, string> Recommended = new(StringComparer.Ordinal)
+    // The six references work instruction 606 took from the table, each with what the board marked against before.
+    private static readonly Dictionary<string, string> Before = new(StringComparer.Ordinal)
     {
-        ["WX IN NETAGIT IUN TEMP E"] = "WX IN NETAGIT IAN TEMP E",
-        ["YRHEE MY SCOUT MASTER"] = "YRHEE MY SCOET T MASTER",
-        ["E E DAND ON 40M TONITE . EUR EE HARD TOO"] = "E E LAND ON 40M TONITE . EURO EE HARD TOO",
-        ["ET ON 40T S THESE DAYS . TNX FER ANOTHER FT"] = "ET ON 40M S THESE DAYS . TNX FER ANOTHER FT",
-        ["55N 55N VA VA BK BK"] = "RR UR 55N 55N VA VA BK BK T",
-        ["R 55N 55N VA VA BK BK TU RON VA ES 72 KM3STU"] = "R 55N 55N VA VA BK BK TU RON VA ES 72 KM3STU EE",
+        ["WX IN NETAGIT IAN TEMP E"] = "WX IN NETAGIT IUN TEMP E",
+        ["YRHEE MY SCOET T MASTER"] = "YRHEE MY SCOUT MASTER",
+        ["E E LAND ON 40M TONITE . EURO EE HARD TOO"] = "E E DAND ON 40M TONITE . EUR EE HARD TOO",
+        ["ET ON 40M S THESE DAYS . TNX FER ANOTHER FT"] = "ET ON 40T S THESE DAYS . TNX FER ANOTHER FT",
+        ["RR UR 55N 55N VA VA BK BK T"] = "55N 55N VA VA BK BK",
+        ["R 55N 55N VA VA BK BK TU RON VA ES 72 KM3STU EE"] = "R 55N 55N VA VA BK BK TU RON VA ES 72 KM3STU",
     };
 
-    /// <remarks>What the board scores as it stands, and what it would score with the recommended references. None is taken here.</remarks>
+    /// <remarks>
+    /// The same printed letters marked against the six references as they were and as they are, so what the correction is worth is never read as
+    /// better reading (work instruction 606).
+    /// </remarks>
     [Fact]
-    public void TheBoardIfTheyWereTaken()
+    public void TheBoardBeforeAndAfterTheSix()
     {
         var board = TheRecordingsScoreboardTests.Score(limits: false);
         var counted = board.Stretches.Where(s => s.Stretch.Confidence >= TheRecordingsScoreboardTests.Confidence.Medium).ToList();
         var taken = 0;
 
-        (int Right, int Of, int Wrong, int Spaces, int SpacesOf, int Added) Sum(bool recommended)
+        (int Right, int Of, int Wrong, int Spaces, int SpacesOf, int Added) Sum(bool before)
         {
             var sum = (0, 0, 0, 0, 0, 0);
 
             foreach (var s in counted)
             {
-                var reference = recommended && Recommended.TryGetValue(s.Stretch.Reference, out var better) ? better : s.Stretch.Reference;
+                var reference = before && Before.TryGetValue(s.Stretch.Reference, out var older) ? older : s.Stretch.Reference;
                 var invented = board.InventedBy[s.Stretch.Recording];
                 var spaces = TheRecordingsScoreboardTests.SpacesOf(s.PrintedText, reference);
 
@@ -92,14 +95,14 @@ public sealed class TheReferencesAgainstTheSoundTraces(ITestOutputHelper output)
             return sum;
         }
 
-        foreach (var recommended in new[] { false, true })
+        foreach (var before in new[] { true, false })
         {
-            var b = Sum(recommended);
+            var b = Sum(before);
 
-            output.WriteLine($"{(recommended ? "IF TAKEN" : "AS IT STANDS")}: score {b.Right - b.Wrong - board.Invented}, {b.Right} of {b.Of} right, {b.Wrong} wrong, {board.Invented} invented; spaces {b.Spaces} of {b.SpacesOf}, {b.Added} added");
+            output.WriteLine($"{(before ? "AS THEY WERE" : "AS THEY ARE")}: score {b.Right - b.Wrong - board.Invented}, {b.Right} of {b.Of} right, {b.Wrong} wrong, {board.Invented} invented; spaces {b.Spaces} of {b.SpacesOf}, {b.Added} added");
         }
 
-        Assert.Equal(Recommended.Count, taken);
+        Assert.Equal(Before.Count, taken);
     }
 
     private static string Mark(TheRecordingsScoreboardTests.LetterMark mark) => mark switch

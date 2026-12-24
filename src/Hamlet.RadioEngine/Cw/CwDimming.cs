@@ -17,10 +17,13 @@ public sealed record CwDimming(string Token, string Reason, string Sheet)
     /// <summary>The reason where the check readings did not keep up.</summary>
     public const string Behind = "check_readings_behind";
 
+    /// <summary>The reason where check readings that fell behind have caught up and started again (work instruction 606).</summary>
+    public const string CaughtUp = "check_readings_caught_up";
+
     /// <summary>The reason where the check readings failed.</summary>
     public const string Failed = "check_readings_failed";
 
-    /// <summary>A letter dims where the check readings do not have it too.</summary>
+    /// <summary>A letter dims where the check readings that can hear its pitch do not have it too.</summary>
     public static readonly CwDimming Checks = new(Unbacked, "check_readings_on", "where the same sound read at 0.90 and 1.25 times the speed does not give the same letter");
 
     /// <summary>A letter dims under one half because the check readings are switched off.</summary>

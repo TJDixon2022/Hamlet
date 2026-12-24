@@ -8,6 +8,7 @@ Each rule carries its ruling. The ruling whole, with its reasons and what was re
 
 - DeepCW reads every letter the terminal prints. The learned reader hears the same audio, names the prosigns, and prints instead under a CW pitch of 450 Hz. The quiet rule and the prosign join are in `DEEPCW_SPEC.md`. (HM-DEC-308)
 - A letter DeepCW prints is dimmed where its check readings do not have it. The reading changes no letter, drops none and moves none. (HM-DEC-309)
+- Only a check reading that can hear a letter's pitch votes on it. Readings that fell behind start again, three times at most, and the operator is told once. (HM-DEC-310)
 - Where the check readings do not apply, a letter is dimmed under a probability of one half. (HM-DEC-305)
 - The learned reader ships on. The sequence reader stays behind the switch, off, and its tests turn it on with `CwRules.Off`. (HM-DEC-304)
 - The panel shows the net's own pitch and light, and its letter rate is marked not proved. The learned net has heard no recording: it is trained on made keying only. (HM-DEC-303)

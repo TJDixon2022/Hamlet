@@ -2,13 +2,15 @@ namespace Hamlet.RadioEngine.Cw;
 
 /// <summary>
 /// **WHICH LETTERS TO DOUBT** (work instruction 605, HM-DEC-309): the same sound read twice more by the same net, played 0.90 and 1.25 times
-/// as fast, as <c>DEEPCW_SPEC.md</c> section 5 has it. A letter is backed where both readings have it too, within <see cref="NearSeconds"/>.
+/// as fast, as <c>DEEPCW_SPEC.md</c> section 5 has it. A letter is backed where every reading that can hear its pitch has it too, within
+/// <see cref="NearSeconds"/> (work instruction 606, HM-DEC-310).
 /// </summary>
 /// <remarks>
 /// <para>They print nothing and change nothing printed: they answer one question about a letter already decided on.</para>
 /// <para>**IN STEP, OR ON THEIR OWN WORK.** In step, each sample is read as it is pushed, so the same audio gives the same answers.
 /// With <see cref="InBackground"/> set, as the app sets it, the pushing thread only copies samples and thread-pool work reads them,
 /// so a slow computer costs the answers and never the letters.</para>
+/// <para>**FALLEN BEHIND, THEY START AGAIN** (HM-DEC-310) once the work has caught up and a wait has passed, three times at most.</para>
 /// <para>One thread pushes, asks and finishes.</para>
 /// </remarks>
 internal sealed class CwCheckReadings
@@ -22,6 +24,13 @@ internal sealed class CwCheckReadings
     /// <summary>The audio waiting to be read past which the readings are given up: they will not catch up.</summary>
     internal const double GiveUpSeconds = 10;
 
+    // A letter that began sooner than this after a new start may have been cut by it, so nobody asks about it: the net's own first look is two seconds.
+    private const double SettleSeconds = 2;
+
+    // How long after each stop the readings may start again, in seconds of audio: a build or a virus scan passes in one of these, and a
+    // computer that is simply too slow has stopped three times and stays stopped within a quarter of an hour.
+    private static readonly double[] WaitsSeconds = [30, 120, 480];
+
     private const double BatchSeconds = 0.25;
     private const double KeptSeconds = 60;
 
@@ -29,10 +38,15 @@ internal sealed class CwCheckReadings
     private static readonly TimeSpan LastWait = TimeSpan.FromSeconds(1);
 
     private readonly int _sampleRate;
-    private readonly Reading[] _readings;
+    private readonly double _originSeconds;
     private readonly float[] _batch;
     private readonly object _gate = new();
+    private Reading[] _readings;
     private int _batched;
+    private long _heard;
+    private long _stoppedAt;
+    private double _answersFrom = double.NegativeInfinity;
+    private int _restarts;
     private long _owed;
     private Task _work = Task.CompletedTask;
     private volatile bool _background;
@@ -44,7 +58,8 @@ internal sealed class CwCheckReadings
     public CwCheckReadings(int sampleRate, double originSeconds)
     {
         _sampleRate = sampleRate;
-        _readings = [new Reading(sampleRate, originSeconds, 9, 10), new Reading(sampleRate, originSeconds, 5, 4)];
+        _originSeconds = originSeconds;
+        _readings = Fresh(originSeconds);
         _batch = new float[Math.Max(1, (int)(BatchSeconds * sampleRate))];
     }
 
@@ -55,17 +70,38 @@ internal sealed class CwCheckReadings
         set => _background |= value;
     }
 
-    /// <summary>Why the readings were given up, a stable token for the record, or null while they run.</summary>
+    /// <summary>Why the readings are stopped, a stable token for the record, or null while they run.</summary>
     public string? Stopped => _stopped;
+
+    /// <summary>How many times they have fallen behind and started again.</summary>
+    public int Restarts => Volatile.Read(ref _restarts);
+
+    /// <summary>Whether they are stopped now and will start again once the work has caught up.</summary>
+    public bool WillStartAgain => _stopped == CwDimming.Behind && Restarts < WaitsSeconds.Length;
 
     /// <summary>Run on the background work before each batch: for the tests.</summary>
     internal Action? SlowForTests { get; set; }
+
+    /// <summary>Wait for the background work handed over so far: for the tests, which push audio far faster than a radio does.</summary>
+    internal void CatchUpForTests() => _work.Wait();
+
+    /// <summary>Whether a reading at a speed hears a letter: its pitch moves with the speed, and DeepCW hears nothing outside its own band.</summary>
+    /// <param name="pitchHz">The letter's pitch as DeepCW measured it over the letter itself; every reading hears one with none.</param>
+    /// <param name="times">The speed, its upper number.</param>
+    /// <param name="over">The speed, its lower number.</param>
+    /// <returns>Whether its answer counts; at least one of the two always does.</returns>
+    internal static bool CanHear(double pitchHz, int times, int over)
+        => double.IsNaN(pitchHz) || (pitchHz * times >= CwDeepReader.LowestHz * over && pitchHz * times <= CwDeepReader.HighestHz * over);
 
     /// <summary>Hear one sample, as it arrives.</summary>
     /// <param name="sample">The sample.</param>
     public void Push(float sample)
     {
-        if (_stopped is not null)
+        var idle = _stopped is not null && !StartedAgain();
+
+        _heard++;
+
+        if (idle)
         {
             return;
         }
@@ -88,18 +124,28 @@ internal sealed class CwCheckReadings
         }
     }
 
-    /// <summary>Whether both check readings have this letter, or null while they cannot say yet.</summary>
+    /// <summary>Whether an answer about this letter is still coming: not while the readings are stopped, nor for one sent before they last started.</summary>
+    /// <param name="letter">The letter.</param>
+    /// <returns>Whether it is worth waiting for.</returns>
+    public bool WillAnswer(CwDeepLetter letter) => _stopped is null && letter.Seconds >= _answersFrom;
+
+    /// <summary>Whether every check reading that can hear this letter has it, or null while they cannot say.</summary>
     /// <param name="letter">The letter; a joined prosign is backed where both its letters are.</param>
     /// <returns>The answer.</returns>
     public bool? Backed(CwDeepLetter letter)
     {
+        if (letter.Seconds < _answersFrom)
+        {
+            return null;
+        }
+
         lock (_gate)
         {
             bool? all = true;
 
             foreach (var (text, seconds) in letter.Of ?? [(letter.Text, letter.Seconds)])
             {
-                foreach (var reading in _readings)
+                foreach (var reading in _readings.Where(r => r.Hears(letter.PitchHz)))
                 {
                     if (reading.Letters.Exists(l => l.Text == text && Math.Abs(l.Seconds - seconds) <= NearSeconds))
                     {
@@ -145,7 +191,30 @@ internal sealed class CwCheckReadings
         }
     }
 
-    // Copies what was heard to the background work; gives up where too much already waits.
+    // Both readings from nothing, hearing their first sample at this second.
+    private Reading[] Fresh(double fromSeconds) => [new Reading(_sampleRate, fromSeconds, 9, 10), new Reading(_sampleRate, fromSeconds, 5, 4)];
+
+    // Whether readings that fell behind start again with the sample now arriving: caught up, the wait over, and starts left.
+    private bool StartedAgain()
+    {
+        if (!WillStartAgain || _heard - _stoppedAt < WaitsSeconds[_restarts] * _sampleRate || !_work.IsCompleted)
+        {
+            return false;
+        }
+
+        var now = _originSeconds + (_heard / (double)_sampleRate);
+
+        Interlocked.Increment(ref _restarts);
+        _owed = 0;
+        _batched = 0;
+        _answersFrom = now + SettleSeconds;
+        _readings = Fresh(now);
+        _stopped = null;
+
+        return true;
+    }
+
+    // Copies what was heard to the background work; stops where too much already waits.
     private void Hand(bool finish)
     {
         var samples = _batch.AsSpan(0, _batched).ToArray();
@@ -155,6 +224,7 @@ internal sealed class CwCheckReadings
         if (Interlocked.Add(ref _owed, samples.Length) > GiveUpSeconds * _sampleRate)
         {
             _stopped ??= CwDimming.Behind;
+            _stoppedAt = _heard;
             return;
         }
 
@@ -194,6 +264,8 @@ internal sealed class CwCheckReadings
         public List<(string Text, double Seconds)> Letters { get; } = [];
 
         public double FinalToSeconds { get; private set; } = double.NegativeInfinity;
+
+        public bool Hears(double pitchHz) => CanHear(pitchHz, times, over);
 
         public void Push(float sample)
         {

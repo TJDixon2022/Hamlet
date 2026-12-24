@@ -1,7 +1,7 @@
 # The references against the sound
 
 Work instruction 605, task 4. Every letter DeepCW prints on a medium-or-better hand stretch that its reference lacks or contradicts, after
-`H RD` was corrected to `HARD`: 30 letters. **None of these references is changed.** W1AW's `cw-2026-10-06-212015` is a machine and is not
+`H RD` was corrected to `HARD`: 30 letters. **None of these references was changed by unit 605; unit 606 took the six rows at the end.** W1AW's `cw-2026-10-06-212015` is a machine and is not
 here. The reader said only where to look; the marks are the tone's own level at the sender's pitch every 5 ms, against a line halfway between
 key up and key down (`TheReferencesAgainstTheSoundTraces`). A mark is `+ms`, a gap `-ms`. The second is where the letter's first mark starts.
 

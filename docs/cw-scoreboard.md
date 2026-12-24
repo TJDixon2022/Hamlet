@@ -409,6 +409,7 @@ guard: the random carrier prints at 20 of 20 seeds, reported and not a condition
 | 604 ruled | 2026-12-22 | 327 of 353 | 17 | 13 | **297** | 11 | 87 of 110, 7 added | *DeepCW on - shipped*: the owner's ruling of 2026-12-22, HM-DEC-308; a published net, DeepCW, is what Hamlet reads with, and the board is held at the figures it reads, KM3STU 64 of 65; the first recording reads all 27, `FER C HAT<BT> BEST 7V 73 <SK> KC4ZGP DEWA`; the random carrier reported. Wrong and invented rise with it, from 13 and 3. Under the learned reader, now behind the switch, 286 |
 | 605 task 3 | 2026-12-22 | 327 of 353 | 17 | 13 | **297** | 11 | 87 of 110, 7 added | *check readings on* (HM-DEC-309): nothing printed moves; dimmed 3 wrong and 0 right, from none of either, and 1 of the 11 in silences |
 | 605 task 4 | 2026-12-22 | 329 of 354 | 16 | 13 | **300** | 11 | 87 of 109, 7 added | *a reference corrected, not Hamlet*: `H RD` to `HARD` on `221745`. The dimmed `A` it lacked is now right, so dimmed 2 wrong and 1 right. With the 13 rows of `docs\unit605-references.md` taken it would read 320; none is |
+| 606 task 2 | 2026-12-23 | 343 of 363 | 10 | 13 | **320** | 11 | 92 of 114, 6 added | *six references corrected: fairer marking, not better reading*. The same printed letters score 300 against the references as they were: 329 of 354, 16 wrong, 87 of 109 spaces, 7 added. Which check readings vote changed too (HM-DEC-310); no letter, space or dimming moves on the board |
 
 ### The dimming line (work instruction 600, HM-DEC-305)
 

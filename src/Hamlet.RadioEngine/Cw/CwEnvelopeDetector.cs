@@ -348,6 +348,12 @@ public sealed class CwEnvelopeDetector
     /// <summary>Letters DeepCW printed by the old line because the check readings had no answer in time, since it was last built.</summary>
     public long LettersUnchecked => _deep?.LettersUnchecked ?? 0;
 
+    /// <summary>How many times the check readings have fallen behind and started again since DeepCW was last built (work instruction 606).</summary>
+    public int CheckRestarts => Checks?.Restarts ?? 0;
+
+    /// <summary>Whether the check readings are stopped now and will start again once the work has caught up.</summary>
+    public bool ChecksWillStartAgain => Checks?.WillStartAgain ?? false;
+
     /// <summary>The check readings, for a test; null where they do not run.</summary>
     internal CwCheckReadings? Checks => _deep?.Checks;
 

@@ -144,7 +144,7 @@ public sealed class DecisionLogOrderTests
             .ToList();
 
         Assert.True(entries.Count >= 262, $"only {entries.Count} full entries were found");
-        Assert.Empty(entries.Where(id => !rows.Contains(id)));
+        Assert.DoesNotContain(entries, id => !rows.Contains(id));
         Assert.Empty(Rows("CLAUDE.md"));
     }
 

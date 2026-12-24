@@ -263,8 +263,8 @@ public sealed class TheDeepReaderTests
     private static string Text(IEnumerable<string> letters)
         => string.Join(' ', string.Concat(letters).Split(' ', StringSplitOptions.RemoveEmptyEntries));
 
-    // A call at 18 words a minute and 650 Hz over quiet noise, with a second before it and two after.
-    internal static float[] Call(int rate, string text = "CQ CQ DE W1AW W1AW K")
+    // A call at 18 words a minute, at 650 Hz over quiet noise where no other is given, with a second before it and two after.
+    internal static float[] Call(int rate, string text = "CQ CQ DE W1AW W1AW K", double pitchHz = 650, double noise = 0.004)
     {
         const double Dit = 1.2 / 18;
         var random = new Random(604);
@@ -280,7 +280,7 @@ public sealed class TheDeepReaderTests
             {
                 var shape = down ? Math.Min(1, Math.Min(i, count - i) / edge) : 0;
 
-                samples.Add((float)(0.3 * shape * Math.Sin(2 * Math.PI * 650 * samples.Count / rate)));
+                samples.Add((float)(0.3 * shape * Math.Sin(2 * Math.PI * pitchHz * samples.Count / rate)));
             }
         }
 
@@ -303,6 +303,6 @@ public sealed class TheDeepReaderTests
 
         samples.AddRange(new float[2 * rate]);
 
-        return samples.Select(s => s + (float)(0.004 * (random.NextDouble() - 0.5))).ToArray();
+        return samples.Select(s => s + (float)(noise * (random.NextDouble() - 0.5))).ToArray();
     }
 }

@@ -55,6 +55,13 @@ internal sealed class CwDeepReader
     private const int HopLength = 48;
     private const int FirstBin = 32;
     private const double HzPerBin = NetRate / (double)FftLength;
+
+    /// <summary>The lowest pitch the net is shown.</summary>
+    internal const double LowestHz = FirstBin * HzPerBin;
+
+    /// <summary>The highest pitch the net is shown.</summary>
+    internal const double HighestHz = (FirstBin + BinCount - 1) * HzPerBin;
+
     private const int SamplesPerFrame = 96;
     private const double FramesPerSecond = NetRate / (double)SamplesPerFrame;
     private const int WindowSamples = 12 * NetRate;

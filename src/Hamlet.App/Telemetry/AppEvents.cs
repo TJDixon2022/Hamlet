@@ -1906,24 +1906,33 @@ public static class AppEvents
             });
 
     /// <summary>
-    /// The check readings had no answer in time for a letter, or were given up, so letters dim by the old line (work instruction 605, §8.1).
+    /// The check readings had no answer in time for a letter or stopped, so letters dim by the old line, or they have caught up and started
+    /// again (work instructions 605 and 606, §8.1).
     /// </summary>
     /// <param name="telemetry">Sink, or null.</param>
     /// <param name="reason">Why, a stable token.</param>
     /// <param name="lettersUnchecked">Letters printed without an answer so far.</param>
     /// <param name="dimming">What dims a letter now.</param>
-    public static void CwCheckReadingsMissed(ITelemetry? telemetry, string reason, long lettersUnchecked, CwDimming dimming)
+    /// <param name="restarts">How many times they have started again.</param>
+    /// <param name="willStartAgain">Whether they are stopped and will start again once caught up.</param>
+    public static void CwCheckReadings(ITelemetry? telemetry, string reason, long lettersUnchecked, CwDimming dimming, int restarts, bool willStartAgain)
         => telemetry?.Write(
             TelemetryCategory.Cw,
             "cw_check_readings",
             new Dictionary<string, object?>
             {
-                ["outcome"] = "degraded",
+                ["outcome"] = reason == CwDimming.CaughtUp ? "proceeded" : "degraded",
                 ["reason"] = reason,
-                ["determinedBy"] = new Dictionary<string, object?> { ["lettersUnchecked"] = lettersUnchecked, ["stillReading"] = dimming == CwDimming.Checks },
+                ["determinedBy"] = new Dictionary<string, object?>
+                {
+                    ["lettersUnchecked"] = lettersUnchecked,
+                    ["stillReading"] = dimming == CwDimming.Checks,
+                    ["restarts"] = restarts,
+                    ["willStartAgain"] = willStartAgain,
+                },
                 ["dimming"] = dimming.Token,
             },
-            TelemetryLevel.Warn);
+            reason == CwDimming.CaughtUp ? TelemetryLevel.Info : TelemetryLevel.Warn);
 
     /// <summary>
     /// The operator kept a recording of what the decoder was hearing

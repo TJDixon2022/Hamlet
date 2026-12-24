@@ -233,7 +233,7 @@ public sealed class CallsignPrivacyTests : IDisposable
                 9, "reading", "w1aw-2026-10-07-205900"));
 
         // The check readings falling behind (work instruction 605): a reason and a count.
-        AppEvents.CwCheckReadingsMissed(telemetry, Hamlet.RadioEngine.Cw.CwDimming.Behind, 3, Hamlet.RadioEngine.Cw.CwDimming.ChecksBehind);
+        AppEvents.CwCheckReadings(telemetry, Hamlet.RadioEngine.Cw.CwDimming.Behind, 3, Hamlet.RadioEngine.Cw.CwDimming.ChecksBehind, 1, true);
 
         AppEvents.AudioCaptured(telemetry, 30, 7_030_000, worked: true);
         AppEvents.AudioCaptured(telemetry, 0, 7_030_000, worked: false);

@@ -97,14 +97,67 @@ public sealed class TheRecordNamesTheReaderTests
     {
         var rows = new Rows();
 
-        Assert.Null(MainWindowViewModel.ChecksMissed(Checked(true, 600)));
-        Assert.Null(MainWindowViewModel.ChecksMissed(Checked(false, 600)));
+        Assert.Null(Look(new CwChecksWatch(), Checked(true, 600)));
+        Assert.Null(Look(new CwChecksWatch(), Checked(false, 600)));
 
-        AppEvents.CwCheckReadingsMissed(rows, CwDimming.Behind, 7, CwDimming.ChecksBehind);
+        AppEvents.CwCheckReadings(rows, CwDimming.Behind, 7, CwDimming.ChecksBehind, 1, true);
 
         Assert.Equal(("degraded", "check_readings_behind", "probability_under_half"), (rows.Data!["outcome"], rows.Data["reason"], rows.Data["dimming"]));
         Assert.Equal(TelemetryLevel.Warn, rows.Level);
+
+        var why = Assert.IsType<Dictionary<string, object?>>(rows.Data["determinedBy"]);
+
+        Assert.Equal((7L, false, 1, true), (why["lettersUnchecked"], why["stillReading"], why["restarts"], why["willStartAgain"]));
     }
+
+    /// <remarks>And their return is news of its own, with a reason of its own, and no warning (work instruction 606).</remarks>
+    [Fact]
+    public void ComingBackHasAReason()
+    {
+        var rows = new Rows();
+
+        AppEvents.CwCheckReadings(rows, CwDimming.CaughtUp, 7, CwDimming.Checks, 1, false);
+
+        Assert.Equal(("proceeded", "check_readings_caught_up", "check_readings"), (rows.Data!["outcome"], rows.Data["reason"], rows.Data["dimming"]));
+        Assert.Equal(TelemetryLevel.Info, rows.Level);
+    }
+
+    /// <remarks>Every stop and every return is recorded once, and the operator is told of the first stop and of no other (work instruction 606).</remarks>
+    [Fact]
+    public void EveryStopAndReturnIsRecordedAndHeIsToldOnce()
+    {
+        var watch = new CwChecksWatch();
+        var evening = new object();
+
+        Assert.Null(watch.Look(evening, CwDimming.Checks, 0));
+        Assert.Equal(new CwChecksWatch.Change("check_readings_behind", true), watch.Look(evening, CwDimming.ChecksBehind, 0));
+        Assert.Null(watch.Look(evening, CwDimming.ChecksBehind, 4));
+
+        // The dial went where DeepCW does not read: neither a stop nor a return.
+        Assert.Null(watch.Look(evening, CwDimming.NotDeepCw, 4));
+        Assert.Equal(new CwChecksWatch.Change("check_readings_caught_up", false), watch.Look(evening, CwDimming.Checks, 9));
+        Assert.Null(watch.Look(evening, CwDimming.Checks, 9));
+        Assert.Equal(new CwChecksWatch.Change("check_readings_behind", false), watch.Look(evening, CwDimming.ChecksBehind, 9));
+
+        // Another listening session starts from nothing.
+        Assert.Equal(new CwChecksWatch.Change("check_readings_behind", true), watch.Look(new object(), CwDimming.ChecksBehind, 0));
+    }
+
+    /// <remarks>Letters that went without an answer while the readings ran are recorded once and not told; a failure is recorded with its own reason.</remarks>
+    [Fact]
+    public void ALateAnswerAndAFailureAreRecordedAndNotTold()
+    {
+        var late = new CwChecksWatch();
+        var broken = new CwChecksWatch();
+
+        Assert.Equal(new CwChecksWatch.Change("check_readings_behind", false), late.Look(this, CwDimming.Checks, 1));
+        Assert.Null(late.Look(this, CwDimming.Checks, 2));
+        Assert.Equal(new CwChecksWatch.Change("check_readings_failed", false), broken.Look(this, CwDimming.ChecksFailed, 0));
+        Assert.Null(broken.Look(this, CwDimming.ChecksFailed, 3));
+    }
+
+    private static CwChecksWatch.Change? Look(CwChecksWatch watch, CwEnvelopeDetector detector)
+        => watch.Look(detector, detector.DimmingInForce, detector.LettersUnchecked);
 
     private static CwEnvelopeDetector Checked(bool checks, double pitch)
     {

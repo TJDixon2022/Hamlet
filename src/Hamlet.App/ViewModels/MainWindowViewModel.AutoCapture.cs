@@ -103,6 +103,8 @@ public sealed partial class MainWindowViewModel
         AutoCaptureTip = string.Empty;
     }
 
+    private readonly CwChecksWatch _checksWatch = new();
+
     /// <summary>Once a second, from the decode tick: what the app knows, handed to the automatic capture.</summary>
     private void TickAutoCapture()
     {
@@ -148,11 +150,15 @@ public sealed partial class MainWindowViewModel
         AutoCaptureLine = auto.Line;
         AutoCaptureTip = auto.Tip;
 
-        // **THE CHECK READINGS FALLING BEHIND IS SAID ONCE** a listening session (work instruction 605).
-        if (_envelope is { } listening && !ReferenceEquals(listening, _checksMissedToldFor) && ChecksMissed(listening) is { } missed)
+        // **THE CHECK READINGS STOPPING AND COMING BACK** is recorded each time, and the operator is told once (work instruction 606).
+        if (_envelope is { } listening && _checksWatch.Look(listening, listening.DimmingInForce, listening.LettersUnchecked) is { } change)
         {
-            _checksMissedToldFor = listening;
-            AppEvents.CwCheckReadingsMissed(_telemetry, missed, listening.LettersUnchecked, listening.DimmingInForce);
+            AppEvents.CwCheckReadings(_telemetry, change.Reason, listening.LettersUnchecked, listening.DimmingInForce, listening.CheckRestarts, listening.ChecksWillStartAgain);
+
+            if (change.TellTheOperator)
+            {
+                Narrate(CwChecksWatch.FellBehindWords);
+            }
         }
 
         // **AND THE TELEMETRY SAYS WHAT IS HAPPENING, EVERY TEN SECONDS** (task 3).

@@ -19,6 +19,7 @@ nothing checked it. `DecisionLogOrderTests` checks it now.
 
 | Date | Decision | Why | Ref |
 |---|---|---|---|
+| 2026-12-23 | **Only a check reading that can hear a letter votes on it, and readings that fell behind start again** (work instruction 606). A reading moves the pitch with the speed and DeepCW hears 400 to 1200 Hz, so 0.90 votes from 444 Hz up and 1.25 up to 960 Hz; a letter is backed where every reading that votes has it. Readings that fell behind start afresh once caught up and after a wait of 30 s, 2 min and 8 min, three times at most; the record names the stop and the return, and the operator is told once. Supersedes HM-DEC-309 where it asked both readings of every letter and where it gave them up for good, and nothing else. | At 420 or 1000 Hz a call that read right was dimmed whole, and one busy minute cost the checking for the rest of an evening. | HM-DEC-310 |
 | 2026-12-22 | **A letter DeepCW prints is dimmed where its check readings do not have it**, superseding HM-DEC-305's line of one half for letters DeepCW prints and nothing else. The same network reads the sound again at 0.90 and 1.25 times the speed; a letter both have within 0.2 s is backed. The planner put the rule to Tim with its figures and told him that starting the unit is his yes. Dimmed, wrong and right: the twelve-plus-three 3 and 0, 2 and 1 once `H RD` was corrected to `HARD`; Ken 8 and 3; Bryan 4 and 0; W1AW 1 and 0. No letter or space moves; 0.24 s a second of audio; letters print about half a second later. Ordered by work instruction 605. | DeepCW is sure of itself when it is wrong. | HM-DEC-309 |
 | 2026-12-22 | **DeepCW is Hamlet's CW reader**, superseding HM-DEC-304 on which reader is on and nothing else. Every letter printed is read by DeepCW, a published network by `e04`, MIT; the learned reader stays behind `CwRules.DeepCw` and still names the prosigns and feeds the panel's pitch, speed and light, and prints under a CW pitch of 450 Hz. Asked whether to make it the reader, Tim answered "Yes. Build it." The twelve-plus-three 297 from 286, spaces 87 of 110 from 70, W1AW 2133 from 2128, the first recording whole, the fist bank 5606 from 5289, loud noise silent; but wrong 17 from 13, invented 13 from 3, and the made hands of the wild bank 3130 from 3271. 0.14 s a second of audio. The quiet rule and the prosign join are the planner's. Ordered by work instruction 604. | It read more of the real recordings than the reader before it. | HM-DEC-308 |
 | 2026-12-21 | **A unit is unattended once it is started.** Tim, 2026-12-21: "these all need to be unattended. We've moved to an unattended process. Don't make anything that I have to download or start or click OK once the work unit is started." No unit asks him to download, start or approve anything while it runs; a step that would is not run, goes in section 4 of `output.md`, and the rest carries on. | Nobody is watching. | HM-DEC-307 |
@@ -329,6 +330,29 @@ nothing checked it. `DecisionLogOrderTests` checks it now.
 
 Rulings, newest first. A ruling is never edited — a later decision supersedes
 it by id. Index in `CLAUDE.md` §1.
+
+---
+id: HM-DEC-310
+date: 2026-12-23
+supersedes: HM-DEC-309 (both readings asked of every letter, and readings given up for good; nothing else)
+refs: work instruction 606, HM-DEC-309, HM-DEC-305, HM-DEC-260, src/Hamlet.RadioEngine/Cw/CwCheckReadings.cs, src/Hamlet.RadioEngine/Cw/CwDeepPrinter.cs, src/Hamlet.App/ViewModels/CwChecksWatch.cs, src/Hamlet.RadioEngine/Cw/Model/DEEPCW_SPEC.md, tests/Hamlet.RadioEngine.Tests/Cw/TheCheckReadingsTests.cs
+---
+
+**HM-DEC-310 - Only a check reading that can hear a letter votes on it, and readings that fell behind start again.**
+
+**Which readings vote.** A check reading moves the pitch with the speed, and DeepCW hears nothing outside 400 to 1200 Hz. The 0.90 reading votes on a letter from 444 Hz up and the 1.25 reading up to 960 Hz, so at least one always votes. A letter is backed where every reading that votes has it. The pitch is the letter's own, which DeepCW measures over the letter's sound; a joined prosign goes by its first letter's.
+
+**What was measured.** A made call 11 dB over the noise at 420, 600 and 1000 Hz reads right with nothing dimmed. Before, all 15 of its letters were dimmed at 1000 Hz and most of them at 420. On the twelve-plus-three, on W1AW and on Ken and Bryan no letter's dimming changes, because every station there sits between 490 and 800 Hz.
+
+**Starting again.** Readings that fell behind start afresh once their work has caught up and a wait has passed: 30 s after the first stop, 2 minutes after the second, 8 after the third. After a fourth stop they stay stopped until DeepCW is next built. Letters sent while they are stopped, and in the first two seconds after a start, print by the line of one half (HM-DEC-305). Readings that failed do not start again, since they would fail again.
+
+**The record.** `cw_check_readings` says `check_readings_behind` for each stop and `check_readings_caught_up` for each return, with how many times they have started again and whether they will. The operator is told of the first stop in a listening session, in the story line, and of no other.
+
+*Rejected:* starting again the moment the work catches up, because a slow computer would cycle all evening. No limit, for the same reason.
+
+The three waits, the limit and the two seconds are the author's (HM-DEC-260). The voting rule is the planner's, in the spec.
+
+Recorded by work instruction 606, with this unit's figures.
 
 ---
 id: HM-DEC-309

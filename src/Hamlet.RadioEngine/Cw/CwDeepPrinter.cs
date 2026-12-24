@@ -86,12 +86,10 @@ internal sealed class CwDeepPrinter(int sampleRate, double originSeconds)
         {
             var backed = next.Letter.IsSpace ? null : _checks?.Backed(next.Letter);
 
-            if (_checks is { Stopped: null } && !next.Letter.IsSpace && backed is null)
+            if (backed is null && !final && !next.Letter.IsSpace && _checks?.WillAnswer(next.Letter) == true
+                && _heard - next.Since < CwCheckReadings.LongestWaitSeconds * sampleRate)
             {
-                if (!final && _heard - next.Since < CwCheckReadings.LongestWaitSeconds * sampleRate)
-                {
-                    break;
-                }
+                break;
             }
 
             if (_checks is not null && !next.Letter.IsSpace && backed is null)

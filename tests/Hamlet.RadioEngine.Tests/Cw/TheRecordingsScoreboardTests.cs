@@ -62,7 +62,10 @@ public sealed class TheRecordingsScoreboardTests
     /// <summary>The first recording's text, a hard limit.</summary>
     internal const string FirstRecording = "FER C HAT<BT> BEST 7V 73 <SK> KC4ZGP DEWA";
 
-    /// <summary>Work instruction 534's section 8, as written.</summary>
+    /// <summary>
+    /// Work instruction 534's section 8, with what was corrected since. Six references were corrected against the sound in work instruction 606,
+    /// as <c>docs/unit605-references.md</c> recommends them: fairer marking and not better reading. The elements beside them are the web session's.
+    /// </summary>
     internal static readonly Stretch[] Stretches =
     [
         new("cw-2026-10-02-200157", 662.8, 0, 30, FirstRecording, Confidence.Verified, 140, 110, 560,
@@ -72,7 +75,7 @@ public sealed class TheRecordingsScoreboardTests
             "--- [615] .-- [250] .- [325] . [590] .. [160] .. [190] . [335] ..- [355] .-. [525] -.. [815] ..- [815] .- [450] --. [385] -. [1045] . [335] ... [715]"),
         new("cw-2026-10-03-144020", 499.5, 0, 12.5, "ES OK ON PA <BT>", Confidence.Medium, 145, 130, 600,
             ". [335] ... [1010] --- [410] -.- [1070] --- [270] -. [960] .--. [330] .- [1005] -...- [1200]"),
-        new("cw-2026-10-03-144020", 599.9, 9.5, 30, "WX IN NETAGIT IUN TEMP E", Confidence.Medium, 145, 130, 600,
+        new("cw-2026-10-03-144020", 599.9, 9.5, 30, "WX IN NETAGIT IAN TEMP E", Confidence.Medium, 145, 130, 600,
             ".-- [300] -..- [880] .. [290] -. [990] -. [490] . [390] - [200] .- [455] --. [350] .. [420] - [1015] .. [420] ..- [250] -. [910] - [485] . [510] -- [185] .--. [1120] ."),
         new("cw-2026-10-03-144045", 599.9, 0, 30, "N TEMP 57 57<BT> BTU BOB DE KG8V K", Confidence.High, 145, 130, 800,
             "-. [910] - [485] . [510] -- [185] .--. [1120] ..... [570] --... [1075] ..... [450] --... [710] -...- [1155] -... [415] - [270] ..- [940] -... [335] --- [290] -... [1015] -.. [255] . [635] -.- [395] --. [535] ---.. [340] ...- [1120] -.- [2405]"),
@@ -84,12 +87,12 @@ public sealed class TheRecordingsScoreboardTests
             ". [205] -. [220] ..-. [155] -... [450] .-- [190] .... [180] . [195] -. [210] .. [160] .--.- [130] ... [370] .- [175] --. [125] . [255] .---- [140] ..--- [225] .. [265] .-.. [130] . [155] .- [110] .-. [195] . [185] -.. [1355] -.-. [145] .-- [440] ..- [195] ... [155] .. [130] -. [185] --. [190] .- [620] ...- [650]"),
         new("cw-2026-10-03-221548", 597.7, 0, 18.5, "2 I LEARNED CW USING A V BPLX Z EPS", Confidence.Low, 110, 100, 340,
             "[140] ..--- [225] .. [265] .-.. [130] . [150] .- [110] .-. [195] . [185] -.. [1355] -.-. [145] .-- [440] ..- [195] ... [155] .. [130] -. [185] --. [190] .- [620] ...- [655] -... [185] .--. [150] .-.. [180] -..- [695] --.. [490] . [230] .--. [180] ... [640]"),
-        new("cw-2026-10-03-221548", 498.0, 18, 30, "YRHEE MY SCOUT MASTER", Confidence.Medium, 110, 100, 340,
+        new("cw-2026-10-03-221548", 498.0, 18, 30, "YRHEE MY SCOET T MASTER", Confidence.Medium, 110, 100, 340,
             "-.-- [135] .-. [270] .... [200] . [185] . [660] -- [170] -.-- [280] ... [220] -.-. [160] --- [145] . [125] - [450] - [385] -- [105] .- [165] ... [185] - [150] . [170] .-. [1345]"),
         // HARD corrected (work instruction 605): between the H and the R the sound holds a dit of 80 ms and a dah of 180 ms.
-        new("cw-2026-10-03-221745", 501.7, 0, 28, "E E DAND ON 40M TONITE . EUR EE HARD TOO", Confidence.Medium, 150, 125, 330,
+        new("cw-2026-10-03-221745", 501.7, 0, 28, "E E LAND ON 40M TONITE . EURO EE HARD TOO", Confidence.Medium, 150, 125, 330,
             ". [1310] . [440] -.. [180] .- [170] -. [185] -.. [680] --- [280] -. [400] ....- [215] ----- [250] -- [390] - [225] --- [180] -. [165] .. [215] - [175] . [485] .-.-.- [910] . [230] ..- [160] .-. [175] .---.-. [135] . [210] . [930] .... [745] .-. [185] -.. [545] - [200] --- [310] --- [1665]"),
-        new("cw-2026-10-03-221805", 601.3, 5, 30, "ET ON 40T S THESE DAYS . TNX FER ANOTHER FT", Confidence.Medium, 150, 125, 330,
+        new("cw-2026-10-03-221805", 601.3, 5, 30, "ET ON 40M S THESE DAYS . TNX FER ANOTHER FT", Confidence.Medium, 150, 125, 330,
             ". [205] - [415] --- [190] -. [375] ....- [210] ----- [290] - [660] ... [670] - [190] .... [265] . [225] ... [255] . [400] -.. [245] .- [180] -.-- [140] ... [355] .-.-.- [710] - [165] -. [170] -..- [305] ..-. [190] . [160] .-. [370] .- [205] -. [215] --- [210] - [135] .... [270] . [180] .-. [420] ..-. [205] -"),
         // The sign-off corrected (work instruction 535): the web session wrote EEV CW where the audio is 73 <AR> W2; the 7 is a
         // 175 ms dah, a 147 ms gap, a 20 ms fragment, then 119, 87, 62 and 80 ms. The 2 is cut by the end of the recording.
@@ -113,8 +116,8 @@ public sealed class TheRecordingsScoreboardTests
         // take each other's edge letters. The first recording's stretch holds his CQ, `POTA DE KM3STU`, which alone would be
         // high, with the `K KQ 4PA K` after it, and is medium; the opening `E EE` and the third's tail `EE EE CQ GE` are left out.
         new("cw-2026-10-08-121324", 800, 14.6, 30, "POTA DE KM3STU K KQ 4PA K", Confidence.Medium, 0, 0, 0, string.Empty),
-        new("cw-2026-10-08-121357", 800, 14.3, 29.3, "55N 55N VA VA BK BK", Confidence.High, 0, 0, 0, string.Empty),
-        new("cw-2026-10-08-121414", 800, 0.3, 24.1, "R 55N 55N VA VA BK BK TU RON VA ES 72 KM3STU", Confidence.High, 0, 0, 0, string.Empty),
+        new("cw-2026-10-08-121357", 800, 14.3, 29.3, "RR UR 55N 55N VA VA BK BK T", Confidence.High, 0, 0, 0, string.Empty),
+        new("cw-2026-10-08-121414", 800, 0.3, 24.1, "R 55N 55N VA VA BK BK TU RON VA ES 72 KM3STU EE", Confidence.High, 0, 0, 0, string.Empty),
     ];
 
     /// <summary>The recordings that joined the board in work instruction 559, so a total can be read with and without them.</summary>

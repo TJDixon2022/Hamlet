@@ -12667,17 +12667,6 @@ public partial class MainWindowViewModel : ObservableObject
                 CultureInfo.InvariantCulture,
                 $"dimmed     {shape.LettersUnbacked + shape.LettersUnderHalf} of {shape.LettersPrinted} letters since listening started, {shape.LettersUnbacked} by the check readings and {shape.LettersUnderHalf} by probability; a letter dims now {detector.DimmingInForce.Sheet}");
 
-    /// <summary>Why a letter went without its check readings, a stable token, or null where none has.</summary>
-    /// <param name="detector">The detector listening.</param>
-    /// <returns>The token.</returns>
-    internal static string? ChecksMissed(CwEnvelopeDetector detector)
-        => detector.DimmingInForce.Reason is CwDimming.Behind or CwDimming.Failed ? detector.DimmingInForce.Reason
-            : detector.LettersUnchecked > 0 ? CwDimming.Behind
-            : null;
-
-    // The detector whose missed check readings the record has already been told of.
-    private CwEnvelopeDetector? _checksMissedToldFor;
-
     /// <summary>The sequence reader's printed station as the `senders` line says it.</summary>
     internal static string SequenceSendersForTheRecord(CwSequenceReader.Station? station)
         => station is null
