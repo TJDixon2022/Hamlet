@@ -4,8 +4,8 @@ Tim's phases with the items under each, and his one-off tasks. Written by `tools
 (STD-DEC-036). He says a thing is done in any chat of the project. Never a key, password or token here.
 
 PROJECT: Hamlet
-OPEN: 6
-UPDATED: 2026-12-24T15:17:57-05:00
+OPEN: 7
+UPDATED: 2026-12-24T17:26:23-05:00
 
 ## P-1 [OPEN] Get CW up to 80%
 
@@ -21,3 +21,9 @@ GOAL: CW reads at 80%, whether it is computer-generated Morse code or Morse code
 | T-008 | OPEN | Claude | 2026-12-24 | - | - | Build the library that collects the recordings: unit 608 | - | - |
 | T-004 | DONE | Claude | 2026-12-24 | - | - | Build the recording mode: unit 607, Park & record | - | 2026-12-24, Park & record is built, unit 607 |
 | T-006 | DROPPED | Claude | 2026-12-24 | - | - | Teach Hamlet callsigns and common phrases, so rough hands read better | - | 2026-12-24, measured 2026-12-24: weighing readings by words and callsigns did not lower the errors; real recordings come first |
+
+## One-offs
+
+| Id | State | Who | Since | Due | Where | What | How | Closed |
+|---|---|---|---|---|---|---|---|---|
+| T-009 | OPEN | Tim | 2026-12-24 | - | the radio's PC | Give Hamlet's recordings a private home | On GitHub make a repository named hamlet-recordings and choose Private. On the radio's PC, sign in to it once with git. In Hamlet: CW tab, Caught, paste its address under Library. The steps are in section 3 of output.md, unit 608. | - |
