@@ -343,6 +343,34 @@ public sealed class TheNightReachesTheLibraryTests : LibraryFolder
         Assert.Equal("no_address", library.State.Reason);
     }
 
+    /// <summary>An address taken back while a sending is under way stops it before the push; and another library, which has none of it, gets all of it.</summary>
+    [Fact]
+    public void AnAddressTakenBackStopsItAndAnotherLibraryGetsAllOfIt()
+    {
+        MakeRemote();
+        Keep(Night, "kept-0001-000", "CQ");
+
+        using var library = Library();
+
+        library.BeforeAsking = () => _ = Directory.Exists(library.WorkFolder) && library.Use(string.Empty);
+        library.SendNow();
+        Assert.Equal((0, "off", "no_address"), (Commits(), library.State.Doing, library.State.Reason));
+        library.SendNow();
+        Assert.Equal(0, Commits());
+
+        library.BeforeAsking = null;
+        library.Use(Remote);
+        library.SendNow();
+        Assert.Equal((1, "sent"), (Commits(), library.State.Doing));
+
+        Directory.Move(Remote, Remote + "-first");
+        MakeRemote();
+        library.Use(Remote.Replace('\\', '/'));
+        library.SendNow();
+        Assert.Equal((1, "sent"), (Commits(), library.State.Doing));
+        Assert.DoesNotContain("remote", File.ReadAllText(Path.Combine(Parked, ParkLibrary.LedgerName)), StringComparison.Ordinal);
+    }
+
     /// <summary>A sending that fails in a way nobody foresaw is said, and thrown at nobody (§8).</summary>
     [Fact]
     public void AFaultIsSaidAndNotThrown()

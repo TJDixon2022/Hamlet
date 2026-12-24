@@ -107,7 +107,7 @@ internal sealed class LibraryGit(string program, string folder, CancellationToke
 
         foreach (var (name, value) in new[]
         {
-            ("GIT_TERMINAL_PROMPT", "0"), ("GCM_INTERACTIVE", "never"), ("GIT_ASKPASS", string.Empty), ("LC_ALL", "C"),
+            ("GIT_TERMINAL_PROMPT", "0"), ("GCM_INTERACTIVE", "never"), ("GIT_ASKPASS", string.Empty), ("GIT_SSH_COMMAND", "ssh -oBatchMode=yes"), ("LC_ALL", "C"),
             ("GIT_AUTHOR_NAME", "Hamlet"), ("GIT_AUTHOR_EMAIL", "hamlet@localhost"), ("GIT_COMMITTER_NAME", "Hamlet"), ("GIT_COMMITTER_EMAIL", "hamlet@localhost"),
         })
         {

@@ -14,7 +14,8 @@ public sealed record LibraryState(string Doing, string Reason, int Waiting = 0, 
 /// <param name="AtUtc">When the run that sent it began.</param>
 /// <param name="Bytes">How much was sent.</param>
 /// <param name="GoesOn">Whether it goes on from another, and is not a recording by itself.</param>
-internal sealed record LibrarySent(string Name, DateTime AtUtc, long Bytes, bool GoesOn);
+/// <param name="To">Which library, by a mark made from its address: another library has not got what this one has.</param>
+internal sealed record LibrarySent(string Name, DateTime AtUtc, long Bytes, bool GoesOn, string To);
 
 /// <summary>
 /// **WHAT A NIGHT KEEPS REACHES THE OWNER'S OWN LIBRARY BY ITSELF** (work instruction 608, HM-DEC-314). Once a session is sorted its kept stretches, with their
@@ -334,6 +335,12 @@ public sealed class ParkLibrary : IDisposable
 
         if (fault is not null)
         {
+            // Taken back or changed while it was under way: whatever goes on is the next run's to say.
+            if (Address().Address != address)
+            {
+                return;
+            }
+
             Say(new LibraryState(fault == "public" ? "refused" : "waiting", fault, Recordings(Waiting(Ledger()).Waiting), staying));
             return;
         }
@@ -359,7 +366,7 @@ public sealed class ParkLibrary : IDisposable
     }
 
     private void Settle(List<LibrarySent> ledger, List<Going> waiting, int staying)
-        => Say(new LibraryState(ledger.Count > 0 ? "sent" : "ready", waiting.Count > 0 ? "day_full" : "all", Recordings(waiting), staying));
+        => Say(new LibraryState(ledger.Exists(s => s.To == MarkOf(Address().Address)) ? "sent" : "ready", waiting.Count > 0 ? "day_full" : "all", Recordings(waiting), staying));
 
     private static int Recordings(IEnumerable<Going> going) => going.Select(g => g.Session + g.Whole.Parts[0].Name).Distinct(StringComparer.Ordinal).Count();
 
@@ -379,7 +386,8 @@ public sealed class ParkLibrary : IDisposable
     // What is kept, sorted, not sent and not deleted; and how many files are too large to go.
     private (List<Going> Waiting, int Staying) Waiting(List<LibrarySent> ledger)
     {
-        var sent = ledger.Select(s => s.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var mark = MarkOf(Address().Address);
+        var sent = ledger.Where(s => s.To == mark).Select(s => s.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var waiting = new List<Going>();
         var staying = 0;
 
@@ -432,7 +440,8 @@ public sealed class ParkLibrary : IDisposable
     private static string InLibrary(Going going, string file) => $"recordings/{going.Session}/{file}";
 
     private static long BytesOf(ParkCatch part, ParkKept file)
-        => new[] { ".wav", ".txt", ".json" }.Sum(e => new FileInfo(Path.Combine(part.Folder, file.Name + e)) is { Exists: true } f ? f.Length : 0);
+        => new[] { ".wav", ".txt", ".json" }.Sum(e => new FileInfo(Path.Combine(part.Folder, file.Name + e)) is { Exists: true } f ? f.Length : 0)
+            + System.Text.Encoding.UTF8.GetByteCount(ParkDraft.Text(file));
 
     private static long BytesOf(Going going) => going.Part.Parts.Sum(p => BytesOf(going.Part, p));
 
@@ -531,6 +540,11 @@ public sealed class ParkLibrary : IDisposable
             return closed.Reason;
         }
 
+        if (Address().Address != address)
+        {
+            return "stopped_partway";
+        }
+
         // **THE LAST LOOK BEFORE IT GOES**: what he has deleted since is left out, and its bytes with it.
         var wanted = stored.Except(clashing).Where(s => Wanted(s.Going)).ToList();
         var fresh = wanted.Where(s => s.Files.Exists(f => push.IdOf(f.Path) is null)).ToList();
@@ -549,7 +563,7 @@ public sealed class ParkLibrary : IDisposable
 
         var ledger = Ledger();
 
-        ledger.AddRange(wanted.SelectMany(s => s.Going.Part.Parts.Zip(sizes[s.Going], s.Going.Keys), (_, p) => new LibrarySent(p.Third, began, p.Second, p.First.FollowsOn is not null)));
+        ledger.AddRange(wanted.SelectMany(s => s.Going.Part.Parts.Zip(sizes[s.Going], s.Going.Keys), (_, p) => new LibrarySent(p.Third, began, p.Second, p.First.FollowsOn is not null, MarkOf(address))));
         ParkFiles.Save(Path.Combine(_root, LedgerName), ledger);
 
         return null;
@@ -588,11 +602,15 @@ public sealed class ParkLibrary : IDisposable
             part.Callsigns, part.BackedLetters, part.Letters.Count(l => l.T != " "));
     }
 
+    // The address itself is in the settings and nowhere else.
+    private static string MarkOf(string address) => Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(address)))[..12];
+
     private List<LibrarySent> Ledger() => ParkFiles.Load<List<LibrarySent>>(Path.Combine(_root, LedgerName)) ?? [];
 
     private void Say(LibraryState state)
     {
-        var ledger = Ledger();
+        var mark = MarkOf(Address().Address);
+        var ledger = Ledger().Where(s => s.To == mark).ToList();
         var last = ledger.Count == 0 ? ((int, DateTime)?)null : (ledger.Count(s => s.AtUtc == ledger[^1].AtUtc && !s.GoesOn), ledger[^1].AtUtc);
 
         lock (_gate)

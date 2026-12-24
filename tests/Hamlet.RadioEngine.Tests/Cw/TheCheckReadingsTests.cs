@@ -493,7 +493,11 @@ public sealed class TheCheckReadingsTests(ITestOutputHelper output)
         Assert.Equal(CwDimming.ChecksFailed, printer.Dimming);
     }
 
-    /// <remarks>On work of their own the answers are the ones they give in step.</remarks>
+    /// <remarks>
+    /// On work of their own the answers are the ones they give in step, however busy the PC is: silence carries the last answers out, and not
+    /// <see cref="CwCheckReadings.Finish"/>, which gives the work one second by the clock and then goes on without it. That second is what a busy PC outlasted
+    /// in unit 607.
+    /// </remarks>
     [Fact]
     public void InTheBackgroundTheyAnswerTheSame()
     {
@@ -501,27 +505,29 @@ public sealed class TheCheckReadingsTests(ITestOutputHelper output)
         var letters = new CwDeepReader(audio.SampleRate);
         var step = new CwCheckReadings(audio.SampleRate, 0);
         var apart = new CwCheckReadings(audio.SampleRate, 0) { InBackground = true };
+        var sound = audio.Samples.Concat(new float[10 * audio.SampleRate]).ToArray();
 
-        for (var i = 0; i < audio.Samples.Length; i++)
+        for (var i = 0; i < sound.Length; i++)
         {
-            letters.Push(audio.Samples[i]);
-            step.Push(audio.Samples[i]);
-            apart.Push(audio.Samples[i]);
+            letters.Push(sound[i]);
+            step.Push(sound[i]);
+            apart.Push(sound[i]);
 
-            // Live audio comes far slower than the background work reads it, so it is let catch up each second.
+            // Live audio comes far slower than the background work reads it, so it is let catch up each second, however long that takes.
             if (i % audio.SampleRate == 0)
             {
                 apart.CatchUpForTests();
             }
         }
 
-        letters.Finish();
-        step.Finish();
         apart.CatchUpForTests();
-        apart.Finish();
+
+        var asked = letters.Committed.Where(l => !l.IsSpace && l.Seconds < audio.Samples.Length / (double)audio.SampleRate).ToList();
 
         Assert.Null(apart.Stopped);
-        Assert.All(letters.Committed.Where(l => !l.IsSpace), l => Assert.Equal(step.Backed(l), apart.Backed(l)));
+        Assert.NotEmpty(asked);
+        Assert.All(asked, l => Assert.NotNull(step.Backed(l)));
+        Assert.All(asked, l => Assert.Equal(step.Backed(l), apart.Backed(l)));
     }
 
     /// <remarks>The live feed puts the readings on work of their own, before or after the radio says its pitch; the scan's ear runs none.</remarks>
