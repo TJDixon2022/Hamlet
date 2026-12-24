@@ -6,8 +6,8 @@ WORK_INSTRUCTION: 607 - Park and record
 BALL: code
 NEXT_PASTE: none
 RULES_AT: HM-DEC-308 (2026-12-22)
-UPDATED: 2026-12-24T10:18:14-05:00
-NOTE: the two repairs and the records; the three-hour run is still sorting (step 60 of 90 min)
+UPDATED: 2026-12-24T10:21:07-05:00
+NOTE: the long run again, its sorter at normal priority (step 10 of 90 min); the pictures beside it
 MACHINE: LABMACHINE
 
 ---
