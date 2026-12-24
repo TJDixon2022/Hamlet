@@ -2,11 +2,11 @@
 
 ```
 PROJECT:  Hamlet. Master copy: github.com/TJDixon2022/Hamlet (public)
-CURRENT:  1.13.290, unit 605
-UPDATED:  2026-12-22
+CURRENT:  1.13.291, unit 606
+UPDATED:  2026-12-23
 OWNER:    Tim Dixon
 KEPT BY:  the Hamlet project. This file is updated in the same commit as every unit and every night.
-STANDARD: 8.10.0
+STANDARD: 9.0.0
 STATE:    idle
 ```
 
@@ -106,7 +106,8 @@ unattended (HM-DEC-307), pushes status as it goes, and ends with one `report: un
 |---|---|
 | Build | `dotnet build Hamlet.sln` (warnings are errors) |
 | App line | line 7 of `docs/carry-forward-tests.txt` (278 tests, about 3 min) |
-| Engine line | line 9 of the same file (221 tests, about 15 min) |
+| Engine line | line 9 of the same file (237 tests, about 17 min) |
+| The five outside tools | `python tools/standard/code-check.py --unit <n>`, about 30 min; commit `code-check/` |
 | One test | `dotnet test <project> --no-build --filter "FullyQualifiedName~<name>"` |
 | Run the app | `dotnet run --project src/Hamlet.App` (not run by this unit). A simulated "Training radio" needs no hardware (HM-DEC-026) |
 
@@ -176,6 +177,9 @@ scans. None of it belongs in this public repository.
 | A scan that left the dial keeps a note, and the next scan overwrites it (unit 603) | Not changed. A question for Tim in `output.md` |
 | DeepCW is sure of itself when it is wrong (unit 604) | Do not take a bright letter as proof. Since unit 605 some wrong letters are dimmed; most are still bright |
 | Six board references were corrected (unit 606), so 300 became 320 | Fairer marking, not better reading. Compare a score only with one marked the same way |
+| Claude Code stopped a background tools run when memory ran low (unit 606) | Another project's run was using the PC too. Stop only your own leftover processes, then watch free memory while it runs |
+| Mutation testing reruns the chosen tests for every change it makes (unit 606) | Give `code-check.py` a `--filter` without the long recordings, or it hits 30 minutes and measures nothing |
+| A test asked whether background work had caught up before the work had begun, and failed by chance (unit 606) | Wait for the work to say it has started |
 | Test runs and builds ran out of memory while McAfee's `mc-fw-host` held 21 GB (unit 605) | Check free memory first, run one test line at a time, and build with `-m:1 -nodeReuse:false` |
 | `sed -i` and `grep -r` over `bin` folders time out while tests run (unit 604) | Search with `git grep` |
 | Three sessions worked on a branch, and Tim ran his radio against code without their work (HM-DEC-113) | Commit and push to `main` |
@@ -189,19 +193,19 @@ scans. None of it belongs in this public repository.
 | `SESSION.lock` is not in `.gitignore` | Never commit it |
 | The sync leaves `PLANNING_PROMPT.md` alone when the version is unchanged (unit 602) | After changing the card or a `CC-RULE:` line, regenerate it as unit 602's `output.md` says |
 
-## 9. Where things stand (2026-12-22)
+## 9. Where things stand (2026-12-23)
 
 | Item | Value |
 |---|---|
 | State | idle; **ready** for the next unit |
 | Phase | CW requirements: steps 0 to 2 done; 3 to 7, 9 and 11 partial; 8 and 12 not started (`PHASE_STATUS.md`) |
-| Last unit | 605, complete: a letter the check readings do not have prints dimmed |
+| Last unit | 606, complete: outside tools on every changed line, dimming right at every pitch, six references corrected, `CLAUDE.md` short |
 | Last night | 2026-12-08, second night: reviewed, approved and on `main` |
-| Tests (passed / failed / skipped) | Unit 605: app line 277 / 1 / 0, the one repaired since; engine line 219 / 2 / 0: two timing tests that pass by themselves (HM-OPEN-098). Twelve tests on neither line fail, and did before (HM-OPEN-093, 094, 096 and 097) |
-| Open defects | Night findings T-22, T-26, T-27 and T-28 (`NightShift/tasks.json`); HM-OPEN-091 to 098. HM-OPEN-092 concerns the dial |
-| Open questions for Tim | Six references to change (`output.md` section 4), the asks at its end, and 41 of the 74 open entries in `OPEN_ISSUES.md` |
+| Tests (passed / failed / skipped) | Unit 606: app line 278 / 0 / 0; engine line 237 / 0 / 0. Twelve tests on neither line failed at unit 605 (HM-OPEN-093, 094, 096 and 097); unit 606 met one more, a British spelling in `CwSenderGate.cs` |
+| Open defects | Night findings T-22, T-26, T-27 and T-28 (`NightShift/tasks.json`); HM-OPEN-091 to 097. HM-OPEN-092 concerns the dial |
+| Open questions for Tim | The state of eight old rulings (`output.md` section 4), the asks at its end, and the open entries in `OPEN_ISSUES.md` that name him |
 | Waiting on others | Requests Hamlet-001, 002 and 003, in ProjectStandard |
-| Next | First, free memory on LABMACHINE and apply `docs/unit605-timing-tests.patch`. Then suggested: hear it at the radio, then the wrong letters that are still bright |
+| Next | Suggested: hear it at the radio, then the wrong letters that are still bright |
 
 ## 10. Version history
 
@@ -210,6 +214,7 @@ One row per change in behaviour since the CW reader was last replaced; `DECISION
 
 | Version or unit | Date | What changed |
 |---|---|---|
+| 1.13.291, unit 606 | 2026-12-23 | A check reading votes only on a letter it can hear, so a station under 444 Hz or over 960 Hz is no longer dimmed throughout. Readings that fall behind start again by themselves, and the status line says so once (HM-DEC-310) |
 | 1.13.290, unit 605 | 2026-12-22 | A letter DeepCW's check readings do not have prints dimmed (HM-DEC-309): 3 of 17 wrong letters on the owner's recordings, from none. Letters print about half a second later. The capture sheet and the record count the dimmed |
 | 1.13.289, unit 604 | 2026-12-22 | DeepCW reads CW (HM-DEC-308): 297 from 286 on the owner's recordings. The capture sheet and the record name the reader that printed |
 | 1.13.288, unit 603 | 2026-12-21 | The CW Stop sends PTT off after the stop code and records both; no scan moves the dial while the radio transmits, and a CW scan says when the dial was not put back |
