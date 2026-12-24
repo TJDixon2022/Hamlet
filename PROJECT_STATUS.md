@@ -1,13 +1,13 @@
 PROTOCOL: 2
 PROJECT: Hamlet
 STATE: EXECUTING
-TASK: 3 of 5
+TASK: 4 of 5
 WORK_INSTRUCTION: 608 - The recordings' library
 BALL: code
 NEXT_PASTE: none
 RULES_AT: HM-DEC-308 (2026-12-22)
-UPDATED: 2026-12-24T17:04:54-05:00
-NOTE: the index, its split by operator, and how strong each station was
+UPDATED: 2026-12-24T17:07:53-05:00
+NOTE: a night in one line, in the list and in the library
 MACHINE: LABMACHINE
 
 ---
