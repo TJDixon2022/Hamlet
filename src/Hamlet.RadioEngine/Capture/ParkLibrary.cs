@@ -25,6 +25,7 @@ internal sealed record LibrarySent(string Name, DateTime AtUtc, long Bytes, bool
 /// <para>**A PUBLIC REPOSITORY GETS NOTHING** (<see cref="LibraryGate"/>): asked with no login, before anything else and again before every push.</para>
 /// <para>**SENT IS WHAT THE LIBRARY SAYS IT HAS.** A file is marked only once the push was taken and the library, asked again, stands at it. What it has
 /// already is not sent again, whatever this PC remembers.</para>
+/// <para>**EACH WITH ITS DRAFT** (<see cref="ParkDraft"/>), made from its letters, so a recording kept before there were drafts has one there too.</para>
 /// <para>**NEITHER A SECOND COPY NOR THE WHOLE LIBRARY.** The library's list of files is fetched and none of their contents, the night is added on top, and the
 /// folder it was done in is deleted.</para>
 /// <para>**NOTHING HERE DELETES A RECORDING**, and what he deleted before it was sent is never sent.</para>
@@ -414,6 +415,19 @@ public sealed class ParkLibrary : IDisposable
     private static IEnumerable<string> FilesOf(Going going)
         => going.Part.Parts.SelectMany(p => new[] { ".wav", ".txt", ".json" }, (p, extension) => Path.Combine(going.Part.Folder, p.Name + extension));
 
+    // Its draft is made here rather than read, so that one kept before there were drafts has one.
+    private List<(string Path, string File)> DraftsOf(Going going)
+        => going.Part.Parts.Select(p =>
+        {
+            var file = Path.Combine(WorkFolder, $"{going.Session}-{p.Name}{ParkDraft.Extension}");
+
+            File.WriteAllText(file, ParkDraft.Text(p));
+
+            return (InLibrary(going, p.Name + ParkDraft.Extension), file);
+        }).ToList();
+
+    private static string InLibrary(Going going, string file) => $"recordings/{going.Session}/{file}";
+
     private static long BytesOf(ParkCatch part, ParkKept file)
         => new[] { ".wav", ".txt", ".json" }.Sum(e => new FileInfo(Path.Combine(part.Folder, file.Name + e)) is { Exists: true } f ? f.Length : 0);
 
@@ -495,7 +509,7 @@ public sealed class ParkLibrary : IDisposable
 
         foreach (var going in batch.Where(Wanted))
         {
-            if (push.Store(FilesOf(going).Select(f => ($"recordings/{going.Session}/{Path.GetFileName(f)}", f)).ToList()) is not { } files)
+            if (push.Store([.. FilesOf(going).Select(f => (InLibrary(going, Path.GetFileName(f)), f)), .. DraftsOf(going)]) is not { } files)
             {
                 return "stopped_partway";
             }

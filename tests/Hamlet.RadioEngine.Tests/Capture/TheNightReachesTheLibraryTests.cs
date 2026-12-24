@@ -34,8 +34,9 @@ public sealed class TheNightReachesTheLibraryTests : LibraryFolder
 
         library.SendNow();
 
-        Assert.Equal(new[] { "kept-0001-070", "kept-0002-010" }.SelectMany(n => new[] { ".json", ".txt", ".wav" }, (n, e) => At(n + e)),
-            Held().Where(p => p.StartsWith("recordings/", StringComparison.Ordinal) && !p.EndsWith(".draft.txt", StringComparison.Ordinal)));
+        Assert.Equal(new[] { "kept-0001-070", "kept-0002-010" }.SelectMany(n => new[] { ".draft.txt", ".json", ".txt", ".wav" }, (n, e) => At(n + e)),
+            Held().Where(p => p.StartsWith("recordings/", StringComparison.Ordinal)));
+        Assert.StartsWith("A DRAFT, AND NOT KNOWN TO BE WHAT WAS SENT.", Text(At("kept-0001-070.draft.txt")), StringComparison.Ordinal);
         Assert.DoesNotContain(Held(), p => p.Contains("quiet", StringComparison.Ordinal) || p.Contains("piece", StringComparison.Ordinal) || p.Contains("session", StringComparison.Ordinal) || p.Contains("diary", StringComparison.Ordinal));
 
         // The very bytes, whatever git on this PC does to line ends.

@@ -54,7 +54,7 @@ public sealed class TheSortersRulesTests : ParkPieces
     {
         var sorter = Quick(Lay(Letters(600, (100, 5), (300, 4), (400, -20)), 300, 300));
 
-        Assert.Equal(["kept-0001-070.json", "kept-0001-070.txt", "kept-0001-070.wav"], Files("kept-*"));
+        Assert.Equal(["kept-0001-070.draft.txt", "kept-0001-070.json", "kept-0001-070.txt", "kept-0001-070.wav"], Files("kept-*"));
 
         var kept = Kept("kept-0001-070");
 
@@ -325,7 +325,9 @@ public sealed class TheSortersRulesTests : ParkPieces
     {
         private long _heard;
 
-        public List<(CwDeepLetter Letter, bool Backed)> Decided { get; } = [];
+        public List<CwDecided> Decided { get; } = [];
+
+        public List<(double Seconds, IReadOnlyList<CwReadingSaid> Said)> Missed { get; } = [];
 
         public double DecidedToSeconds => _heard / (double)rate;
 
@@ -335,7 +337,7 @@ public sealed class TheSortersRulesTests : ParkPieces
             {
                 if (sample > 0.2f)
                 {
-                    Decided.Add((new CwDeepLetter(sample > 0.4f ? "A" : "B", _heard / (double)rate, 1, _heard / (double)rate, _heard / (double)rate, 600), sample > 0.4f));
+                    Decided.Add(new CwDecided(new CwDeepLetter(sample > 0.4f ? "A" : "B", _heard / (double)rate, 1, _heard / (double)rate, _heard / (double)rate, 600), sample > 0.4f));
                 }
 
                 _heard++;

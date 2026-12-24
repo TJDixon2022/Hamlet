@@ -57,7 +57,7 @@ public sealed class WhatACrashLeavesIsSortedTests : ParkPieces
         File.WriteAllText(Path.Combine(Session, "kept-0001-003.wav"), "half of one");
         using var sorter = Sort(pieces);
 
-        Assert.Equal(["kept-0001-000.json", "kept-0001-000.txt", "kept-0001-000.wav"], Files("kept-*"));
+        Assert.Equal(["kept-0001-000.draft.txt", "kept-0001-000.json", "kept-0001-000.txt", "kept-0001-000.wav"], Files("kept-*"));
     }
 
     /// <summary>A piece named by a path that is not a session's directly under the parked folder is never deleted, whatever it is.</summary>

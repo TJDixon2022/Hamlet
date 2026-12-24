@@ -42,7 +42,20 @@ public sealed record ParkPiece(int Number, long FirstSample, long EndSample, Dat
 /// <param name="At">When it starts, in seconds of the recording beside it.</param>
 /// <param name="Backed">Whether the check readings have it too (HM-DEC-309).</param>
 /// <param name="Hz">Its pitch, or null on a space.</param>
-public sealed record ParkLetter(string T, double At, bool Backed, double? Hz);
+/// <param name="Said">Where it is doubted, what each check reading said there; null on any other, and in files made before work instruction 608.</param>
+public sealed record ParkLetter(
+    string T, double At, bool Backed, double? Hz, [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<ParkSaid>? Said = null);
+
+/// <summary>What one check reading said at a doubt (work instruction 608).</summary>
+/// <param name="Speed">How many times as fast as it was the sound was played to it.</param>
+/// <param name="Votes">Whether it can hear that pitch, and so counts (HM-DEC-310).</param>
+/// <param name="T">What it had, or null where it had nothing.</param>
+public sealed record ParkSaid(double Speed, bool Votes, string? T);
+
+/// <summary>A place where both check readings have a letter and the reading of the sound as it was has nothing (work instruction 608).</summary>
+/// <param name="At">When, in seconds of the recording beside it.</param>
+/// <param name="Said">What each had.</param>
+public sealed record ParkMissed(double At, IReadOnlyList<ParkSaid> Said);
 
 /// <summary>What was kept, beside its WAV as JSON (work instruction 607).</summary>
 /// <param name="Name">The files' name without an extension.</param>
@@ -55,7 +68,12 @@ public sealed record ParkLetter(string T, double At, bool Backed, double? Hz);
 /// <param name="BackedLetters">How many letters are backed.</param>
 /// <param name="Letters">Every letter read in it, with spaces.</param>
 public sealed record ParkKept(
-    string Name, DateTime StartUtc, double Seconds, long? FrequencyHz, string Mode, double? FilterHz, string? FollowsOn, int BackedLetters, IReadOnlyList<ParkLetter> Letters);
+    string Name, DateTime StartUtc, double Seconds, long? FrequencyHz, string Mode, double? FilterHz, string? FollowsOn, int BackedLetters, IReadOnlyList<ParkLetter> Letters)
+{
+    /// <summary>Where only the check readings have a letter; null in files made before work instruction 608.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<ParkMissed>? Missed { get; init; }
+}
 
 /// <summary>What became of one piece, in the session's record.</summary>
 /// <param name="Number">The piece.</param>

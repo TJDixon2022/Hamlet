@@ -45,7 +45,8 @@ public sealed partial class ParkSorter : IDisposable
 
     // The stretch being read: its reader, what it has read, and how much sound it has been given.
     private IBackedReader? _reader;
-    private readonly List<(CwDeepLetter Letter, bool Backed)> _letters = [];
+    private readonly List<CwDecided> _letters = [];
+    private readonly List<(double Seconds, IReadOnlyList<CwReadingSaid> Said)> _missed = [];
     private double _given;
     private string? _goesOnFrom;
 
@@ -334,6 +335,7 @@ public sealed partial class ParkSorter : IDisposable
 
         _reader = null;
         _letters.Clear();
+        _missed.Clear();
         _given = 0;
         _goesOnFrom = null;
     }
@@ -347,6 +349,8 @@ public sealed partial class ParkSorter : IDisposable
 
         _letters.AddRange(_reader.Decided);
         _reader.Decided.Clear();
+        _missed.AddRange(_reader.Missed);
+        _reader.Missed.Clear();
 
         while (_pending.Count > 0 && _pending[0].To <= seconds)
         {
@@ -355,6 +359,7 @@ public sealed partial class ParkSorter : IDisposable
             Decide(heard);
             Drop(heard);
             _letters.RemoveAll(l => l.Letter.Seconds < heard.To - AfterSeconds);
+            _missed.RemoveAll(m => m.Seconds < heard.To);
         }
     }
 
@@ -444,14 +449,18 @@ public sealed partial class ParkSorter : IDisposable
         var piece = heard.Piece;
         var first = Sample(heard, from);
         var letters = _letters.Where(l => l.Letter.Seconds >= from && l.Letter.Seconds < to)
-            .Select(l => new ParkLetter(l.Letter.Text, Math.Round(l.Letter.Seconds - from, 2), l.Backed, l.Letter.IsSpace ? null : Math.Round(l.Letter.PitchHz)))
+            .Select(l => new ParkLetter(l.Letter.Text, Math.Round(l.Letter.Seconds - from, 2), l.Backed, l.Letter.IsSpace ? null : Math.Round(l.Letter.PitchHz), l.Said is null ? null : Quote(l.Said)))
             .ToList();
         var kept = new ParkKept(
             Path.GetFileName(path), piece.StartUtc.AddSeconds(from - heard.From), Round(to - from), piece.Radio.FrequencyHz, piece.Radio.Mode, piece.Radio.FilterHz,
-            followsOn, letters.Count(l => l.Backed), letters);
+            followsOn, letters.Count(l => l.Backed), letters)
+        {
+            Missed = _missed.Where(m => m.Seconds >= from && m.Seconds < to).Select(m => new ParkMissed(Math.Round(m.Seconds - from, 2), Quote(m.Said))).ToList(),
+        };
 
         ParkFiles.CopyStretch(piece.WavPath, first, Sample(heard, to) - first, path + ".wav");
         File.WriteAllText(path + ".txt", Sheet(kept, piece));
+        File.WriteAllText(path + ParkDraft.Extension, ParkDraft.Text(kept));
 
         // Last, so a recording the list can see is a recording that is all there.
         ParkFiles.Save(path + ".json", kept);
@@ -464,6 +473,8 @@ public sealed partial class ParkSorter : IDisposable
             }
         }
     }
+
+    private static List<ParkSaid> Quote(IReadOnlyList<CwReadingSaid> said) => said.Select(s => new ParkSaid(s.Speed, s.Votes, s.Text)).ToList();
 
     private static string Sheet(ParkKept kept, ParkPiece piece)
     {

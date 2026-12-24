@@ -112,7 +112,7 @@ public sealed partial record ParkCatches(IReadOnlyList<ParkCatch> Catches, ParkS
         {
             foreach (var part in caught.Parts)
             {
-                foreach (var extension in new[] { ".wav", ".txt", ".json" })
+                foreach (var extension in new[] { ".wav", ".txt", ParkDraft.Extension, ".json" })
                 {
                     File.Delete(Path.Combine(folder, part.Name + extension));
                 }

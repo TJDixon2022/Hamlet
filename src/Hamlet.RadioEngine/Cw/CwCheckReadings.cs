@@ -1,5 +1,11 @@
 namespace Hamlet.RadioEngine.Cw;
 
+/// <summary>What one check reading said where a letter stands (work instruction 608).</summary>
+/// <param name="Speed">How many times as fast as it was the sound was played to it.</param>
+/// <param name="Votes">Whether it can hear the letter's pitch, and so counts (HM-DEC-310).</param>
+/// <param name="Text">What it had there, or null where it had nothing.</param>
+internal sealed record CwReadingSaid(double Speed, bool Votes, string? Text);
+
 /// <summary>
 /// **WHICH LETTERS TO DOUBT** (work instruction 605, HM-DEC-309): the same sound read twice more by the same net, played 0.90 and 1.25 times
 /// as fast, as <c>DEEPCW_SPEC.md</c> section 5 has it. A letter is backed where every reading that can hear its pitch has it too, within
@@ -165,6 +171,38 @@ internal sealed class CwCheckReadings
         }
     }
 
+    /// <summary>What each reading said where a letter stands: the letter itself where it has it, or else the nearest that is not a neighbor's.</summary>
+    /// <param name="letter">The letter, already answered for by <see cref="Backed"/>.</param>
+    /// <param name="before">When the letter before it starts, or minus infinity.</param>
+    /// <param name="after">When the one after it starts, or infinity.</param>
+    /// <returns>One for each reading, the slower first.</returns>
+    public IReadOnlyList<CwReadingSaid> Said(CwDeepLetter letter, double before, double after)
+    {
+        lock (_gate)
+        {
+            return _readings.Select(r => new CwReadingSaid(r.Speed, r.Hears(letter.PitchHz), r.At(letter.Seconds, letter.Text, before, after))).ToList();
+        }
+    }
+
+    /// <summary>Every place both readings have a letter, whatever it is, in a stretch.</summary>
+    /// <param name="after">After this second.</param>
+    /// <param name="upTo">Up to this one, or as far as both have read where that is less.</param>
+    /// <returns>Where it starts in the slower reading, and what each has; and how far both had read.</returns>
+    public (List<(double Seconds, IReadOnlyList<CwReadingSaid> Said)> Both, double To) Together(double after, double upTo)
+    {
+        lock (_gate)
+        {
+            var to = Math.Min(upTo, _readings.Min(r => r.FinalToSeconds)) - NearSeconds;
+            var both = _readings[0].Letters.Where(l => l.Seconds > after && l.Seconds <= to)
+                .Select(l => (l.Seconds, l.Text, Other: _readings[1].At(l.Seconds, l.Text, double.NegativeInfinity, double.PositiveInfinity)))
+                .Where(l => l.Other is not null)
+                .Select(l => (l.Seconds, (IReadOnlyList<CwReadingSaid>)[new CwReadingSaid(_readings[0].Speed, true, l.Text), new CwReadingSaid(_readings[1].Speed, true, l.Other)]))
+                .ToList();
+
+            return (both, to);
+        }
+    }
+
     /// <summary>The audio is over: read what is left, waiting for it no longer than a second.</summary>
     public void Finish()
     {
@@ -265,7 +303,19 @@ internal sealed class CwCheckReadings
 
         public double FinalToSeconds { get; private set; } = double.NegativeInfinity;
 
+        public double Speed => times / (double)over;
+
         public bool Hears(double pitchHz) => CanHear(pitchHz, times, over);
+
+        // What it has at a second: this very letter, or else the nearest that lies nearer to it than to the letters either side.
+        public string? At(double seconds, string text, double before, double after)
+        {
+            var near = Letters.Where(l => Math.Abs(l.Seconds - seconds) <= NearSeconds).ToList();
+
+            return near.Exists(l => l.Text == text) ? text
+                : near.Where(l => Math.Abs(l.Seconds - seconds) <= Math.Min(Math.Abs(l.Seconds - before), Math.Abs(l.Seconds - after)))
+                    .OrderBy(l => Math.Abs(l.Seconds - seconds)).Select(l => l.Text).FirstOrDefault();
+        }
 
         public void Push(float sample)
         {
