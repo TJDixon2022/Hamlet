@@ -173,6 +173,17 @@ public sealed partial class ParkSorter : IDisposable
     /// <returns>The record.</returns>
     public static ParkSession SessionOf(string folder) => ParkFiles.Load<ParkSession>(Path.Combine(folder, ParkSession.FileName)) ?? new ParkSession([]);
 
+    /// <summary>Whether every piece of a session has been decided: none is still being recorded, read or waited on.</summary>
+    /// <param name="folder">The session's folder.</param>
+    /// <returns>Whether what is kept from it is all that will be, for now.</returns>
+    internal static bool IsSorted(string folder)
+    {
+        var decided = SessionOf(folder).Pieces.Select(p => p.Number).ToHashSet();
+
+        return Directory.GetFiles(folder, "piece-*.wav").Select(f => PieceName().Match(Path.GetFileName(f)))
+            .All(m => !m.Success || decided.Contains(int.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture)));
+    }
+
     private void Enqueue(ParkPiece? piece, string folder)
     {
         lock (_gate)

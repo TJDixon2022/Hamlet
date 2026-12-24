@@ -232,7 +232,8 @@ public sealed class HowMuchTheApplicationSaysTests
             ("FavoritesWindow", 280, 400),
             ("ContactLogWindow", 246, 350),
             ("DecisionLogWindow", 196, 300),
-            ("CaughtWindow", 83, 200),
+            // **MOVED FROM 83 IN UNIT 608**: the library, its one setting and the line that says where recordings go.
+            ("CaughtWindow", 231, 350),
 
             // **THE ACHIEVEMENTS SCREEN IS CAPPED TWICE, AND FOR THE REASON THE
             // DIGITAL TAB IS**: a ceiling caps a state and not only a surface. An

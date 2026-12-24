@@ -74,7 +74,16 @@ public sealed partial class MainWindowViewModel
     internal Func<IReadOnlyList<AudioDevice>> SoundCards { get; set; } = () => new WasapiAudioDevices().List();
 
     /// <summary>The station, for the tests.</summary>
-    internal ParkStation Park => _park ??= MakePark(() => !_liveIsBehind);
+    internal ParkStation Park => _park ??= OpenStation();
+
+    private ParkStation OpenStation()
+    {
+        var park = MakePark(() => !_liveIsBehind);
+
+        park.Library.Changed += () => AppEvents.CwLibrary(_telemetry, park.Library.State);
+
+        return park;
+    }
 
     /// <summary>One press on, one press off.</summary>
     [RelayCommand]
@@ -118,6 +127,11 @@ public sealed partial class MainWindowViewModel
     internal void OpenPark()
     {
         Park.Open();
+
+        if (_settings.LibraryAddress.Length > 0)
+        {
+            Park.UseLibrary(_settings.LibraryAddress);
+        }
 
         if (_settings.ParkAndRecord && TurnParkOn())
         {
@@ -268,7 +282,8 @@ public sealed partial class MainWindowViewModel
 
         try
         {
-            return new CaughtViewModel(folder, await Task.Run(() => ParkCatches.Read(folder, seen)).ConfigureAwait(true), left, SettingsStore.OpenFolder);
+            return new CaughtViewModel(folder, await Task.Run(() => ParkCatches.Read(folder, seen)).ConfigureAwait(true), left, SettingsStore.OpenFolder,
+                new CaughtLibrary(Park.Library, _settings.LibraryAddress, KeepLibrary));
         }
         catch (Exception)
         {
@@ -286,6 +301,13 @@ public sealed partial class MainWindowViewModel
         _settings.CaughtSeenUtc = openedUtc;
         SettingsStore.Save(_settings);
         _ = CountCaughtAsync();
+    }
+
+    // One that cannot be used is not kept: it may be one with a key in it.
+    private void KeepLibrary(string address)
+    {
+        _settings.LibraryAddress = Park.UseLibrary(address) ? address.Trim() : string.Empty;
+        SettingsStore.Save(_settings);
     }
 
     private ParkConditions ParkConditionsNow()

@@ -53,12 +53,14 @@ public sealed class ParkStation : IDisposable
     /// <param name="disk">The folder's limit; its own where null.</param>
     /// <param name="awake">What holds the PC awake; Windows where null.</param>
     /// <param name="threaded">False only for tests that read the files straight after.</param>
-    public ParkStation(string parkedFolder, Func<DateTime> clock, Func<bool>? mayRead = null, ParkDisk? disk = null, KeepAwake? awake = null, bool threaded = true)
+    /// <param name="library">What sends the kept Morse to his own library; made here where null.</param>
+    public ParkStation(string parkedFolder, Func<DateTime> clock, Func<bool>? mayRead = null, ParkDisk? disk = null, KeepAwake? awake = null, bool threaded = true, ParkLibrary? library = null)
     {
         _root = parkedFolder ?? throw new ArgumentNullException(nameof(parkedFolder));
         _clock = clock ?? throw new ArgumentNullException(nameof(clock));
         _awake = awake ?? new KeepAwake();
-        _sorter = new ParkSorter(parkedFolder, mayRead);
+        Library = library ?? new ParkLibrary(parkedFolder, clock);
+        _sorter = new ParkSorter(parkedFolder, mayRead) { Sorted = Library.Wake };
         _recorder = new ParkRecorder(parkedFolder, clock, disk ?? new ParkDisk(parkedFolder), threaded)
         {
             PieceClosed = _sorter.Add,
@@ -68,6 +70,9 @@ public sealed class ParkStation : IDisposable
 
     /// <summary>Whether it is on: until he turns it off, or a limit does.</summary>
     public bool On => _wanted;
+
+    /// <summary>What sends the kept Morse to his own library, where he has set one up (work instruction 608, HM-DEC-314).</summary>
+    public ParkLibrary Library { get; }
 
     /// <summary>How many pieces are still to be sorted.</summary>
     public int Left => _sorter.Left;
@@ -138,6 +143,21 @@ public sealed class ParkStation : IDisposable
         {
             Take();
         }
+    }
+
+    /// <summary>Send what is kept to this address from now on, or nowhere where it is empty.</summary>
+    /// <param name="address">The address.</param>
+    /// <returns>Whether it can be used, and so may be kept in the settings.</returns>
+    public bool UseLibrary(string address)
+    {
+        var usable = Library.Use(address);
+
+        if (Library.HasAddress && !Take())
+        {
+            Library.LeaveToAnother();
+        }
+
+        return usable;
     }
 
     /// <summary>Turn it on.</summary>
@@ -244,6 +264,7 @@ public sealed class ParkStation : IDisposable
         }
 
         _sorter.Dispose();
+        Library.Dispose();
         _hold?.Dispose();
         _hold = null;
     }
@@ -296,6 +317,7 @@ public sealed class ParkStation : IDisposable
 
         _sorter.Recover();
         _sorter.Start();
+        Library.Start();
 
         return true;
     }

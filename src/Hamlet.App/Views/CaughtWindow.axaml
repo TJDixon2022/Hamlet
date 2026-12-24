@@ -14,7 +14,7 @@
         <vm:CaughtViewModel />
     </Design.DataContext>
 
-    <Grid RowDefinitions="Auto,*,Auto" Margin="16">
+    <Grid RowDefinitions="Auto,*,Auto,Auto" Margin="16">
         <TextBlock x:Name="Counts" Text="{Binding Counts}" FontSize="13" TextWrapping="Wrap" Margin="0,0,0,10" />
 
         <Border Grid.Row="1" Background="White" CornerRadius="8"
@@ -51,7 +51,7 @@
                                 <Button Grid.Column="2" Content="{Binding DeleteLabel}" FontSize="11" Padding="10,2" MinWidth="58" VerticalAlignment="Top"
                                         HorizontalContentAlignment="Center"
                                         Command="{Binding DeleteOrUndoCommand}"
-                                        ToolTip.Tip="Deletes this recording when you close the list. Until then the same button takes it back." />
+                                        ToolTip.Tip="Deletes this recording when you close the list. Until then the same button takes it back. If it was sent to your library before you deleted it, it stays there." />
                             </Grid>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
@@ -59,6 +59,18 @@
             </ScrollViewer>
         </Border>
 
-        <Button Grid.Row="2" Content="Close" Click="OnClose" Padding="12,5" HorizontalAlignment="Right" Margin="0,12,0,0" />
+        <!-- HIS OWN LIBRARY (work instruction 608, HM-DEC-314): one address, pasted once, and one line that says what was sent or what is in the way. -->
+        <StackPanel Grid.Row="2" Margin="0,12,0,0" Spacing="4">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                <TextBlock Text="Library" FontSize="12" VerticalAlignment="Center" />
+                <TextBox x:Name="LibraryBox" Grid.Column="1" Text="{Binding LibraryAddress}" Watermark="https://" FontSize="12" Padding="8,4"
+                         LostFocus="OnAddressLeft" KeyDown="OnAddressKey"
+                         ToolTip.Tip="A private git repository of your own, which is an online store only you can open. Hamlet sends the recordings in this list there, with their text, and nothing else. It uses the git on this PC and the login git already has, so sign in to the repository once with git first. Leave this empty and nothing is ever sent." />
+            </Grid>
+            <TextBlock x:Name="LibraryLine" Text="{Binding LibraryLine}" FontSize="11" TextWrapping="Wrap" MinHeight="30"
+                       Foreground="{StaticResource HmTextMutedBrush}" />
+        </StackPanel>
+
+        <Button Grid.Row="3" Content="Close" Click="OnClose" Padding="12,5" HorizontalAlignment="Right" Margin="0,12,0,0" />
     </Grid>
 </Window>

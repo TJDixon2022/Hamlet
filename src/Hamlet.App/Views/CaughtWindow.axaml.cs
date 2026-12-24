@@ -1,5 +1,7 @@
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Interactivity;
+using Hamlet.App.ViewModels;
 
 namespace Hamlet.App.Views;
 
@@ -10,4 +12,14 @@ public partial class CaughtWindow : Window
     public CaughtWindow() => InitializeComponent();
 
     private void OnClose(object? sender, RoutedEventArgs e) => Close();
+
+    private void OnAddressLeft(object? sender, RoutedEventArgs e) => (DataContext as CaughtViewModel)?.UseAddress();
+
+    private void OnAddressKey(object? sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Enter)
+        {
+            (DataContext as CaughtViewModel)?.UseAddress();
+        }
+    }
 }

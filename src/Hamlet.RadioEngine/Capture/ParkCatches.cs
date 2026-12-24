@@ -23,6 +23,9 @@ public sealed record ParkCatch(string Folder, IReadOnlyList<ParkKept> Parts)
     /// <summary>Every letter read in it, in order.</summary>
     public IEnumerable<ParkLetter> Letters => Parts.SelectMany(p => p.Letters);
 
+    /// <summary>What share of its letters every reading that can hear them has: agreement between readings, and not letters right.</summary>
+    public double AgreedShare => Letters.Count(l => l.T != " ") is var all and > 0 ? BackedLetters / (double)all : 0;
+
     /// <summary>The callsigns Hamlet is prepared to claim, by HM-DEC-073's rule and no other: in a ritual place, every letter backed.</summary>
     public IReadOnlyList<string> Callsigns => CallsignResolver.Resolve(
         Letters.Select(l => new CwCharacter(l.T, l.Backed || l.T == " " ? CwConfidence.High : CwConfidence.Low, 1, string.Empty, 0, 0, TimeSpan.Zero)).ToList())
@@ -124,10 +127,12 @@ public sealed partial record ParkCatches(IReadOnlyList<ParkCatch> Catches, ParkS
         }
     }
 
-    private static IEnumerable<string> Sessions(string parkedFolder)
+    /// <summary>The sessions' folders, oldest first.</summary>
+    internal static IEnumerable<string> Sessions(string parkedFolder)
         => Directory.Exists(parkedFolder) ? Directory.GetDirectories(parkedFolder).Order(StringComparer.Ordinal) : [];
 
-    private static IEnumerable<ParkCatch> InSession(string folder)
+    /// <summary>A session's recordings, oldest first.</summary>
+    internal static IEnumerable<ParkCatch> InSession(string folder)
     {
         var kept = Directory.GetFiles(folder, "kept-*.json").Select(f => ParkFiles.Load<ParkKept>(f)).OfType<ParkKept>()
             .Where(k => File.Exists(Path.Combine(folder, k.Name + ".wav"))).OrderBy(k => k.StartUtc).ToList();

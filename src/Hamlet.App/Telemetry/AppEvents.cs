@@ -1963,6 +1963,28 @@ public static class AppEvents
             state.Doing == "stopped" ? TelemetryLevel.Warn : TelemetryLevel.Info);
 
     /// <summary>
+    /// The sending of kept Morse to his own library changed what it is doing (work instruction 608, HM-DEC-314, HM-DEC-077): counts and a reason, and never
+    /// the address, a callsign, a text or a file's name (HM-DEC-018).
+    /// </summary>
+    /// <param name="telemetry">Sink, or null.</param>
+    /// <param name="state">What it is doing and why.</param>
+    public static void CwLibrary(ITelemetry? telemetry, LibraryState state)
+        => telemetry?.Write(
+            TelemetryCategory.Cw,
+            "cw_library",
+            new Dictionary<string, object?>
+            {
+                ["outcome"] = state.Doing,
+                ["reason"] = state.Reason,
+                ["determinedBy"] = new Dictionary<string, object?>
+                {
+                    ["waiting"] = state.Waiting,
+                    ["staying"] = state.Staying,
+                },
+            },
+            state.Doing is "refused" or "waiting" ? TelemetryLevel.Warn : TelemetryLevel.Info);
+
+    /// <summary>
     /// The operator kept a recording of what the decoder was hearing
     /// (HM-DEC-088).
     /// </summary>

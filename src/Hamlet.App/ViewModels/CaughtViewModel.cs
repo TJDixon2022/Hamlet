@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
+using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Hamlet.RadioEngine.Capture;
@@ -77,11 +78,27 @@ public sealed partial class CaughtRow : ObservableObject
         => seconds < 60 ? $"{seconds:0} s" : $"{(int)(seconds / 60)} min {(int)seconds % 60} s";
 }
 
+/// <summary>His own library, as the list shows it (work instruction 608, HM-DEC-314).</summary>
+/// <param name="Sending">What sends to it.</param>
+/// <param name="Address">The address kept in the settings, or empty.</param>
+/// <param name="Keep">Keeps another, and sends there from now on.</param>
+public sealed record CaughtLibrary(ParkLibrary Sending, string Address, Action<string> Keep);
+
 /// <summary>What Park and record caught, newest first (work instruction 607, task 4, HM-DEC-313).</summary>
 /// <remarks>Hamlet plays no sound of its own: a row opens its folder, and whatever plays a WAV on his PC plays it.</remarks>
-public sealed class CaughtViewModel : ObservableObject
+public sealed partial class CaughtViewModel : ObservableObject
 {
     private readonly string _folder;
+    private readonly CaughtLibrary? _library;
+    private string _kept;
+
+    /// <summary>The library's address, as it stands in the box.</summary>
+    [ObservableProperty]
+    private string _libraryAddress;
+
+    /// <summary>What was sent and when, or what is in the way.</summary>
+    [ObservableProperty]
+    private string _libraryLine;
 
     /// <summary>An empty list, for the designer and the word count.</summary>
     public CaughtViewModel()
@@ -94,13 +111,36 @@ public sealed class CaughtViewModel : ObservableObject
     /// <param name="read">What it holds.</param>
     /// <param name="left">How many pieces are still to be sorted.</param>
     /// <param name="open">Opens a folder.</param>
-    public CaughtViewModel(string parkedFolder, ParkCatches read, int left, Action<string> open)
+    /// <param name="library">His own library, or null where there is nothing to send with.</param>
+    public CaughtViewModel(string parkedFolder, ParkCatches read, int left, Action<string> open, CaughtLibrary? library = null)
     {
         ArgumentNullException.ThrowIfNull(read);
 
         _folder = parkedFolder;
         Rows = new ObservableCollection<CaughtRow>(read.Catches.Select(c => new CaughtRow(c, open)));
         Counts = CountsOf(read, left);
+        _library = library;
+        _kept = _libraryAddress = library?.Address ?? string.Empty;
+        _libraryLine = library?.Sending.Line ?? ParkLibrary.OffWords;
+
+        if (library is null)
+        {
+            return;
+        }
+
+        library.Sending.Changed += OnSendingChanged;
+
+        // **FROM THE PRESS, NOT FROM THE CLOSING**: a recording he has pressed Delete on is not sent while the list is still open.
+        foreach (var row in Rows)
+        {
+            row.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName == nameof(CaughtRow.IsDeleted))
+                {
+                    library.Sending.Hold(row.Caught, row.IsDeleted);
+                }
+            };
+        }
     }
 
     /// <summary>The recordings, newest first.</summary>
@@ -111,7 +151,53 @@ public sealed class CaughtViewModel : ObservableObject
 
     /// <summary>The list has closed: what he deleted and did not take back goes now.</summary>
     /// <returns>How many recordings were deleted.</returns>
-    public int Close() => Rows.Where(r => r.IsDeleted).ToList().Count(r => ParkCatches.Delete(_folder, r.Caught));
+    public int Close()
+    {
+        UseAddress();
+
+        if (_library is not null)
+        {
+            _library.Sending.Changed -= OnSendingChanged;
+        }
+
+        return Rows.Where(r => r.IsDeleted).ToList().Count(Delete);
+    }
+
+    /// <summary>What stands in the box is the library's address from now on: he left the box, pressed Enter, pasted, or closed the list.</summary>
+    public void UseAddress()
+    {
+        if (_library is null || LibraryAddress.Trim() == _kept)
+        {
+            return;
+        }
+
+        _kept = LibraryAddress.Trim();
+        _library.Keep(_kept);
+        LibraryLine = _library.Sending.Line;
+    }
+
+    // Pasted, or cleared: more than one letter changed at once, so there is nothing more to wait for.
+    partial void OnLibraryAddressChanged(string? oldValue, string newValue)
+    {
+        if (Math.Abs(newValue.Length - (oldValue?.Length ?? 0)) > 1)
+        {
+            UseAddress();
+        }
+    }
+
+    private bool Delete(CaughtRow row)
+    {
+        var gone = ParkCatches.Delete(_folder, row.Caught);
+
+        if (!gone)
+        {
+            _library?.Sending.Never(row.Caught);
+        }
+
+        return gone;
+    }
+
+    private void OnSendingChanged() => Dispatcher.UIThread.Post(() => LibraryLine = _library!.Sending.Line);
 
     private static string CountsOf(ParkCatches read, int left)
     {

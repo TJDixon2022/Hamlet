@@ -175,6 +175,12 @@ public sealed class AppSettings
     /// <summary>When he last closed the list of what was caught, so the button can say how many are new since; null where he never has.</summary>
     public DateTime? CaughtSeenUtc { get; set; }
 
+    /// <summary>
+    /// The private git repository Park and record's kept Morse is sent to (work instruction 608, HM-DEC-314): empty, and nothing is sent, until he pastes one.
+    /// Never one with a name or a key in it: those are refused and not kept.
+    /// </summary>
+    public string LibraryAddress { get; set; } = "";
+
     /// <summary>Per-panel expand/collapse state, keyed by panel id. An absent
     /// key means expanded — a new panel arrives open (HM-DEC-021).</summary>
     public Dictionary<string, bool> PanelExpanded { get; set; } = new();
