@@ -6,8 +6,8 @@ WORK_INSTRUCTION: 608 - The recordings' library
 BALL: code
 NEXT_PASTE: none
 RULES_AT: HM-DEC-308 (2026-12-22)
-UPDATED: 2026-12-24T17:13:37-05:00
-NOTE: the proof: one night sent to a library on this disk
+UPDATED: 2026-12-24T17:17:19-05:00
+NOTE: the five outside tools next (limit 60 min each)
 MACHINE: LABMACHINE
 
 ---
