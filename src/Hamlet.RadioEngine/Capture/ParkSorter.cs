@@ -459,6 +459,7 @@ public sealed partial class ParkSorter : IDisposable
         };
 
         ParkFiles.CopyStretch(piece.WavPath, first, Sample(heard, to) - first, path + ".wav");
+        kept = kept with { StrengthDb = ParkStrength.Of(path + ".wav", letters, kept.FilterHz) is { } strength ? Math.Round(strength, 1) : null };
         File.WriteAllText(path + ".txt", Sheet(kept, piece));
         File.WriteAllText(path + ParkDraft.Extension, ParkDraft.Text(kept));
 

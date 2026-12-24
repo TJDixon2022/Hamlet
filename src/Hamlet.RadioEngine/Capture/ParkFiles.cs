@@ -73,6 +73,10 @@ public sealed record ParkKept(
     /// <summary>Where only the check readings have a letter; null in files made before work instruction 608.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<ParkMissed>? Missed { get; init; }
+
+    /// <summary>How far the station stood over the noise beside it, in decibels (<see cref="ParkStrength"/>); null where that could not be measured, or was not yet.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public double? StrengthDb { get; init; }
 }
 
 /// <summary>What became of one piece, in the session's record.</summary>

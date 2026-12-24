@@ -459,7 +459,7 @@ public sealed class ParkLibrary : IDisposable
 
         // An empty library names no branch, and gets one.
         var branch = head.Out.Split('\n').FirstOrDefault(l => l.StartsWith("ref: ", StringComparison.Ordinal))?[5..].Split('\t')[0] ?? "refs/heads/main";
-        var push = new Pushing(git, address, branch);
+        var push = new Pushing(git, WorkFolder, address, branch);
 
         if (push.Open(head.Out.Contains("\tHEAD", StringComparison.Ordinal)) is { } unopened)
         {
@@ -532,9 +532,14 @@ public sealed class ParkLibrary : IDisposable
         var wanted = stored.Except(clashing).Where(s => Wanted(s.Going)).ToList();
         var fresh = wanted.Where(s => s.Files.Exists(f => push.IdOf(f.Path) is null)).ToList();
 
-        if (fresh.Count > 0 && !push.Send(fresh.SelectMany(s => s.Files).ToList(), $"{Recordings(fresh.Select(s => s.Going))} recordings"))
+        if (fresh.Count > 0)
         {
-            return "stopped_partway";
+            var index = push.Rewrite(ParkIndex.FileName, before => ParkIndex.Add(before, fresh.Select(s => RowOf(s.Going)).OrderBy(r => r.StartUtc).ThenBy(r => r.Recording, StringComparer.Ordinal)));
+
+            if (index is not { } written || !push.Send([.. fresh.SelectMany(s => s.Files), written], $"{Recordings(fresh.Select(s => s.Going))} recordings"))
+            {
+                return "stopped_partway";
+            }
         }
 
         var ledger = Ledger();
@@ -543,6 +548,15 @@ public sealed class ParkLibrary : IDisposable
         ParkFiles.Save(Path.Combine(_root, LedgerName), ledger);
 
         return null;
+    }
+
+    private static IndexRow RowOf(Going going)
+    {
+        var part = going.Part;
+
+        return new IndexRow(
+            going.Keys.First(), string.Join(' ', part.Parts.Select(p => p.Name)), part.StartUtc, Math.Round(part.Seconds, 2), part.FrequencyHz, part.StrengthDb, part.WordsPerMinute,
+            part.Callsigns, part.BackedLetters, part.Letters.Count(l => l.T != " "));
     }
 
     private List<LibrarySent> Ledger() => ParkFiles.Load<List<LibrarySent>>(Path.Combine(_root, LedgerName)) ?? [];
@@ -640,7 +654,7 @@ public sealed class ParkLibrary : IDisposable
     private static string Count(int count, string one, string many) => $"{count} {(count == 1 ? one : many)}";
 
     // One run's commits, made on the library's own last one without its contents.
-    private sealed class Pushing(LibraryGit git, string address, string branch)
+    private sealed class Pushing(LibraryGit git, string folder, string address, string branch)
     {
         private readonly Dictionary<string, string> _there = new(StringComparer.OrdinalIgnoreCase);
         private string? _tip;
@@ -698,6 +712,23 @@ public sealed class ParkLibrary : IDisposable
             var ids = said.Out.Split('\n', StringSplitOptions.RemoveEmptyEntries);
 
             return said.Fault == LibraryFault.None && ids.Length == files.Count ? files.Zip(ids, (f, id) => (f.Path, id.Trim())).ToList() : null;
+        }
+
+        // A text file of the library's own, changed: fetched alone, whatever else is there. Null where it could not be read or stored.
+        public (string Path, string Id)? Rewrite(string path, Func<string, string> change)
+        {
+            var before = IdOf(path) is { } id ? git.Run(FetchLimit, null, "cat-file", "blob", id) : new LibrarySaid(LibraryFault.None, string.Empty);
+
+            if (before.Fault != LibraryFault.None)
+            {
+                return null;
+            }
+
+            var file = Path.Combine(folder, "rewritten-" + Path.GetFileName(path));
+
+            File.WriteAllText(file, change(before.Out));
+
+            return Store([(path, file)])?[0];
         }
 
         // One commit with these on top of the library's last, pushed, and seen there. False where any of it was not so.

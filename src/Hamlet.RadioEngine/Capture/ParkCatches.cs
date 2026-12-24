@@ -23,6 +23,10 @@ public sealed record ParkCatch(string Folder, IReadOnlyList<ParkKept> Parts)
     /// <summary>Every letter read in it, in order.</summary>
     public IEnumerable<ParkLetter> Letters => Parts.SelectMany(p => p.Letters);
 
+    /// <summary>How strong it was: the middle of its parts, or null where none could be measured. A part kept before that was done is measured now.</summary>
+    public double? StrengthDb => Parts.Select(p => p.StrengthDb ?? ParkStrength.Of(Path.Combine(Folder, p.Name + ".wav"), p.Letters, p.FilterHz)).OfType<double>().Order().ToList()
+        is { Count: > 0 } found ? found[found.Count / 2] : null;
+
     /// <summary>What share of its letters every reading that can hear them has: agreement between readings, and not letters right.</summary>
     public double AgreedShare => Letters.Count(l => l.T != " ") is var all and > 0 ? BackedLetters / (double)all : 0;
 

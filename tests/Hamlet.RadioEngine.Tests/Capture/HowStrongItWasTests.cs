@@ -1,0 +1,71 @@
+using Hamlet.RadioEngine.Audio;
+using Hamlet.RadioEngine.Capture;
+using Hamlet.RadioEngine.Tests.Cw;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Hamlet.RadioEngine.Tests.Capture;
+
+/// <summary>**HOW STRONG A STATION WAS, MEASURED FROM ITS RECORDING** (work instruction 608, task 3): made calls over made noise, whose strength is known.</summary>
+public sealed class HowStrongItWasTests(ITestOutputHelper output) : ParkPieces
+{
+    // Letters laid every half second on tones of a tenth of a second at 600 Hz, over noise that makes them this strong in 75 Hz.
+    private string Made(double decibels, double noise = 0.02)
+    {
+        var random = new Random(608);
+        var tone = Math.Sqrt(2 * noise * noise * 75 / (Rate / 2.0) * Math.Pow(10, decibels / 10));
+        var sound = Enumerable.Range(0, 60 * Rate).Select(i =>
+        {
+            var hiss = noise * Math.Sqrt(-2 * Math.Log(1 - random.NextDouble())) * Math.Cos(2 * Math.PI * random.NextDouble());
+
+            return (float)(hiss + (i % (Rate / 2) < Rate / 10 && i > 20 * Rate && i < 40 * Rate ? tone * Math.Sin(2 * Math.PI * 600 * i / Rate) : 0));
+        }).ToArray();
+        var path = Path.Combine(Captures, $"made-{decibels}-{noise}.wav");
+
+        Directory.CreateDirectory(Captures);
+        WavAudio.Write(path, new MonoAudio(Rate, sound));
+
+        return path;
+    }
+
+    private static List<ParkLetter> Letters(bool backed = true) => Enumerable.Range(0, 40).Select(i => new ParkLetter("E", 20 + (i * 0.5), backed, 600)).ToList();
+
+    [Theory]
+    [InlineData(10)]
+    [InlineData(20)]
+    [InlineData(30)]
+    public void AKnownStrengthIsMeasured(double decibels)
+    {
+        var found = ParkStrength.Of(Made(decibels), Letters(), 500);
+
+        output.WriteLine($"made at {decibels}, measured at {found:0.0}");
+        Assert.InRange(found!.Value, decibels - 1.5, decibels + 1.5);
+    }
+
+    /// <summary>What cannot be measured is not known, and is never nought: no letter to measure at, no noise to measure against, a filter too narrow to hear any beside the tone, no file.</summary>
+    [Fact]
+    public void WhatCannotBeMeasuredIsNotKnown()
+    {
+        var path = Made(20);
+
+        Assert.Null(ParkStrength.Of(path, Letters(backed: false), 500));
+        Assert.Null(ParkStrength.Of(path, [], 500));
+        Assert.Null(ParkStrength.Of(path, Letters(), 199));
+        Assert.NotNull(ParkStrength.Of(path, Letters(), 200));
+        Assert.NotNull(ParkStrength.Of(path, Letters(), null));
+        Assert.Null(ParkStrength.Of(Made(20, noise: 0), Letters(), 500));
+        Assert.Null(ParkStrength.Of(path + "x", Letters(), 500));
+    }
+
+    /// <summary>The sorter measures it and keeps it beside the letters.</summary>
+    [Fact]
+    public void TheSorterKeepsIt()
+    {
+        using var sorter = Sort(Lay(Hiss(60, (10, "CQ CQ DE W1AW W1AW K")), 60));
+
+        var kept = Kept("kept-0001-000");
+
+        output.WriteLine($"{kept.StrengthDb:0.0} dB");
+        Assert.InRange(kept.StrengthDb!.Value, 20, 45);
+    }
+}
