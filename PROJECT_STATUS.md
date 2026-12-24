@@ -6,8 +6,8 @@ WORK_INSTRUCTION: 606 - Hamlet brought up to date
 BALL: code
 NEXT_PASTE: none
 RULES_AT: HM-DEC-308 (2026-12-22)
-UPDATED: 2026-12-23T22:32:54-05:00
-NOTE: app line 278 of 278; engine line running beside the tools (step 1 of 45 min)
+UPDATED: 2026-12-23T22:42:03-05:00
+NOTE: engine line running beside the tools (step 10 of 45 min)
 MACHINE: LABMACHINE
 
 ---
