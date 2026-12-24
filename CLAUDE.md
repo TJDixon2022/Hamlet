@@ -43,6 +43,8 @@ A `rules\` file that does not exist yet means this project's rules for that work
 CARRY-ACROSS: NightShift\
 PARTNERS: none
 STANDARD-PUSH: trunk
+CODE-CHECK-TESTS: tests/Hamlet.RadioEngine.Tests | (FullyQualifiedName~TheUnslottedSendTests|FullyQualifiedName~TheFt8AndFt4SendsAreByteIdenticalTests|FullyQualifiedName~TheVaricodeTests|FullyQualifiedName~ThePsk31ExchangeParserTests|FullyQualifiedName~ThePsk31MessageSplitTests|FullyQualifiedName~ThePsk31TurnTests|FullyQualifiedName~ThePsk31OfferTests|FullyQualifiedName~TheClustersAreOnTheSheetTests|FullyQualifiedName~Cw.TheLearnedReaderTests|FullyQualifiedName~Cw.TheDeepReaderTests|FullyQualifiedName~Cw.TheDeepRulesTests|FullyQualifiedName~Cw.TheCheckReadingsTests)&FullyQualifiedName!~TheReferenceIsMatched
+CODE-CHECK-TESTS: tests/Hamlet.App.Tests | FullyQualifiedName~TheOperatorsFolderIsNotOursTests|FullyQualifiedName~DecisionLogOrderTests|FullyQualifiedName~TheRecordNamesTheReaderTests|FullyQualifiedName~CallsignPrivacyTests|FullyQualifiedName~TheTestsStayOffTheNetworkTests|FullyQualifiedName~TheSettingsSurviveAnUpgradeTests|FullyQualifiedName~TheRefusalNamesTheFaultTests|FullyQualifiedName~ThePressingOfCqTests|FullyQualifiedName~TheStopIsAlwaysOnScreenTests|FullyQualifiedName~BindingHealthTests
 CC-RULE: Unattended (HM-DEC-307): nothing may wait for Tim. Skip a step that would open a prompt, a dialog or a window, report it, and carry on.
 
 

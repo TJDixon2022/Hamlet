@@ -9,6 +9,7 @@ Each rule carries its ruling. The ruling whole, with its reasons and what was re
 - No unit is complete if a mode that read or sent before it reads or sends less after it. The guards are in `docs/carry-forward-tests.txt`. (HM-DEC-165)
 - Green means no new red. Inherited reds are named and counted, not only counted. (HM-DEC-151)
 - One engine line, one app line and one survey in a unit, at the end; quick measures in a round; at most three rounds; no rule-off survey. The lock is taken with the root named. (HM-DEC-301)
+- The five outside tools run in every unit over the lines it changed, and the budget does not count them. (HM-DEC-311)
 
 ## Records and versions
 

@@ -7,6 +7,7 @@ Each rule carries its ruling. The ruling whole, with its reasons and what was re
 ## What may be run
 
 - No whole test project is run in a unit, nothing is run in the background and polled, and every run has a time limit. The two lines and named tests only. (HM-DEC-155)
+- The outside tools run only the tests on the `CODE-CHECK-TESTS:` lines of `CLAUDE.md`. A test that needs a radio, a sound card or a real window never goes on them, and `TheOperatorsFolderIsNotOursTests` stays on them. (HM-DEC-311)
 - The CW survey runs by its own filter and is on neither line. (HM-DEC-271)
 - A test is added with the breakage it would catch named. (HM-DEC-154)
 - Every timer the app starts is in `UiTimers`, and each test stops them when it ends. (HM-DEC-267)

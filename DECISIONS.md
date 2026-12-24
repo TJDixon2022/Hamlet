@@ -19,6 +19,7 @@ nothing checked it. `DecisionLogOrderTests` checks it now.
 
 | Date | Decision | Why | Ref |
 |---|---|---|---|
+| 2026-12-23 | **The five outside tools run in every unit, and the run budget does not count them** (work instruction 606, PC-003). Lizard, Roslynator, AltCover, Stryker.NET and Cppcheck go over every line of code a unit changed, by `code-check.py`. Tim, 2026-12-22: "All code that is added or modified must go through all 5 of the tools, whether that's night shift or not. Let's run them on everything with each work unit." Supersedes HM-DEC-301 where its budget would leave no room for them, and nothing else: one engine line, one app line, one survey, as before. | Mutation testing had been kept for the nights, so a unit's own changes were never tried by it. | HM-DEC-311 |
 | 2026-12-23 | **Only a check reading that can hear a letter votes on it, and readings that fell behind start again** (work instruction 606). A reading moves the pitch with the speed and DeepCW hears 400 to 1200 Hz, so 0.90 votes from 444 Hz up and 1.25 up to 960 Hz; a letter is backed where every reading that votes has it. Readings that fell behind start afresh once caught up and after a wait of 30 s, 2 min and 8 min, three times at most; the record names the stop and the return, and the operator is told once. Supersedes HM-DEC-309 where it asked both readings of every letter and where it gave them up for good, and nothing else. | At 420 or 1000 Hz a call that read right was dimmed whole, and one busy minute cost the checking for the rest of an evening. | HM-DEC-310 |
 | 2026-12-22 | **A letter DeepCW prints is dimmed where its check readings do not have it**, superseding HM-DEC-305's line of one half for letters DeepCW prints and nothing else. The same network reads the sound again at 0.90 and 1.25 times the speed; a letter both have within 0.2 s is backed. The planner put the rule to Tim with its figures and told him that starting the unit is his yes. Dimmed, wrong and right: the twelve-plus-three 3 and 0, 2 and 1 once `H RD` was corrected to `HARD`; Ken 8 and 3; Bryan 4 and 0; W1AW 1 and 0. No letter or space moves; 0.24 s a second of audio; letters print about half a second later. Ordered by work instruction 605. | DeepCW is sure of itself when it is wrong. | HM-DEC-309 |
 | 2026-12-22 | **DeepCW is Hamlet's CW reader**, superseding HM-DEC-304 on which reader is on and nothing else. Every letter printed is read by DeepCW, a published network by `e04`, MIT; the learned reader stays behind `CwRules.DeepCw` and still names the prosigns and feeds the panel's pitch, speed and light, and prints under a CW pitch of 450 Hz. Asked whether to make it the reader, Tim answered "Yes. Build it." The twelve-plus-three 297 from 286, spaces 87 of 110 from 70, W1AW 2133 from 2128, the first recording whole, the fist bank 5606 from 5289, loud noise silent; but wrong 17 from 13, invented 13 from 3, and the made hands of the wild bank 3130 from 3271. 0.14 s a second of audio. The quiet rule and the prosign join are the planner's. Ordered by work instruction 604. | It read more of the real recordings than the reader before it. | HM-DEC-308 |
@@ -330,6 +331,27 @@ nothing checked it. `DecisionLogOrderTests` checks it now.
 
 Rulings, newest first. A ruling is never edited — a later decision supersedes
 it by id. Index in `CLAUDE.md` §1.
+
+---
+id: HM-DEC-311
+date: 2026-12-23
+supersedes: HM-DEC-301 (its budget, where it would leave no room for the outside tools; nothing else)
+refs: work instruction 606, PC-003, STD-DEC-035, HM-DEC-301, HM-DEC-155, UNIT_RUN_BUDGET.md, tools/standard/code-check.py, CLAUDE.md
+---
+
+**HM-DEC-311 - The five outside tools run in every unit, and the run budget does not count them.**
+
+Tim, 2026-12-22: *"All code that is added or modified must go through all 5 of the tools, whether that's night shift or not. Let's run them on everything with each work unit."*
+
+**What runs.** Lizard, Roslynator, AltCover, Stryker.NET and Cppcheck, over the lines the unit changed, by `python tools/standard/code-check.py --unit <n>`, once the code is committed. Cppcheck has no C or C++ here to read. A finding is fixed or answered, and no unit ends `complete` without the record in `code-check\`.
+
+**What they may run.** The tests on the `CODE-CHECK-TESTS:` lines of `CLAUDE.md`, and no others: none needs a radio, a sound card or a real window. HM-DEC-155 stands: no whole test project is run.
+
+**What keeps them off the operator's own folder.** `ApplicationData` follows no environment variable on Windows, so a `CODE-CHECK-ENV:` line would prove nothing. What does it is `TheOperatorsFolderGuard`, a module initializer in `Hamlet.App.Tests`: it points `SettingsStore.DataFolder` at a temporary folder as the test assembly loads, before any test, whoever runs the assembly. `SettingsStore` is the only place in `src` that names the real folder, and the engine names none. `TheOperatorsFolderIsNotOursTests` is on the lines and fails if the pointing stops working. Measured on LABMACHINE, 2026-12-23: every file in the real folder had the same size and time after the named tests as before.
+
+HM-DEC-301's budget stands for everything else.
+
+Recorded by work instruction 606. The ruling is Tim's; the wording and the choice of tests are the author's.
 
 ---
 id: HM-DEC-310

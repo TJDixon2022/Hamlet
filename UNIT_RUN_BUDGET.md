@@ -17,6 +17,9 @@ ruling so that Claude Code refuses a unit that breaks it.
 - **Target: a unit finishes in 60 to 90 minutes.** If the trace shows it will not, the unit
   stops after the current round, measures once, and reports.
 
+- **The five outside tools are not counted** (HM-DEC-311, Tim's ruling of 2026-12-22): `code-check.py` runs in every unit, over
+  the lines the unit changed, with the tests `CLAUDE.md` names on its `CODE-CHECK-TESTS:` lines.
+
 ## For the writer of work instructions (Claude, in chat)
 
 Every work instruction header carries the line: *"Run budget: UNIT_RUN_BUDGET.md applies - one
