@@ -109,7 +109,7 @@ public sealed class CwSenderGate
     /// **A CLEAN JUMP OF TWO IS TWO KINDS, AS BEFORE**: where two neighbours differ by <see cref="TwoKindsRatio"/> the widest such
     /// jump parts them. **AND TWO STABLE CLUSTERS ARE TWO KINDS UNDER IT** (work instruction 577, HM-DEC-281,
     /// <see cref="CwRules.ShortDah"/>): with no such jump, two means in log length from the widest jump part them, judged over <see cref="TwoKindsMarks"/> marks or more, where each kind
-    /// recurs, three marks or more, each is no wider than <see cref="TwoKindsWidest"/>, the dah centre stands at least <see cref="MinDahDitRatio"/> times the dit's, and the two centres
+    /// recurs, three marks or more, each is no wider than <see cref="TwoKindsWidest"/>, the dah center stands at least <see cref="MinDahDitRatio"/> times the dit's, and the two centers
     /// stand <see cref="TwoKindsSpreads"/> of the wider cluster's spreads apart. A smear of lengths, which a carrier keyed at random
     /// and noise make, parts at about three and a half.
     /// </remarks>
@@ -316,8 +316,8 @@ public sealed class CwSenderGate
     private string _clustersLine = "nobody printed";
 
     /// <summary>
-    /// **THE PRINTED SENDER'S GAP CLUSTERS, FOR THE SHEET** (work instruction 565, task 2): its letter-gap cluster's centre and
-    /// top (the 90th percentile), its word-gap cluster's centre and bottom (the 10th) where one shows, and the word line, in ms,
+    /// **THE PRINTED SENDER'S GAP CLUSTERS, FOR THE SHEET** (work instruction 565, task 2): its letter-gap cluster's center and
+    /// top (the 90th percentile), its word-gap cluster's center and bottom (the 10th) where one shows, and the word line, in ms,
     /// as they stood at the last letter it printed. Safe to read from any thread.
     /// </summary>
     public string ClustersLine => Volatile.Read(ref _clustersLine);
@@ -333,10 +333,10 @@ public sealed class CwSenderGate
         }
 
         var word = lines.WordGaps is { } w
-            ? string.Create(System.Globalization.CultureInfo.InvariantCulture, $"word centre {w.Average() * 1000:0}, bottom {CwPatternGate.Percentile(w, CwPatternGate.WordBottomShare) * 1000:0} ({w.Count} gaps)")
+            ? string.Create(System.Globalization.CultureInfo.InvariantCulture, $"word center {w.Average() * 1000:0}, bottom {CwPatternGate.Percentile(w, CwPatternGate.WordBottomShare) * 1000:0} ({w.Count} gaps)")
             : "no word cluster";
 
-        return string.Create(System.Globalization.CultureInfo.InvariantCulture, $"letter centre {letter.Average() * 1000:0}, top {CwPatternGate.Percentile(letter, CwPatternGate.LetterTopShare) * 1000:0} ({letter.Count} gaps); {word}; line {lines.WordSeconds * 1000:0} ms{(double.IsFinite(dahOverDit) ? $"; dah over dit {dahOverDit:0.00}" : string.Empty)}");
+        return string.Create(System.Globalization.CultureInfo.InvariantCulture, $"letter center {letter.Average() * 1000:0}, top {CwPatternGate.Percentile(letter, CwPatternGate.LetterTopShare) * 1000:0} ({letter.Count} gaps); {word}; line {lines.WordSeconds * 1000:0} ms{(double.IsFinite(dahOverDit) ? $"; dah over dit {dahOverDit:0.00}" : string.Empty)}");
     }
     // Written by Publish on the audio thread, read by ShapeReading on any.
     private CwShapeSideReading _shapeReading = CwShapeSideReading.Nothing;
@@ -704,7 +704,7 @@ public sealed class CwSenderGate
     /// <summary>The printed sender's clusters as last measured on this thread: for the tests' report (work instruction 513).</summary>
     internal static string LastClusters => _lastClusters ?? "not measured";
 
-    /// <summary>The centre and spread of some lengths in log-length (unit 513): shared with the gate's gap clusters (work instruction 525).</summary>
+    /// <summary>The center and spread of some lengths in log-length (unit 513): shared with the gate's gap clusters (work instruction 525).</summary>
     internal static (double Mu, double Sd) LogStats(IReadOnlyCollection<double> lengths) => Sender.LogStats(lengths);
 
     /// <summary>The boundary between two clusters of lengths (unit 513): shared with the gate's gap clusters (work instruction 525).</summary>
@@ -1484,7 +1484,7 @@ public sealed class CwSenderGate
 
                 // **THE KEPT LINE SORTS THE MARKS NOW; THE MARKS NOW PLACE THE LINE**: the line kept only says which of the
                 // marks now are dits and which dahs, and the line between them is drawn again from the two, where a mark sits
-                // as many spreads from either centre, as a clean split's is. A straight key's lengths wander, and a line kept
+                // as many spreads from either center, as a clean split's is. A straight key's lengths wander, and a line kept
                 // from a stretch where they sat elsewhere read the C of its second N0CALL as an F.
                 var lengths = MarksNow().Select(m => m.ToSeconds - m.FromSeconds).ToList();
                 var shorts = lengths.Where(l => l < kept).ToList();
@@ -1638,7 +1638,7 @@ public sealed class CwSenderGate
         /// </remarks>
         public const double HandSpread = 0.25;
 
-        /// <summary>The centre and spread of some lengths, in log-length, the spread floored.</summary>
+        /// <summary>The center and spread of some lengths, in log-length, the spread floored.</summary>
         internal static (double Mu, double Sd) LogStats(IReadOnlyCollection<double> lengths)
         {
             var logs = lengths.Select(l => Math.Log(l)).ToList();
@@ -1649,12 +1649,12 @@ public sealed class CwSenderGate
         }
 
         /// <summary>
-        /// Where a length is as many of one cluster's spreads from its centre as of the other's from its
+        /// Where a length is as many of one cluster's spreads from its center as of the other's from its
         /// own: the boundary between two kinds, in seconds (work instruction 513, R113).
         /// </summary>
         /// <remarks>
         /// **THE SPREAD DECIDES, NOT THE MIDPOINT.** With equal spreads it is the geometric mean of the
-        /// two centres, the old line; where one cluster is wider, a length is the kind it sits fewer of
+        /// two centers, the old line; where one cluster is wider, a length is the kind it sits fewer of
         /// that kind's spreads from, which is the ear's reading of a fist whose dahs wander more than
         /// its dits.
         /// </remarks>
@@ -1663,7 +1663,7 @@ public sealed class CwSenderGate
 
         // **THE SENDER'S MARKS ARE TWO CLUSTERS, DIT AND DAH** (work instruction 513, R113, HM-DEC-217).
         // Sorted lengths are split at the widest ratio between neighbors, where two neighbors differ by
-        // TwoKindsRatio, with the boundary where a mark sits as many spreads from either centre; a hand's
+        // TwoKindsRatio, with the boundary where a mark sits as many spreads from either center; a hand's
         // overlapping clusters are no longer taken as two kinds (work instruction 534, HM-DEC-238).
         // The short side, and the boundary.
         private (List<double> Shorts, double? Split) Kinds()
@@ -1728,7 +1728,7 @@ public sealed class CwSenderGate
 
             // **A CLEAN GAP BETWEEN THE LENGTHS IS TWO KINDS, AS BEFORE.** Where two neighbors differ by
             // TwoKindsRatio, the marks fall into two kinds there, as they have since unit 490; only the
-            // line between them moves, to where a mark sits as many spreads from either centre.
+            // line between them moves, to where a mark sits as many spreads from either center.
             if (widest >= TwoKindsRatio)
             {
                 var shortSide = lengths.Take(at).ToList();

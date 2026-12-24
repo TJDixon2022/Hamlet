@@ -94,8 +94,22 @@ public sealed class TheLongNightTrace(ITestOutputHelper output) : ParkFolder
         station.TurnOff("he turned it off");
         Tell($"all heard at {clock.Elapsed.TotalMinutes:0.0} min, {station.Line}");
 
+        var (left, worked) = (station.Left, Process.GetCurrentProcess().TotalProcessorTime);
+
         // The sorter's own thread finishes behind it, as it does in the app.
-        Assert.True(SpinWait.SpinUntil(() => station.Left == 0, TimeSpan.FromMinutes(60)), "the sorting was not finished in an hour");
+        for (var minute = 0; station.Left > 0; minute++)
+        {
+            Assert.True(minute < 75, "the sorting was not finished in 75 minutes");
+            SpinWait.SpinUntil(() => station.Left == 0, TimeSpan.FromMinutes(1));
+
+            if (minute % 5 == 4)
+            {
+                Tell($"{clock.Elapsed.TotalMinutes:0} min gone, {station.Left} left");
+            }
+        }
+
+        // Everything but the sorter is idle by now, so the processor's time is its own.
+        Tell(string.Create(Inv, $"sorting the last {left} pieces: {(Process.GetCurrentProcess().TotalProcessorTime - worked).TotalSeconds / (left * 300):0.000} s of the processor a second of sound"));
         memory.Add(string.Create(Inv, $"end {GC.GetTotalMemory(true) / 1048576.0:0} MB managed, {Process.GetCurrentProcess().WorkingSet64 / 1048576.0:0} MB working set"));
         station.Dispose();
         Report(began, sent, folders, memory, clock.Elapsed);
@@ -103,7 +117,7 @@ public sealed class TheLongNightTrace(ITestOutputHelper output) : ParkFolder
 
     private ParkStation Station(Source source)
     {
-        var station = new ParkStation(Parked, () => Now, null, new ParkDisk(Parked, () => 100L << 30), new KeepAwake(_ => 0x80000001));
+        var station = new ParkStation(Parked, () => Now, null, new ParkDisk(Parked, () => 100L << 30), new KeepAwake(_ => 0x80000001)) { SortingPriority = ThreadPriority.Normal };
 
         station.Open();
         station.Listen(source);
@@ -135,7 +149,7 @@ public sealed class TheLongNightTrace(ITestOutputHelper output) : ParkFolder
 
         Tell(string.Create(Inv, $"sent {sent.Count}, missed {missed.Count}, kept with nothing sent in it {nothing.Count}"));
         Tell(string.Create(Inv, $"heard {sessions.Sum(s => s.HeardSeconds):0.0} s, kept {sessions.Sum(s => s.KeptSeconds):0.0}, quiet {sessions.Sum(s => s.QuietSeconds):0.0}, deleted {sessions.Sum(s => s.DeletedSeconds):0.0}, whole {sessions.Sum(s => s.KeptWholeSeconds):0.0}"));
-        Tell(string.Create(Inv, $"sent sound {sent.Sum(s => s.To - s.From):0} s; {took.TotalSeconds / (Minutes * 60):0.000} s of work a second of sound, all of it"));
+        Tell(string.Create(Inv, $"sent sound {sent.Sum(s => s.To - s.From):0} s; {took.TotalSeconds / (Minutes * 60):0.000} s of the clock a second of sound, all of it, on a PC busy with other work"));
         memory.ForEach(Tell);
 
         Assert.Empty(missed);

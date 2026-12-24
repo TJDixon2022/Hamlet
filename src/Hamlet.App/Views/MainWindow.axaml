@@ -1288,7 +1288,7 @@
                 <StackPanel Spacing="8">
 
                     <ctl:GlossaryTextControl
-                        Text="Calling CQ over and over is most of what finding a contact is, and it is the part that wears you out before anybody answers. Hamlet will do the calling and listen between rounds, and it stops the moment it hears somebody. It sends into a dummy load while this is being proved, which is not caution for its own sake: an automatic transmitter that goes wrong goes wrong on a frequency somebody else is using."
+                        Text="Calling CQ over and over is most of what finding a contact is, and it is the part that wears you out before anybody answers. Hamlet will do the calling and listen between rounds, and it stops the moment it hears somebody. It sends on the air, on the frequency your radio is on, and it stops when it hears somebody."
                         FontSize="12" LineSpacing="1.45"
                         Foreground="{StaticResource HmTextMutedBrush}" />
 

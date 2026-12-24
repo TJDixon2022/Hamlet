@@ -257,7 +257,7 @@
             <Setter Property="TextElement.Foreground" Value="White" />
         </Style>
 
-        <!-- **ON CANNOT BE MISTAKEN FOR OFF** (work instruction 607, HM-DEC-313): filled dark with white, bold words, where a button at rest is white
+        <!-- **ON CANNOT BE MISTAKEN FOR OFF** (work instruction 607, HM-DEC-313): filled dark with white, bold words, where a button at rest is pale
              with dark ones, so it reads across a room and in grayscale. The words change too, so the fill is never the only sign. -->
         <Style Selector="Button.hm-on /template/ ContentPresenter">
             <Setter Property="Background" Value="{StaticResource HmAmberDeepBrush}" />

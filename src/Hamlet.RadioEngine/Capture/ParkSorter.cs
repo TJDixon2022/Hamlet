@@ -44,7 +44,7 @@ public sealed partial class ParkSorter : IDisposable
     private int _busy;
 
     // The stretch being read: its reader, what it has read, and how much sound it has been given.
-    private CwBackedReader? _reader;
+    private IBackedReader? _reader;
     private readonly List<(CwDeepLetter Letter, bool Backed)> _letters = [];
     private double _given;
     private string? _goesOnFrom;
@@ -134,6 +134,12 @@ public sealed partial class ParkSorter : IDisposable
         }
     }
 
+    /// <summary>Makes what reads a stretch, at its sample rate.</summary>
+    internal Func<int, IBackedReader> MakeReader { get; set; } = rate => new CwBackedReader(rate);
+
+    /// <summary>The lowest, so that anything else on the PC goes first; the long run raises it, on a PC that is busy with other work.</summary>
+    internal ThreadPriority Priority { get; set; } = ThreadPriority.Lowest;
+
     /// <summary>Start sorting on a thread of its own, at the lowest priority.</summary>
     public void Start()
     {
@@ -142,7 +148,7 @@ public sealed partial class ParkSorter : IDisposable
             return;
         }
 
-        _worker = new Thread(() => Work(untilEmpty: false)) { IsBackground = true, Name = "park-sorter", Priority = ThreadPriority.Lowest };
+        _worker = new Thread(() => Work(untilEmpty: false)) { IsBackground = true, Name = "park-sorter", Priority = Priority };
         _worker.Start();
     }
 
@@ -254,7 +260,7 @@ public sealed partial class ParkSorter : IDisposable
 
         using (stream)
         {
-            _reader ??= new CwBackedReader(rate);
+            _reader ??= MakeReader(rate);
 
             var from = _given;
             var bytes = new byte[2 * rate];

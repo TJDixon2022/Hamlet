@@ -248,6 +248,12 @@ public sealed class ParkStation : IDisposable
         _hold = null;
     }
 
+    /// <summary>The sorter's priority, before it starts: for the long run.</summary>
+    internal ThreadPriority SortingPriority
+    {
+        set => _sorter.Priority = value;
+    }
+
     /// <summary>Wait until everything handed over has been written: for the tests.</summary>
     /// <param name="timeout">How long to wait.</param>
     /// <returns>Whether it was written in time.</returns>

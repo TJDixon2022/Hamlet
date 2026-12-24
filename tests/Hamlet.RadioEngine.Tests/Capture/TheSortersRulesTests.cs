@@ -1,0 +1,235 @@
+using Hamlet.RadioEngine.Audio;
+using Hamlet.RadioEngine.Capture;
+using Hamlet.RadioEngine.Cw;
+using Xunit;
+
+namespace Hamlet.RadioEngine.Tests.Capture;
+
+/// <summary>
+/// **WHAT IS KEPT, WHAT IS DELETED AND WHAT IS SAID OF IT** (work instruction 607, task 2, HM-DEC-313), with a stand-in for the reader so that every edge can be
+/// tried at once: a loud sample is a backed letter and a softer one a doubted letter. The real reader is in <c>TheMorseIsKeptAndTheRestIsNotTests</c>.
+/// </summary>
+public sealed class TheSortersRulesTests : ParkPieces
+{
+    // Nothing but these letters, one a second from each start: so many backed, or doubted where the count is below nought.
+    private static float[] Letters(int seconds, params (int At, int Count)[] runs)
+    {
+        var sound = new float[seconds * Rate];
+
+        foreach (var (at, count) in runs)
+        {
+            for (var i = 0; i < Math.Abs(count); i++)
+            {
+                sound[(at + i) * Rate] = count > 0 ? 0.5f : 0.25f;
+            }
+        }
+
+        return sound;
+    }
+
+    private ParkSorter Quick(IEnumerable<ParkPiece> pieces, Func<bool>? mayRead = null, bool end = true)
+    {
+        var sorter = new ParkSorter(Parked, mayRead) { MakeReader = rate => new Laid(rate) };
+
+        foreach (var piece in pieces)
+        {
+            sorter.Add(piece);
+        }
+
+        if (end)
+        {
+            sorter.End(Session);
+        }
+
+        sorter.SortAll();
+
+        return sorter;
+    }
+
+    private ParkSorted Of(int piece) => ParkSorter.SessionOf(Session).Pieces.Single(p => p.Number == piece);
+
+    /// <summary>Five backed letters are kept with thirty seconds before and sixty after the first of them; four, or five doubted, are not.</summary>
+    [Fact]
+    public void FiveBackedLettersAreKeptAndFourAreNot()
+    {
+        var sorter = Quick(Lay(Letters(600, (100, 5), (300, 4), (400, -20)), 300, 300));
+
+        Assert.Equal(["kept-0001-070.json", "kept-0001-070.txt", "kept-0001-070.wav"], Files("kept-*"));
+
+        var kept = Kept("kept-0001-070");
+
+        Assert.Equal((90.0, 5, Now.AddSeconds(70), 7_055_000L, "CW", 500.0, (string?)null), (kept.Seconds, kept.BackedLetters, kept.StartUtc, kept.FrequencyHz, kept.Mode, kept.FilterHz, kept.FollowsOn));
+        Assert.Equal([30.0, 31.0, 32.0, 33.0, 34.0], kept.Letters.Select(l => l.At));
+        Assert.All(kept.Letters, l => Assert.Equal(("A", true, 600.0), (l.T, l.Backed, l.Hz)));
+        Assert.Equal((300.0, 90.0, 30.0, 180.0), (Of(1).HeardSeconds, Of(1).KeptSeconds, Of(1).QuietSeconds, Of(1).DeletedSeconds));
+        Assert.Equal((300.0, 0.0, 0.0, 300.0), (Of(2).HeardSeconds, Of(2).KeptSeconds, Of(2).QuietSeconds, Of(2).DeletedSeconds));
+        Assert.Equal((1, 0), (sorter.KeptFrom(Session), sorter.Left));
+        Assert.Empty(Files("piece-*"));
+    }
+
+    /// <summary>What is kept is the sound itself, sample for sample, and its sheet says where it came from.</summary>
+    [Fact]
+    public void WhatIsKeptIsTheSoundAndTheSheetSaysWhereItCameFrom()
+    {
+        var sound = Letters(300, (100, 5), (110, -1));
+
+        Quick(Lay(sound, 300));
+
+        var kept = WavAudio.Read(Path.Combine(Session, "kept-0001-070.wav"));
+        var sheet = File.ReadAllText(Path.Combine(Session, "kept-0001-070.txt"));
+
+        Assert.Equal((Rate, 90 * Rate), (kept.SampleRate, kept.Samples.Length));
+        Assert.Equal(sound.Skip(70 * Rate).Take(90 * Rate).Select(s => MathF.Round(s, 3)), kept.Samples.Select(s => MathF.Round(s, 3)));
+        Assert.Contains("letters    6, 5 of them backed", sheet, StringComparison.Ordinal);
+        Assert.Contains("seconds    90.0", sheet, StringComparison.Ordinal);
+        Assert.Contains("text       AAAAAB", sheet, StringComparison.Ordinal);
+        Assert.Contains("cut from   piece 1, whose own sheet follows", sheet, StringComparison.Ordinal);
+        Assert.EndsWith("the sheet of piece 1", sheet, StringComparison.Ordinal);
+    }
+
+    /// <summary>A call at the cut is one recording in two parts, the second naming the first; where the dial moved between, it is not.</summary>
+    [Theory]
+    [InlineData(7_055_000, 0, "kept-0001-268", 1)]
+    [InlineData(7_055_100, 0, "kept-0001-268", 1)]
+    [InlineData(7_055_101, 0, null, 0)]
+    [InlineData(7_055_000, 1, null, 0)]
+    public void ACallAcrossTheCut(long next, int missing, string? followsOn, int count)
+    {
+        var pieces = Lay(Letters(600, (298, 5)), 300, 300);
+
+        pieces[1] = pieces[1] with { Radio = At7055 with { FrequencyHz = next }, FirstSample = pieces[1].FirstSample + missing };
+
+        var sorter = Quick(pieces);
+
+        Assert.Equal(count, sorter.KeptFrom(Session));
+        Assert.Equal(count == 0 ? [] : ["kept-0001-268.wav", "kept-0002-000.wav"], Files("kept-*.wav"));
+
+        if (followsOn is not null)
+        {
+            Assert.Equal((followsOn, 58.0, 32.0), (Kept("kept-0002-000").FollowsOn, Kept("kept-0002-000").Seconds, Kept(followsOn).Seconds));
+        }
+    }
+
+    /// <summary>One stretch an hour of what is deleted is kept, from the middle of the longest, and never what was kept as Morse.</summary>
+    [Fact]
+    public void OneQuietStretchAnHour()
+    {
+        Quick(Lay(Letters(3900, (100, 5)), Enumerable.Repeat(300, 13).ToArray()));
+
+        Assert.Equal(["quiet-0001-215.wav", "quiet-0013-135.wav"], Files("quiet-*"));
+        Assert.Equal(30 * Rate, WavAudio.Read(Path.Combine(Session, "quiet", "quiet-0001-215.wav")).Samples.Length);
+    }
+
+    /// <summary>With less than half a minute left over there is nothing to keep as a check.</summary>
+    [Fact]
+    public void NoQuietStretchWhereNearlyAllWasKept()
+    {
+        Quick(Lay(Letters(119, (30, 5)), 119));
+
+        Assert.Equal((90.0, 0.0, 29.0), (Of(1).KeptSeconds, Of(1).QuietSeconds, Of(1).DeletedSeconds));
+        Assert.Empty(Files("quiet-*"));
+    }
+
+    /// <summary>A piece waits for the minute after it, and is still there until then.</summary>
+    [Fact]
+    public void APieceIsDecidedOnceTheMinuteAfterItIsRead()
+    {
+        var sorter = Quick(Lay(Letters(360), 300, 59), end: false);
+
+        Assert.Equal(2, sorter.Left);
+        Assert.Equal(2, Files("piece-*.wav").Length);
+        sorter.End(Session);
+        sorter.SortAll();
+        Assert.Equal(0, sorter.Left);
+        Assert.Empty(Files("piece-*.wav"));
+
+        Directory.Delete(Session, true);
+        Assert.Equal(1, Quick(Lay(Letters(360), 300, 60), end: false).Left);
+        Assert.Equal(["piece-02.wav"], Files("piece-*.wav"));
+    }
+
+    /// <summary>A reader that fails leaves the sound whole and says why, and the pieces after it are sorted.</summary>
+    [Fact]
+    public void AReaderThatFailsKeepsThePieceWhole()
+    {
+        var pieces = Lay(Letters(600, (400, 5)), 300, 300);
+        var made = 0;
+        var sorter = new ParkSorter(Parked) { MakeReader = rate => made++ == 0 ? throw new InvalidOperationException("no reader") : new Laid(rate) };
+
+        pieces.ForEach(sorter.Add);
+        sorter.End(Session);
+        sorter.SortAll();
+
+        Assert.Equal(("no reader", 300.0, 0.0), (Of(1).KeptWhole, Of(1).HeardSeconds, Of(1).DeletedSeconds));
+        Assert.Equal(["piece-01.wav"], Files("piece-*.wav"));
+        Assert.Equal(["kept-0002-070.wav"], Files("kept-*.wav"));
+        Assert.Equal(300, ParkSorter.SessionOf(Session).KeptWholeSeconds);
+    }
+
+    /// <summary>What an earlier Hamlet left is sorted at the next opening, and a piece it had recorded as sorted only loses its files.</summary>
+    [Fact]
+    public void WhatWasLeftIsSortedAndWhatWasSortedIsNotSortedTwice()
+    {
+        Lay(Letters(600, (400, 5)), 300, 300);
+        ParkFiles.Save(Path.Combine(Session, ParkSession.FileName), new ParkSession([new ParkSorted(1, Now, 7_055_000, 300, 0, 30, 270, null, [])]));
+
+        var sorter = new ParkSorter(Parked) { MakeReader = rate => new Laid(rate) };
+
+        sorter.Recover();
+        Assert.Equal(1, sorter.Left);
+        Assert.Equal(["piece-02.wav"], Files("piece-*.wav"));
+        sorter.SortAll();
+        Assert.Equal(["kept-0002-070.wav"], Files("kept-*.wav"));
+        Assert.Equal([1, 2], ParkSorter.SessionOf(Session).Pieces.Select(p => p.Number));
+        Assert.Empty(Files("piece-*"));
+    }
+
+    /// <summary>Its own thread sorts, tells of each, waits while the live reading needs the computer, and stops when Hamlet closes.</summary>
+    [Fact]
+    public void ItsThreadWaitsForTheLiveReading()
+    {
+        var may = false;
+        var told = 0;
+        var pieces = Lay(Letters(300, (100, 5)), 300);
+
+        using (var sorter = new ParkSorter(Parked, () => Volatile.Read(ref may)) { MakeReader = rate => new Laid(rate), Sorted = () => Interlocked.Increment(ref told) })
+        {
+            sorter.Start();
+            pieces.ForEach(sorter.Add);
+            sorter.End(Session);
+            Assert.False(SpinWait.SpinUntil(() => sorter.Left == 0, 300), "it read while the live reading needed the computer");
+            Volatile.Write(ref may, true);
+            Assert.True(SpinWait.SpinUntil(() => Volatile.Read(ref told) == 2, TimeSpan.FromSeconds(20)), "it did not sort");
+            Assert.Equal(1, sorter.KeptFrom(Session));
+        }
+
+        Assert.Empty(Files("piece-*"));
+    }
+
+    // Reads the letters laid by Letters: a second at a time, everything decided as soon as it is heard.
+    private sealed class Laid(int rate) : IBackedReader
+    {
+        private long _heard;
+
+        public List<(CwDeepLetter Letter, bool Backed)> Decided { get; } = [];
+
+        public double DecidedToSeconds => _heard / (double)rate;
+
+        public void Push(ReadOnlySpan<float> samples)
+        {
+            foreach (var sample in samples)
+            {
+                if (sample > 0.2f)
+                {
+                    Decided.Add((new CwDeepLetter(sample > 0.4f ? "A" : "B", _heard / (double)rate, 1, _heard / (double)rate, _heard / (double)rate, 600), sample > 0.4f));
+                }
+
+                _heard++;
+            }
+        }
+
+        public void Finish()
+        {
+        }
+    }
+}

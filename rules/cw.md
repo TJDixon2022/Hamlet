@@ -35,7 +35,9 @@ Each rule carries its ruling. The ruling whole, with its reasons and what was re
 
 - Thirty seconds of exactly what the decoder heard can be saved, with the radio's state beside it. (HM-DEC-088)
 - A capture that cannot prove it is fresh is not written. (HM-DEC-090)
-- Hamlet captures by itself on W1AW's frequencies and on its own triggers: at most 10 GB, oldest out first, nothing under 20 GB free, and nothing outside `captures\auto` is deleted. (HM-DEC-253)
+- Hamlet captures by itself on W1AW's frequencies and on its own triggers: at most 10 GB, oldest out first, nothing under 20 GB free, and it deletes nothing outside `captures\auto`. (HM-DEC-253)
+- `Park & record` records everything heard in CW into `captures\parked`: at most 20 GB of its own, nothing under 20 GB free, and at a limit it stops and never deletes kept Morse. It keeps 30 seconds with at least five backed letters and 30 either side, and deletes a piece only once that is written and read back. It only listens, and the scan and it never run together. (HM-DEC-313)
+- Recordings made by `Park & record` may be used for training. The owner's existing recordings stay the test and are never trained on. No recording made by it is committed: this repository is public. (HM-DEC-313)
 - A splinter, a sender held under a shape of 0.1, does not count toward the four senders that start a capture. (HM-DEC-278)
 - The scan watches a span, lists what stands, visits each by ear in frequency order, then moves on. (HM-DEC-247)
 - The scan measures again after each move until the tone sits at the pitch, and a tone that hardly ever keys up is a carrier, left and remembered. (HM-DEC-248)

@@ -436,3 +436,17 @@ DeepCW (`CwDeepReader`, HM-DEC-308) is a published network by `e04`, MIT license
 - **A carrier keyed at random prints**, as it did before: by its rhythm it is a hand.
 - **It knows no prosigns** and prints them as letters where the learned reader does not name them. A fast `<AR>` can come out as `3RW3`.
 - **What was sent while Hamlet stood down is never printed later** (HM-DEC-147): its letters are dropped by when they were sent.
+
+## 16. Park and record
+
+Everything heard in CW on one spot, recorded and sorted by itself (HM-DEC-313, work instruction 607). `ParkStation` joins the parts; the app gives it the sound and what the radio says.
+
+**Recording** (`ParkRecorder`). 8 kHz, 16 bit, mono, in five-minute pieces, written off the audio thread. A hole in the sound is noted and nothing is written in its place. A moved dial starts a new piece, at most one a second while it is spun. Outside CW, while the radio transmits and on the training radio nothing is written. While it is on Windows is asked not to sleep, and a sound card that goes away is tried once a minute.
+
+**Sorting** (`ParkSorter`, `ParkWindows`). Each closed piece is read back from its file by DeepCW and its two check readings, done in step so none falls behind, on one thread at the lowest priority that waits while the live reading is behind. Five backed letters that start within less than 30 seconds are Morse; the window may begin at any backed letter. A window is kept with 30 seconds either side, joined where they touch. The reading carries on from one piece into the next, so a call across the cut is kept on both sides and shown as one. A piece is deleted only after its Morse is written, closed and read back, and its entry is in `session.json`. A piece that cannot be read is kept whole.
+
+**Checking the rule.** One 30-second stretch an hour of what would be deleted is kept in `quiet`.
+
+**Files**, in `captures\parked\<date>-<time>`: `kept-<piece>-<second>.wav`, `.txt` and `.json` (each letter, its time, whether it is backed), `session.json`, `diary.txt` and `quiet\`.
+
+**Speed in the list** is an estimate from the time between backed letters' starts in a word, marked `about`.
