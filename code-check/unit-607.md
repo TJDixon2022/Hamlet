@@ -2,9 +2,9 @@
 
 Written by `tools/standard/code-check.py` (STD-DEC-035). Not edited by hand.
 
-CHECKED: 3bfc496d2d1587991e114b7a85ffa4ab2505e5f3
+CHECKED: d41b8f169f7a23d6336c22e9a515da9e7eeb3347
 BASE: 562bae0bdb9a652226931c93e1670d094508d886
-WHEN: 2026-12-24 13:42 -0500 on LabMachine, 43 min
+WHEN: 2026-12-24 14:59 -0500 on LabMachine, 39 min
 FILTER: only the tests matching FullyQualifiedName~TheSortersRulesTests|FullyQualifiedName~TheParkedSoundIsAllThereTests|FullyQualifiedName~OnePressOnAndOnePressOffTests|FullyQualifiedName~WhatWasCaughtOvernightTests|FullyQualifiedName~TheBackedReaderReadsTests|FullyQualifiedName~EveryW1awSessionIsCapturedTests|FullyQualifiedName~ParkAndRecordIsOnePressTests|FullyQualifiedName~TheMorningListTests
 FILE: src/Hamlet.App/App.axaml
 FILE: src/Hamlet.App/Controls/CaughtText.cs
@@ -32,6 +32,7 @@ FILE: src/Hamlet.RadioEngine/Capture/ParkWindows.cs
 FILE: src/Hamlet.RadioEngine/Capture/WavPieceWriter.cs
 FILE: src/Hamlet.RadioEngine/Cw/CwBackedReader.cs
 FILE: src/Hamlet.RadioEngine/Cw/CwSenderGate.cs
+FILE: tests/Hamlet.App.Tests/Telemetry/CallsignPrivacyTests.cs
 FILE: tests/Hamlet.App.Tests/Views/EveryControlSaysWhatItDoesTests.cs
 FILE: tests/Hamlet.App.Tests/Views/HowMuchTheApplicationSaysTests.cs
 FILE: tests/Hamlet.App.Tests/Views/ParkAndRecordIsOnePressTests.cs
@@ -50,25 +51,25 @@ FILE: tests/Hamlet.RadioEngine.Tests/Capture/WhatIsDeletedLeavesATraceTests.cs
 FILE: tests/Hamlet.RadioEngine.Tests/Capture/WhatWasCaughtOvernightTests.cs
 FILE: tests/Hamlet.RadioEngine.Tests/Cw/TheClustersAreOnTheSheetTests.cs
 NOT READ BY ANY OF THE FIVE: .axaml
-OWED: Stryker.NET | src/Hamlet.RadioEngine/Capture/CaptureFeed.cs | 562bae0bdb9a652226931c93e1670d094508d886 | 3bfc496d2d1587991e114b7a85ffa4ab2505e5f3
-OWED: Stryker.NET | src/Hamlet.RadioEngine/Capture/ContinuousCapture.cs | 562bae0bdb9a652226931c93e1670d094508d886 | 3bfc496d2d1587991e114b7a85ffa4ab2505e5f3
-OWED: Stryker.NET | src/Hamlet.RadioEngine/Capture/CwAutoCapture.cs | 562bae0bdb9a652226931c93e1670d094508d886 | 3bfc496d2d1587991e114b7a85ffa4ab2505e5f3
-OWED: Stryker.NET | src/Hamlet.RadioEngine/Capture/KeepAwake.cs | 562bae0bdb9a652226931c93e1670d094508d886 | 3bfc496d2d1587991e114b7a85ffa4ab2505e5f3
-OWED: Stryker.NET | src/Hamlet.RadioEngine/Capture/ParkCatches.cs | 562bae0bdb9a652226931c93e1670d094508d886 | 3bfc496d2d1587991e114b7a85ffa4ab2505e5f3
-OWED: Stryker.NET | src/Hamlet.RadioEngine/Capture/ParkDisk.cs | 562bae0bdb9a652226931c93e1670d094508d886 | 3bfc496d2d1587991e114b7a85ffa4ab2505e5f3
-OWED: Stryker.NET | src/Hamlet.RadioEngine/Capture/ParkFiles.cs | 562bae0bdb9a652226931c93e1670d094508d886 | 3bfc496d2d1587991e114b7a85ffa4ab2505e5f3
-OWED: Stryker.NET | src/Hamlet.RadioEngine/Capture/ParkRecorder.cs | 562bae0bdb9a652226931c93e1670d094508d886 | 3bfc496d2d1587991e114b7a85ffa4ab2505e5f3
-OWED: Stryker.NET | src/Hamlet.RadioEngine/Capture/ParkSorter.cs | 562bae0bdb9a652226931c93e1670d094508d886 | 3bfc496d2d1587991e114b7a85ffa4ab2505e5f3
-OWED: Stryker.NET | src/Hamlet.RadioEngine/Capture/ParkStation.cs | 562bae0bdb9a652226931c93e1670d094508d886 | 3bfc496d2d1587991e114b7a85ffa4ab2505e5f3
-OWED: Stryker.NET | src/Hamlet.RadioEngine/Capture/ParkWindows.cs | 562bae0bdb9a652226931c93e1670d094508d886 | 3bfc496d2d1587991e114b7a85ffa4ab2505e5f3
-OWED: Stryker.NET | src/Hamlet.RadioEngine/Capture/WavPieceWriter.cs | 562bae0bdb9a652226931c93e1670d094508d886 | 3bfc496d2d1587991e114b7a85ffa4ab2505e5f3
-OWED: Stryker.NET | src/Hamlet.RadioEngine/Cw/CwBackedReader.cs | 562bae0bdb9a652226931c93e1670d094508d886 | 3bfc496d2d1587991e114b7a85ffa4ab2505e5f3
-OWED: Stryker.NET | src/Hamlet.RadioEngine/Cw/CwSenderGate.cs | 562bae0bdb9a652226931c93e1670d094508d886 | 3bfc496d2d1587991e114b7a85ffa4ab2505e5f3
+OWED: Stryker.NET | src/Hamlet.RadioEngine/Capture/CaptureFeed.cs | 562bae0bdb9a652226931c93e1670d094508d886 | d41b8f169f7a23d6336c22e9a515da9e7eeb3347
+OWED: Stryker.NET | src/Hamlet.RadioEngine/Capture/ContinuousCapture.cs | 562bae0bdb9a652226931c93e1670d094508d886 | d41b8f169f7a23d6336c22e9a515da9e7eeb3347
+OWED: Stryker.NET | src/Hamlet.RadioEngine/Capture/CwAutoCapture.cs | 562bae0bdb9a652226931c93e1670d094508d886 | d41b8f169f7a23d6336c22e9a515da9e7eeb3347
+OWED: Stryker.NET | src/Hamlet.RadioEngine/Capture/KeepAwake.cs | 562bae0bdb9a652226931c93e1670d094508d886 | d41b8f169f7a23d6336c22e9a515da9e7eeb3347
+OWED: Stryker.NET | src/Hamlet.RadioEngine/Capture/ParkCatches.cs | 562bae0bdb9a652226931c93e1670d094508d886 | d41b8f169f7a23d6336c22e9a515da9e7eeb3347
+OWED: Stryker.NET | src/Hamlet.RadioEngine/Capture/ParkDisk.cs | 562bae0bdb9a652226931c93e1670d094508d886 | d41b8f169f7a23d6336c22e9a515da9e7eeb3347
+OWED: Stryker.NET | src/Hamlet.RadioEngine/Capture/ParkFiles.cs | 562bae0bdb9a652226931c93e1670d094508d886 | d41b8f169f7a23d6336c22e9a515da9e7eeb3347
+OWED: Stryker.NET | src/Hamlet.RadioEngine/Capture/ParkRecorder.cs | 562bae0bdb9a652226931c93e1670d094508d886 | d41b8f169f7a23d6336c22e9a515da9e7eeb3347
+OWED: Stryker.NET | src/Hamlet.RadioEngine/Capture/ParkSorter.cs | 562bae0bdb9a652226931c93e1670d094508d886 | d41b8f169f7a23d6336c22e9a515da9e7eeb3347
+OWED: Stryker.NET | src/Hamlet.RadioEngine/Capture/ParkStation.cs | 562bae0bdb9a652226931c93e1670d094508d886 | d41b8f169f7a23d6336c22e9a515da9e7eeb3347
+OWED: Stryker.NET | src/Hamlet.RadioEngine/Capture/ParkWindows.cs | 562bae0bdb9a652226931c93e1670d094508d886 | d41b8f169f7a23d6336c22e9a515da9e7eeb3347
+OWED: Stryker.NET | src/Hamlet.RadioEngine/Capture/WavPieceWriter.cs | 562bae0bdb9a652226931c93e1670d094508d886 | d41b8f169f7a23d6336c22e9a515da9e7eeb3347
+OWED: Stryker.NET | src/Hamlet.RadioEngine/Cw/CwBackedReader.cs | 562bae0bdb9a652226931c93e1670d094508d886 | d41b8f169f7a23d6336c22e9a515da9e7eeb3347
+OWED: Stryker.NET | src/Hamlet.RadioEngine/Cw/CwSenderGate.cs | 562bae0bdb9a652226931c93e1670d094508d886 | d41b8f169f7a23d6336c22e9a515da9e7eeb3347
 
 | Tool | State | Result |
 |---|---|---|
-| Lizard | ran | 382 functions touched; 28 already over 15, not made worse |
-| Roslynator | ran | 40 files in 4 projects |
+| Lizard | ran | 384 functions touched; 28 already over 15, not made worse |
+| Roslynator | ran | 41 files in 4 projects |
 | AltCover | ran | 1348 of 1392 changed lines run by tests |
 | Stryker.NET | owed | src/Hamlet.RadioEngine/Hamlet.RadioEngine.csproj: stopped at its time limit; 79 of 260 mutants on the changed lines caught in the rest |
 | Cppcheck | n/a | no C or C++ changed |
@@ -86,8 +87,8 @@ OWED: Stryker.NET | src/Hamlet.RadioEngine/Cw/CwSenderGate.cs | 562bae0bdb9a6522
 | F9 | AltCover | src/Hamlet.App/Settings/AppSettings.cs:1035 | no test runs this line | Kept: opens a real window or folder on the PC, which no test may do |
 | F10 | AltCover | src/Hamlet.App/ViewModels/MainWindowViewModel.Park.cs:71 | no test runs this line | Kept: the app's own folder, clock and sound cards; every test gives its own, so none touches this PC's |
 | F11 | AltCover | src/Hamlet.App/ViewModels/MainWindowViewModel.Park.cs:74 | no test runs this line | Kept: the app's own folder, clock and sound cards; every test gives its own, so none touches this PC's |
-| F12 | AltCover | src/Hamlet.App/ViewModels/MainWindowViewModel.Park.cs:108 | no test runs lines 108 to 110 | Kept: connecting starts listening, so this is only for listening stopped by hand; StartDecoding itself is tested |
-| F13 | AltCover | src/Hamlet.App/ViewModels/MainWindowViewModel.Park.cs:192 | no test runs lines 192 to 193 | Kept: the timer is started only after the station is made, so this return guards a call that cannot come first |
+| F12 | AltCover | src/Hamlet.App/ViewModels/MainWindowViewModel.Park.cs:108 | no test runs lines 108 to 110 | Kept: needs a desktop lifetime, which the headless tests do not have; everything it calls is tested |
+| F13 | AltCover | src/Hamlet.App/ViewModels/MainWindowViewModel.Park.cs:192 | no test runs lines 192 to 193 | Kept: needs a desktop lifetime, which the headless tests do not have; everything it calls is tested |
 | F14 | AltCover | src/Hamlet.App/ViewModels/MainWindowViewModel.Park.cs:239 | no test runs lines 239 to 240 | Kept: needs a folder that refuses to be read; the answer is the old count or an empty list, and nothing is deleted |
 | F15 | AltCover | src/Hamlet.App/ViewModels/MainWindowViewModel.Park.cs:242 | no test runs this line | Kept: needs a folder that refuses to be read; the answer is the old count or an empty list, and nothing is deleted |
 | F16 | AltCover | src/Hamlet.App/ViewModels/MainWindowViewModel.Park.cs:248 | no test runs lines 248 to 249 | Kept: needs a desktop lifetime, which the headless tests do not have; everything it calls is tested |
