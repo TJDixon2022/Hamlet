@@ -1,13 +1,13 @@
 PROTOCOL: 2
 PROJECT: Hamlet
 STATE: EXECUTING
-TASK: 4 of 5
+TASK: 5 of 5
 WORK_INSTRUCTION: 606 - Hamlet brought up to date
 BALL: code
 NEXT_PASTE: none
 RULES_AT: HM-DEC-308 (2026-12-22)
-UPDATED: 2026-12-23T20:16:44-05:00
-NOTE: CLAUDE.md is 227 lines; proving nothing was lost
+UPDATED: 2026-12-23T20:17:14-05:00
+NOTE: the five outside tools on the changed lines (step 0 of 95 min)
 MACHINE: LABMACHINE
 
 ---
