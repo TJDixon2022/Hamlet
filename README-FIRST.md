@@ -65,7 +65,7 @@ the fault is in the signal, the radio or Hamlet.
 | One operator click, one transmission. Never on a timer, on a decode or by a scan | 0.2, HM-DEC-156 |
 | Never outside the operator's licence privileges | 0.2, HM-DEC-029, HM-DEC-089 |
 | A scan that moves the dial has a visible stop, and never runs while transmitting | 0.2.1, HM-DEC-107, HM-DEC-244 |
-| Radio knowledge stays in the engine, never in the screens | 0.1 |
+| Radio knowledge stays in the engine, never in the screens | `rules/design.md` 0.1 |
 | A mode that reached or read the air before a unit still does after it | HM-DEC-165 |
 | No callsign, name, location or message text in telemetry, and no upload | HM-DEC-018 |
 
@@ -77,7 +77,6 @@ the fault is in the signal, the radio or Hamlet.
 |---|---|
 | All work is on `main`: no unit branches, no merge queue. The one exception is a night's own `night/<date>` branch | HM-DEC-113, HM-DEC-306; the exception is answer q5 in `NightShift/NIGHTSHIFT.md` |
 | No whole test suite: named tests, plus at most one engine line and one app line per unit | HM-DEC-155, HM-DEC-301 |
-| The decision log is still indexed inside `CLAUDE.md`, and there are no `rules/` files | No ruling: not moved yet |
 
 ## 3. How it works
 
@@ -95,7 +94,8 @@ pitch and speed, and prints instead when the radio's CW pitch is under 450 Hz. O
 to it. The older sequence reader is kept, switched off.
 
 **A doubted letter prints dimmed** (HM-DEC-309). DeepCW reads the same sound twice more, at 0.90 and 1.25 times the speed
-(`CwCheckReadings`), and a letter both readings do not have is dimmed. No letter is changed or dropped for it.
+(`CwCheckReadings`), and a letter is dimmed where a reading that can hear its pitch does not have it (HM-DEC-310). No
+letter is changed or dropped for it. Readings that fall behind on a busy PC start again, three times at most.
 `CwRules.CheckReadings` switches it.
 
 **How a unit runs.** The planner commits `WORK_INSTRUCTIONS.md` to `main`. A Claude Code session runs it there,
@@ -116,8 +116,9 @@ Never run plain `dotnet test` on the solution, although `PROJECT_CARD.md` gives 
 
 | File | Holds | Written by | Read by |
 |---|---|---|---|
-| `CLAUDE.md` | The project's rules, and the index of rulings | Sessions, on Tim's ruling | Every session |
-| `DECISIONS.md` | Rulings in full, newest first, never edited | Sessions, on Tim's ruling | Search it by id or word |
+| `CLAUDE.md` | What every session needs, and which rules file to read for what | Sessions, on Tim's ruling | Every session |
+| `rules/` | The rules in force, by kind of work: `design.md`, `radio.md`, `cw.md`, `test.md`, `verify.md`. `RULINGS-SORTED.md` says which rulings are live | Sessions, on Tim's ruling | Before that kind of work |
+| `DECISIONS.md` | Every ruling: the table, then the full entries, newest first, never edited | Sessions, on Tim's ruling | Search it by id or word |
 | `PROJECT_CARD.md` | Standing facts; changed only by ruling | Sessions, on Tim's ruling | The status panel, the standard's scripts |
 | `PROJECT_STATUS.md` | What is happening now | The running session | The status panel |
 | `WORK_INSTRUCTIONS.md` | The current unit | The planner | The executing session |
@@ -137,8 +138,8 @@ scans. None of it belongs in this public repository.
 
 - **Stack:** C# on .NET 8, Avalonia 11.3.0, CommunityToolkit.Mvvm 8.4.0, NAudio 2.2.1, System.IO.Ports 8.0.0,
   Microsoft.Data.Sqlite 8.0.10, Microsoft.ML.OnnxRuntime 1.31.1. Tests: xUnit 2.9.2, no mocking framework.
-- **Rules for the code:** `AI_CODE_GUARDRAILS.md`, and `CLAUDE.md` sections 0, 5 and 6. American spelling.
-- **Machine facts** are cited to a page of Icom's manual in `CLAUDE.md` section 4, never recalled from memory.
+- **Rules for the code:** `AI_CODE_GUARDRAILS.md`, and `rules/design.md`. American spelling.
+- **Machine facts** are cited to a page of Icom's manual in `rules/radio.md` section 4, never recalled from memory.
 - **Version:** one number, in `Directory.Build.props`. The minor is the phase, the patch is the unit (HM-DEC-150).
 - **Releases:** none yet. There is no installer and no CI. How a release will be made: not known.
 
@@ -174,8 +175,7 @@ scans. None of it belongs in this public repository.
 | Both scanners could move the dial while the radio was transmitting (T-25, fixed in unit 603) | Before any tuning write a scan makes, ask the radio with `IsTransmittingNowAsync`; the last poll is not enough |
 | A scan that left the dial keeps a note, and the next scan overwrites it (unit 603) | Not changed. A question for Tim in `output.md` |
 | DeepCW is sure of itself when it is wrong (unit 604) | Do not take a bright letter as proof. Since unit 605 some wrong letters are dimmed; most are still bright |
-| 13 letters in six board references are not what was sent (unit 605) | Do not tune to them. They are in `docs/unit605-references.md`, for Tim to rule on |
-| A station above about 960 Hz in the audio prints with every letter dimmed (unit 605) | Expected: the faster check reading cannot hear it |
+| Six board references were corrected (unit 606), so 300 became 320 | Fairer marking, not better reading. Compare a score only with one marked the same way |
 | Test runs and builds ran out of memory while McAfee's `mc-fw-host` held 21 GB (unit 605) | Check free memory first, run one test line at a time, and build with `-m:1 -nodeReuse:false` |
 | `sed -i` and `grep -r` over `bin` folders time out while tests run (unit 604) | Search with `git grep` |
 | Three sessions worked on a branch, and Tim ran his radio against code without their work (HM-DEC-113) | Commit and push to `main` |
