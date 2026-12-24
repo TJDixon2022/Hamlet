@@ -65,6 +65,9 @@ public sealed record ParkCatch(string Folder, IReadOnlyList<ParkKept> Parts)
 /// <param name="NightUtc">When the first of those began, or null where nothing has been recorded.</param>
 public sealed partial record ParkCatches(IReadOnlyList<ParkCatch> Catches, ParkSession Night, DateTime? NightUtc)
 {
+    /// <summary>That night in one line: agreement between readings, and not letters right (<see cref="ParkAgreement"/>). Empty where no letter was kept.</summary>
+    public string Agreement { get; init; } = string.Empty;
+
     /// <summary>Read the folder.</summary>
     /// <param name="parkedFolder">The parked folder.</param>
     /// <param name="seenUtc">When he last closed the list, or null.</param>
@@ -81,10 +84,12 @@ public sealed partial record ParkCatches(IReadOnlyList<ParkCatch> Catches, ParkS
 
         var pieces = night.SelectMany(s => s.Session.Pieces).ToList();
 
-        return new ParkCatches(
-            Sessions(parkedFolder).SelectMany(InSession).OrderByDescending(c => c.StartUtc).ToList(),
-            new ParkSession(pieces),
-            pieces.Count == 0 ? null : pieces.Min(p => p.StartUtc));
+        var catches = Sessions(parkedFolder).SelectMany(InSession).OrderByDescending(c => c.StartUtc).ToList();
+
+        return new ParkCatches(catches, new ParkSession(pieces), pieces.Count == 0 ? null : pieces.Min(p => p.StartUtc))
+        {
+            Agreement = ParkAgreement.Line(catches.Where(c => night.Exists(s => s.Folder == c.Folder))),
+        };
     }
 
     /// <summary>How many recordings were kept since he last closed the list.</summary>

@@ -44,6 +44,9 @@ public sealed class ParkLibrary : IDisposable
     /// <summary>The recordings he deleted that could not be deleted, because something had them open: they are never sent.</summary>
     public const string NeverName = "never-sent.json";
 
+    /// <summary>The library's file with a line for each session (<see cref="ParkAgreement"/>).</summary>
+    internal const string NightsName = "nights.txt";
+
     /// <summary>What it says where there is no address.</summary>
     public const string OffWords = "Nothing is sent anywhere. Paste the address of a private repository of your own, and each session goes there by itself once it is sorted.";
 
@@ -536,7 +539,9 @@ public sealed class ParkLibrary : IDisposable
         {
             var index = push.Rewrite(ParkIndex.FileName, before => ParkIndex.Add(before, fresh.Select(s => RowOf(s.Going)).OrderBy(r => r.StartUtc).ThenBy(r => r.Recording, StringComparer.Ordinal)));
 
-            if (index is not { } written || !push.Send([.. fresh.SelectMany(s => s.Files), written], $"{Recordings(fresh.Select(s => s.Going))} recordings"))
+            var nights = push.Rewrite(NightsName, before => WithNights(before, fresh.Select(s => s.Going.Part.Folder)));
+
+            if (index is not { } written || nights is not { } lines || !push.Send([.. fresh.SelectMany(s => s.Files), written, lines], $"{Recordings(fresh.Select(s => s.Going))} recordings"))
             {
                 return "stopped_partway";
             }
@@ -548,6 +553,30 @@ public sealed class ParkLibrary : IDisposable
         ParkFiles.Save(Path.Combine(_root, LedgerName), ledger);
 
         return null;
+    }
+
+    // A line a session, over everything it kept, sent yet or not; what else stands in the file stays.
+    private static string WithNights(string before, IEnumerable<string> folders)
+    {
+        var lines = before.Split('\n', StringSplitOptions.RemoveEmptyEntries).ToList();
+
+        foreach (var folder in folders.Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.Ordinal))
+        {
+            var session = Path.GetFileName(folder) + "  ";
+            var line = session + ParkAgreement.Line(ParkCatches.InSession(folder));
+            var at = lines.FindIndex(l => l.StartsWith(session, StringComparison.Ordinal));
+
+            if (at < 0)
+            {
+                lines.Add(line);
+            }
+            else
+            {
+                lines[at] = line;
+            }
+        }
+
+        return string.Concat(lines.Select(l => l + "\n"));
     }
 
     private static IndexRow RowOf(Going going)

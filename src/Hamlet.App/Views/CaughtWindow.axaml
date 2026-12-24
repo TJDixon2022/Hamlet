@@ -15,7 +15,12 @@
     </Design.DataContext>
 
     <Grid RowDefinitions="Auto,*,Auto,Auto" Margin="16">
-        <TextBlock x:Name="Counts" Text="{Binding Counts}" FontSize="13" TextWrapping="Wrap" Margin="0,0,0,10" />
+        <StackPanel Margin="0,0,0,10" Spacing="4">
+            <TextBlock x:Name="Counts" Text="{Binding Counts}" FontSize="13" TextWrapping="Wrap" />
+            <TextBlock x:Name="Agreement" Text="{Binding Agreement}" FontSize="11" TextWrapping="Wrap" Foreground="{StaticResource HmTextMutedBrush}"
+                       IsVisible="{Binding Agreement, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                       ToolTip.Tip="Hamlet reads each recording three times, at three speeds. This is how often all the readings that can hear a letter have the same one. They can all be wrong together, so it is not how many letters are right. The strength is how far the station stands above the noise beside it." />
+        </StackPanel>
 
         <Border Grid.Row="1" Background="White" CornerRadius="8"
                 BorderBrush="{StaticResource HmSlateEdgeBrush}" BorderThickness="1">

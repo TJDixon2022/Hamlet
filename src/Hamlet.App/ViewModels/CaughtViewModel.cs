@@ -119,6 +119,7 @@ public sealed partial class CaughtViewModel : ObservableObject
         _folder = parkedFolder;
         Rows = new ObservableCollection<CaughtRow>(read.Catches.Select(c => new CaughtRow(c, open)));
         Counts = CountsOf(read, left);
+        Agreement = read.Agreement;
         _library = library;
         _kept = _libraryAddress = library?.Address ?? string.Empty;
         _libraryLine = library?.Sending.Line ?? ParkLibrary.OffWords;
@@ -148,6 +149,9 @@ public sealed partial class CaughtViewModel : ObservableObject
 
     /// <summary>What was heard, kept and deleted, or that nothing it could call Morse was.</summary>
     public string Counts { get; }
+
+    /// <summary>How far the readings agree on that night's letters, or empty.</summary>
+    public string Agreement { get; }
 
     /// <summary>The list has closed: what he deleted and did not take back goes now.</summary>
     /// <returns>How many recordings were deleted.</returns>

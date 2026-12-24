@@ -79,6 +79,12 @@ public sealed class TheMorningListTests : IDisposable
             Assert.Matches(@"^7\.055 · 1 min 15 s · about \d+ WPM · 15 backed letters$", list.Rows[1].Facts);
             Assert.Matches("^From .+, on 7.055: heard 3 h 0 min, kept 2 min, deleted 2 h 57 min.$", list.Counts);
 
+            // All three readings of one network may be wrong alike, so the line may not read as a mark for right letters.
+            var agreement = window.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Name == "Agreement");
+
+            Assert.True(agreement.IsVisible);
+            Assert.StartsWith("Agreement between readings, not letters right: 25 of 28 letters (89%).", agreement.Text, StringComparison.Ordinal);
+
             var runs = window.GetVisualDescendants().OfType<CaughtText>().First().Inlines!.OfType<Run>().ToList();
 
             Assert.Equal(["T", "U", "U 73 ", "D", "E K1AB", "C ", "K"], runs.Select(r => r.Text));
