@@ -5,7 +5,7 @@ Tim's phases with the items under each, and his one-off tasks. Written by `tools
 
 PROJECT: Hamlet
 OPEN: 5
-UPDATED: 2026-12-24T14:20:29-05:00
+UPDATED: 2026-12-24T15:17:54-05:00
 
 ## P-1 [OPEN] Get CW up to 80%
 
@@ -13,7 +13,7 @@ GOAL: CW reads at 80%, whether it is computer-generated Morse code or Morse code
 
 | Id | State | Who | Since | Due | Where | What | How | Closed |
 |---|---|---|---|---|---|---|---|---|
-| T-001 | OPEN | Tim | 2026-12-24 | - | - | Turn on recording mode | Needs unit 607 first. Then on the CW tab: tune to a busy Morse spot, press Park & record, and leave Hamlet running overnight. Press again to stop. | - |
+| T-001 | OPEN | Tim | 2026-12-24 | - | - | Turn on recording mode | Get the latest Hamlet on the radio's PC. On the CW tab tune to a busy Morse spot, press Park & record, and leave Hamlet running overnight. In the morning press Stop recording, then Caught. | - |
 | T-002 | OPEN | Claude | 2026-12-24 | - | - | Analyze the recordings | - | - |
 | T-003 | OPEN | Claude | 2026-12-24 | - | - | Add the recordings to the library | - | - |
 | T-005 | OPEN | Tim | 2026-12-24 | - | - | Say how CW reads on the air with the new reader | Tune to a live Morse station for a few minutes, then tell the Hamlet chat what looked right and what looked wrong. A Record press saves the last seconds. | - |
