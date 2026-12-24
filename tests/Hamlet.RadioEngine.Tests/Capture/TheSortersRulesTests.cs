@@ -184,6 +184,15 @@ public sealed class TheSortersRulesTests : ParkPieces
         Assert.Empty(Files("piece-*"));
     }
 
+    /// <summary>In the app its thread gives way to everything; the tests that time it run it as any other, or a busy PC would fail them.</summary>
+    [Fact]
+    public void ItGivesWayToEverythingElse()
+    {
+        using var sorter = new ParkSorter(Parked);
+
+        Assert.Equal(ThreadPriority.Lowest, sorter.Priority);
+    }
+
     /// <summary>Its own thread sorts, tells of each, waits while the live reading needs the computer, and stops when Hamlet closes.</summary>
     [Fact]
     public void ItsThreadWaitsForTheLiveReading()
@@ -192,7 +201,7 @@ public sealed class TheSortersRulesTests : ParkPieces
         var told = 0;
         var pieces = Lay(Letters(300, (100, 5)), 300);
 
-        using (var sorter = new ParkSorter(Parked, () => Volatile.Read(ref may)) { MakeReader = rate => new Laid(rate), Sorted = () => Interlocked.Increment(ref told) })
+        using (var sorter = new ParkSorter(Parked, () => Volatile.Read(ref may)) { MakeReader = rate => new Laid(rate), Sorted = () => Interlocked.Increment(ref told), Priority = ThreadPriority.Normal })
         {
             sorter.Start();
             pieces.ForEach(sorter.Add);

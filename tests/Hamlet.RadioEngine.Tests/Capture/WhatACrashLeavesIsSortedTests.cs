@@ -91,6 +91,7 @@ public sealed class WhatACrashLeavesIsSortedTests : ParkPieces
         })
         {
             Sorted = done.Set,
+            Priority = ThreadPriority.Normal,
         };
 
         Lay(Hiss(10), 10).ForEach(sorter.Add);
