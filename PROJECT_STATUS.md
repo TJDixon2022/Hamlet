@@ -1,13 +1,13 @@
 PROTOCOL: 2
 PROJECT: Hamlet
 STATE: EXECUTING
-TASK: 1 of 5
+TASK: 4 of 5
 WORK_INSTRUCTION: 606 - Hamlet brought up to date
 BALL: code
 NEXT_PASTE: none
 RULES_AT: HM-DEC-308 (2026-12-22)
-UPDATED: 2026-12-23T20:10:31-05:00
-NOTE: task 2 pushed; choosing the tests the outside tools may run (step 0 of 10 min)
+UPDATED: 2026-12-23T20:14:58-05:00
+NOTE: shortening CLAUDE.md
 MACHINE: LABMACHINE
 
 ---
