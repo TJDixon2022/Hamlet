@@ -1,6 +1,6 @@
 # STANDARD_RULES.md
 
-**Version 8.10. Byte-identical in every project; golden copy in github.com/TJDixon2022/ProjectStandard.**
+**Version 9.0. Byte-identical in every project; golden copy in github.com/TJDixon2022/ProjectStandard.**
 
 The shared rules in full. `CLAUDE.md` carries the short form that every session loads; this file is read
 for the section the work needs. Until 8.0.0 all of it stood in `CLAUDE.md` and was loaded every time
@@ -59,8 +59,8 @@ repository is a defect to name, not a request to make.
 
 | Document | Version | Holds |
 |---|---|---|
-| `STANDARD_RULES.md` | 8.10 | The shared rules in full, by section |
-| `CLAUDE_CODE.md` | 8.10 | How a work instruction, delivery, prompt and report are built |
+| `STANDARD_RULES.md` | 9.0 | The shared rules in full, by section |
+| `CLAUDE_CODE.md` | 9.0 | How a work instruction, delivery, prompt and report are built |
 | `AI_CODE_GUARDRAILS.md` | 1.9 | The six directives and the numbered guardrails |
 | `README-FIRST.md` | per project | What the project is, is doing, its rules and its status |
 | `PLANNING_PROMPT.md` | written by the standard | The planning prompt and the Claude Code prompt, filled in for this project |
@@ -307,6 +307,44 @@ heartbeat proves a session is alive, not that it is getting anywhere.
 The merge queue holds its own checks to this: each is stopped after `QUEUE-LIMIT:
 <minutes>` in `CLAUDE.md`, 20 where there is no line. A project whose suite normally
 takes longer than about 7 minutes sets the line.
+
+**Every line a unit adds or changes goes through the five outside tools** (STD-DEC-035). Tim: "All
+code that is added or modified must go through all 5 of the tools, whether that's night shift or not.
+Let's run them on everything with each work unit." They are the check that no Claude wrote.
+
+| Tool | Reads | What it reports on the unit's own lines |
+|---|---|---|
+| Lizard | C#, C, C++, JavaScript, Python and more | A function touched here with complexity over 15 that is new or got worse |
+| Roslynator | C# | A static analysis finding |
+| AltCover | C# | A line no test runs |
+| Stryker.NET | C# | A change to the line that no test notices |
+| Cppcheck | C, C++ | A static analysis finding |
+
+`python tools/standard/code-check.py` runs them on the last commit, in a throwaway worktree, and writes
+`code-check/unit-<n>.md`.
+
+1. **When.** Once the unit's code is committed and before its last review, so what it finds is reviewed
+   too. After any later change to code it is run again: the record is good for one commit.
+2. **Each finding is fixed, or kept with a reason:** `code-check.py --keep <F3, a tool, a rule id or a
+   file> --why "<reason>"`. A test gap is closed with a test, not with a reason, unless no test can reach
+   it. An answer stays with its line in later runs.
+3. **It is not optional.** Once a project has done PC-003, `status.ps1 -End complete` and the merge
+   queue both refuse a unit whose record is missing, older than its code, or has an unanswered finding.
+   The report's header quotes its `CODE-CHECK:` line on a line `TOOLS:`.
+4. **It covers changed lines only**, in every project and every language the tools read. Old code is
+   Night Shift's. A night's own changes to code go through the same command before they land.
+5. **It keeps the PC usable.** The tools run one at a time, at low priority, each under a limit
+   (`CODE-CHECK-LIMIT:` in `CLAUDE.md`, 30 minutes where absent). It runs only the test projects
+   `CLAUDE.md` names on `CODE-CHECK-TESTS:` lines, and never one that takes the screen.
+6. **What did not finish is owed, never passed.** A tool that hits its limit, runs short of memory or
+   crashes is recorded `OWED` with the reason. That does not hold the unit; the next unit's run does it
+   and records it `PAID`. The report names it in section 4.
+7. **What no tool reads is said.** C and C++ get no coverage and no mutation testing, and PowerShell,
+   batch and XAML are read by none of the five; the record names them each time.
+
+The tools are Night Shift's, in `~/.nightshift/tools`, never in a product's project files. Where one is
+missing, `code-check.py --install` runs Night Shift's own pre-check, which is approved for these five
+(§6). The top of the script lists every line it reads in `CLAUDE.md`.
 
 ---
 

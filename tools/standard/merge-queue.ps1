@@ -12,6 +12,8 @@
 #   2. reruns every check on the MERGED result: the QUEUE-CHECK: lines of CLAUDE.md, or else BUILD_CMD
 #      and TEST_CMD of PROJECT_CARD.md, each stopped after QUEUE-LIMIT: <minutes> (CLAUDE.md; 20 where
 #      absent, STD-DEC-026). A unit that passed alone and fails beside another is stopped;
+#      Before that, once the project has done PC-003, the unit's record of the outside tools must be complete and
+#      current (code-check.py --verify, STD-DEC-035), or the unit has FAILED;
 #   3. reads what the unit changed against tools\standard\escalate.txt and the ESCALATE: lines of
 #      CLAUDE.md, both read from the trunk, so a unit cannot loosen its own rules;
 #   4. pushes the merge to the trunk only when the merge was clean, every check passed and nothing
@@ -130,6 +132,9 @@ $ml = @(Claude-Lines 'ESCALATE-LINES') | Select-Object -First 1
 if ($ml -match '^\d+') { $maxLines = [int]$Matches[0] }
 if ($rules.Count -eq 0) { Write-Host 'QUEUE: cannot run - no escalation rules (tools\standard\escalate.txt is missing); nothing merges without them'; exit 2 }
 
+# The outside tools are asked for once the project has set them up (PC-003 in PROCESS_DONE.md, on the trunk).
+$toolsRule = (Trunk-File 'PROCESS_DONE.md') -match '(?m)^PC-003 \|'
+
 # The checks run on the merged result.
 $checks = @(Claude-Lines 'QUEUE-CHECK')
 if ($checks.Count -eq 0) {
@@ -179,7 +184,7 @@ function Escalations([string]$unitRef) {
         $st = $cols[0]
         foreach ($n in $cols[1..($cols.Count - 1)]) {
             $n = $n.Replace('\', '/')
-            if ($unitFiles -contains $n) { continue }
+            if ($unitFiles -contains $n -or $n -like 'code-check/*') { continue }
             $names += $n
             if ($st -like 'D*' -and $n -match '(?i)test') { $found += "tests: $n deleted" }
         }
@@ -199,7 +204,7 @@ function Escalations([string]$unitRef) {
     $total = 0
     foreach ($row in (Lines (G $main @('diff', '--numstat', $base, $unitRef)).Out)) {
         $c = $row -split "`t"
-        if ($c.Count -ge 3 -and $unitFiles -contains $c[2].Replace('\', '/')) { continue }
+        if ($c.Count -ge 3 -and ($unitFiles -contains $c[2].Replace('\', '/') -or $c[2] -like 'code-check/*')) { continue }
         if ($c[0] -match '^\d+$') { $total += [int]$c[0] }
         if ($c[1] -match '^\d+$') { $total += [int]$c[1] }
     }
@@ -244,6 +249,19 @@ function Run-Check([string]$cmd) {
 
 function Try-Unit([int]$n, [string]$unitRef, [string]$tip, [string]$approved) {
     $res = [ordered]@{ Result = ''; Detail = ''; Escalate = @(); Checks = @(); Conflicts = @(); TrunkBefore = (G $main @('rev-parse', $trunkRef)).Out; TrunkAfter = ''; Tail = ''; Approved = '' }
+    if ($toolsRule) {
+        # The unit's code must have been through the outside tools (STD-DEC-035); the record on its branch says so.
+        $eap = $ErrorActionPreference; $ErrorActionPreference = 'Continue'   # the Store's stand-in for python writes to stderr
+        $py = @('python', 'py', 'python3') | Where-Object { (Get-Command $_ -ErrorAction SilentlyContinue) -and "$(& $_ --version 2>&1)" -match '^Python 3' } | Select-Object -First 1
+        $ErrorActionPreference = $eap
+        $said = 'CODE-CHECK: CANNOT RUN - Python is not on this PC'; $code = 2
+        if ($py) {
+            Push-Location -LiteralPath $main
+            $said = (& $py (Join-Path $PSScriptRoot 'code-check.py') --verify --base $trunkRef --head $tip | Out-String).Trim(); $code = $LASTEXITCODE
+            Pop-Location
+        }
+        if ($code) { $res.Result = 'FAILED'; $res.Detail = $said; return $res }
+    }
     $res.Escalate = Escalations $unitRef
     Remove-QueueTree
     New-Item -ItemType Directory -Force -Path $unitsDir | Out-Null

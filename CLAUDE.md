@@ -1,7 +1,7 @@
 # Hamlet — Project Instructions and Decision Record
 
-<!-- STANDARD-BLOCK:BEGIN 8.10.0 -->
-## Standard rules — identical in every project (standard 8.10.0)
+<!-- STANDARD-BLOCK:BEGIN 9.0.0 -->
+## Standard rules — identical in every project (standard 9.0.0)
 
 The short form. The full text is `STANDARD_RULES.md`, read by section when the work needs it. This block is
 replaced by `tools\standard\sync-standard.ps1`; do not edit it here. Below its end marker is this project's own.
@@ -18,7 +18,7 @@ replaced by `tools\standard\sync-standard.ps1`; do not edit it here. Below its e
 - **Process changes.** The Conductor posts what a project must do in `tools\standard\PROCESS_CHANGES.md`. It is done at the next unit (the sync's `CHANGES:` lines, right after the cold read) or the next review (the planner), then recorded (`STANDARD_RULES.md` §1). Tim is not asked.
 - **Status.** Never typed by hand: `tools\standard\status.ps1` writes it, with the PC and the time, and pushes it at once (`STANDARD_RULES.md` §3). While a unit runs: at the start, after each task and every ten minutes.
 - **Everything has a limit.** Set a time limit before any build, test run, fetch, install or other wait; at the limit, stop it, report it and carry on (`STANDARD_RULES.md` §4).
-- **The end of a unit** is the commit `report: unit <n> <complete|blocked|failed|stopped>`, made by `status.ps1 -End`, holding the report and `README-FIRST.md`. Nothing is pushed to the unit's branch after it.
+- **The end of a unit** is the commit `report: unit <n> <complete|blocked|failed|stopped>`, made by `status.ps1 -End`, holding the report and `README-FIRST.md`. `complete` needs every changed line of code through the five outside tools first (`code-check.py`, `STANDARD_RULES.md` §4). Nothing is pushed to the unit's branch after it.
 - **Never commit or print a key, password or token.**
 - **Terse.** Point first, tables over prose, one question at a time, never a multiple-choice list.
 

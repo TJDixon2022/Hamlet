@@ -1,6 +1,6 @@
 # CLAUDE_CODE.md
 
-**Version 8.10. This file is byte-identical in every project.** The golden copy is
+**Version 9.0. This file is byte-identical in every project.** The golden copy is
 `standard/CLAUDE_CODE.md` in github.com/TJDixon2022/ProjectStandard. A project's copy is
 never edited; `tools\standard\sync-standard.ps1` replaces it with the newest release, and
 `STANDARD.md` records which one this repository has (STD-DEC-003, STD-DEC-004).
@@ -589,10 +589,9 @@ Two things stay fixed, because they are the owner's and not either session's:
 switches it on, the session that does the work also finishes it:
 
 - **A dry gate run before the first review**, so every measurement is made while
-  it can still be acted on. A project whose units still run mutation testing adds
-  a mutation build — the mutation tool started on the files changed so far, far
-  enough to show it builds them. A project that gives mutation testing to its own
-  night runs, by its ruling, asks a unit for neither.
+  it can still be acted on. The outside tools (`code-check.py`, STD-DEC-035) are part
+  of it: mutation testing covers the lines the unit changed, in the unit. Until 9.0 a
+  project could leave it to its night runs; nights now cover the code units do not touch.
 - **After a review, the fix, test first, and the fix reviewed again**, up to three
   rounds.
 - **A safety point shown the same on the trunk** is registered rather than sent back.
@@ -1097,6 +1096,12 @@ not asked of Tim.
 
 Commit and push each task before starting the next.
 
+Before the unit's last review, with its code committed, run
+python tools/standard/code-check.py (STANDARD_RULES.md §4): five outside
+tools over every line this unit changed. Fix what it finds, or answer it
+with --keep and --why. Run it again after any later change to code, and
+commit code-check\. Without it the unit cannot end complete.
+
 Nobody is watching this session. The only reason to stop before the end
 is an instruction that would delete or overwrite the owner's deployments,
 stores, switches or an unpushed commit, and stopping means writing
@@ -1200,6 +1205,12 @@ tools\standard\suggest.ps1 (STANDARD_RULES.md §3) and named in section 1,
 not asked of Tim.
 
 Commit and push each task before starting the next.
+
+Before the unit's last review, with its code committed, run
+python tools/standard/code-check.py (STANDARD_RULES.md §4): five outside
+tools over every line this unit changed. Fix what it finds, or answer it
+with --keep and --why. Run it again after any later change to code, and
+commit code-check\. Without it the unit cannot end complete.
 
 Nobody is watching this session. The only reason to stop before the end
 is an instruction that would delete or overwrite the owner's deployments,
@@ -1344,6 +1355,7 @@ file, the next unit is written from the file, and the owner is holding neither.*
 ```
 UNIT:       <n> — <exit state> at task <n> of <m> — <YYYY-MM-DD HH:MM>
 STANDARD:   <the line sync-standard.ps1 printed>
+TOOLS:      <the last CODE-CHECK: line code-check.py --verify printed>
 PHASE GOAL: <restated by the session from the work instruction>
 UNIT GOAL:  <restated by the session>
 ADVANCED:   yes | no — <the reason, on the same line>
@@ -1603,7 +1615,7 @@ The six, in the form a project adopts them:
 | # | Directive | What must hold it |
 |---|---|---|
 | D1 | **Nothing gets worse.** Warnings, complexity and duplication move one way; coverage on touched code does not fall beyond a stated tolerance; no method grows. | A gate script in the build that compares against the last committed measurement and fails |
-| D2 | **No change without a test that fails first and bites.** | A red record per unit; mutation testing, on the diff in the unit or, by the project's ruling, on its own night runs and not in the unit |
+| D2 | **No change without a test that fails first and bites.** | A red record per unit; mutation testing on the lines the unit changed, in the unit (`code-check.py`, STD-DEC-035) |
 | D3 | **No change without a cold review, every point answered.** | A fresh reader that sees only the diff and a fixed prompt — started, where the project can, by a script and not by the author, so the author chooses neither what the reader sees nor what is kept; the gate fails a missing, stale or unanswered review; up to three rounds where the project lets a session carry a unit to its merge (§3); a safety point the unit introduced and did not fix goes to the owner, one shown the same on the trunk is registered, one the session holds a ruling in force covers goes, once, to a referee |
 | D4 | **Nothing is claimed that was not measured.** | The `DIRECTIVES` block in §8, checked by the gate |
 | D5 | **Every defect is on the register.** | One register; the gate fails a report naming a defect it lacks; every serious row says how likely it is — likely, unlikely or edge — with a reason |

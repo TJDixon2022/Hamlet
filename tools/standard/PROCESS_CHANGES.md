@@ -30,3 +30,22 @@ DO: Look through this project's last reports (section 4) and what you know of it
 shared rules, or fault in the standard's files, that was never sent. Post each with `tools/standard/suggest.ps1`. Tell
 Tim one line with how many, or nothing if there are none.
 DONE WHEN: `suggest.ps1 -List` shows each of them.
+
+
+## PC-003 | 9.0.0 | unit | Set up the five outside tools
+
+WHY: Tim, 2026-12-22: "All code that is added or modified must go through all 5 of the tools, whether that's night shift
+or not. Let's run them on everything with each work unit." The rule is `STANDARD_RULES.md` §4 (STD-DEC-035).
+DO: (1) Run `python tools/standard/code-check.py --install`. (2) In `CLAUDE.md`, name on `CODE-CHECK-TESTS:` lines the
+test projects that never take the screen, each with the filter that keeps out tests that cannot finish; `none - <why>`
+where there is no C#. (3) If the tests or the code can touch real settings, keys or customer files, point them away with
+`CODE-CHECK-ENV:` lines before the first run, as this project's own mutation script does. Copy from that script and from
+`NightShift\NIGHTSHIFT.md` what the tools need to build here. (4) This ruling is Tim's and is later than any ruling here
+that keeps mutation testing out of a unit, so it supersedes that part of it: MURC-DEC-438 (1), the mutation half of
+LM-DEC-092, and the Simulator's wait in SIM-DEC-302 (6). Write that in this project's decision
+log with his words, change the rules, gate and scripts that say otherwise, and leave the rest of those rulings alone: no
+test that takes the screen runs, and no whole-product mutation run belongs to a unit. A project with its own gate or
+merge script has it call `code-check.py --verify`. (5) Run the tools on this unit's own changes.
+DONE WHEN: the record in `code-check\` shows every tool that reads this project's languages as `ran` or `n/a`, or as
+`owed` for time or memory. A tool that cannot build or start here is not done: put it right, or say in section 4 why not
+and leave this open. From the moment it is recorded, no unit ends complete without the tools.

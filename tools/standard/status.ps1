@@ -12,7 +12,8 @@
 #   status.ps1 -Cases tools\standard\state-cases.json                  (the examples every reader of the contract passes)
 #
 # -Write commits PROJECT_STATUS.md alone and pushes it. MACHINE comes from COMPUTERNAME and UPDATED from the clock, never
-# from the caller; every line it does not own is kept. -End refuses without a new report, then puts the report,
+# from the caller; every line it does not own is kept. -End refuses without a new report, and refuses complete until the
+# outside tools have been through the unit's code (code-check.py --verify, STD-DEC-035), then puts the report,
 # README-FIRST.md and the last status in the one commit "report: unit <n> <outcome>", so they cannot disagree.
 # -Planner makes one commit of PLANNING_STATUS.md on the branch planning and leaves the checkout alone.
 # The board (STD-DEC-033) is one ref for each project, refs/board/<project>, in the ProjectStandard repository, holding one
@@ -258,6 +259,19 @@ if ($End) {
     if ($before) {
         $was = "$(Git-Run rev-parse -q --verify "${before}:$Report")"
         if ($GitOk -and $was -eq "$(Git-Run hash-object '--' $Report)") { Stop-With "REFUSED $Report is still the last unit's report" }
+    }
+    # A unit is not complete until its code has been through the outside tools (STD-DEC-035), once PC-003 has set them up.
+    $done = Join-Path $Root 'PROCESS_DONE.md'
+    if ($End -eq 'complete' -and (Test-Path -LiteralPath $done) -and [IO.File]::ReadAllText($done) -match '(?m)^PC-003 \|') {
+        $eap = $ErrorActionPreference; $ErrorActionPreference = 'Continue'   # the Store's stand-in for python writes to stderr
+        $py = @('python', 'py', 'python3') | Where-Object { (Get-Command $_ -ErrorAction SilentlyContinue) -and "$(& $_ --version 2>&1)" -match '^Python 3' } | Select-Object -First 1
+        $ErrorActionPreference = $eap
+        if (-not $py) { Stop-With 'REFUSED Python is not on this PC, and the outside tools need it: install it, or end the unit blocked' }
+        Push-Location -LiteralPath $Root
+        $said = @(& $py (Join-Path $PSScriptRoot 'code-check.py') --verify | ForEach-Object { "$_" }); $code = $LASTEXITCODE
+        Pop-Location
+        $said | ForEach-Object { Write-Host $_ }
+        if ($code) { Stop-With 'REFUSED the outside tools are not done; see the CODE-CHECK line above' }
     }
     $set['STATE'] = $(if ($End -eq 'complete') { 'COMPLETED' } else { 'BLOCKED' }); $set['BALL'] = 'web'
     if ($Ball) { $set['BALL'] = $Ball }; if ($NextPaste) { $set['NEXT_PASTE'] = One-Line $NextPaste }
