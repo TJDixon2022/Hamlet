@@ -1,13 +1,13 @@
 PROTOCOL: 2
 PROJECT: Hamlet
-STATE: COMPLETED
-TASK: 5 of 5
-WORK_INSTRUCTION: 607 - Park and record
-BALL: web
+STATE: EXECUTING
+TASK: 0 of 5
+WORK_INSTRUCTION: 608 - The recordings' library
+BALL: code
 NEXT_PASTE: none
 RULES_AT: HM-DEC-308 (2026-12-22)
-UPDATED: 2026-12-24T14:59:56-05:00
-NOTE: Park and record is built: one press records, one press stops, only the Morse is kept
+UPDATED: 2026-12-24T16:42:50-05:00
+NOTE: cold read of the instruction against the tree
 MACHINE: LABMACHINE
 
 ---
