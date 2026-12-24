@@ -4,8 +4,8 @@ Tim's phases with the items under each, and his one-off tasks. Written by `tools
 (STD-DEC-036). He says a thing is done in any chat of the project. Never a key, password or token here.
 
 PROJECT: Hamlet
-OPEN: 5
-UPDATED: 2026-12-24T15:17:54-05:00
+OPEN: 6
+UPDATED: 2026-12-24T15:17:57-05:00
 
 ## P-1 [OPEN] Get CW up to 80%
 
@@ -18,5 +18,6 @@ GOAL: CW reads at 80%, whether it is computer-generated Morse code or Morse code
 | T-003 | OPEN | Claude | 2026-12-24 | - | - | Add the recordings to the library | - | - |
 | T-005 | OPEN | Tim | 2026-12-24 | - | - | Say how CW reads on the air with the new reader | Tune to a live Morse station for a few minutes, then tell the Hamlet chat what looked right and what looked wrong. A Record press saves the last seconds. | - |
 | T-007 | OPEN | Tim | 2026-12-24 | - | - | Make the private repository for the recordings | Open https://github.com/new?name=hamlet-recordings&visibility=private, check that it says Private, press Create repository. Leave it empty. | - |
+| T-008 | OPEN | Claude | 2026-12-24 | - | - | Build the library that collects the recordings: unit 608 | - | - |
 | T-004 | DONE | Claude | 2026-12-24 | - | - | Build the recording mode: unit 607, Park & record | - | 2026-12-24, Park & record is built, unit 607 |
 | T-006 | DROPPED | Claude | 2026-12-24 | - | - | Teach Hamlet callsigns and common phrases, so rough hands read better | - | 2026-12-24, measured 2026-12-24: weighing readings by words and callsigns did not lower the errors; real recordings come first |
