@@ -6,8 +6,8 @@ WORK_INSTRUCTION: 607 - Park and record
 BALL: code
 NEXT_PASTE: none
 RULES_AT: HM-DEC-308 (2026-12-22)
-UPDATED: 2026-12-24T10:31:13-05:00
-NOTE: the PC ran short of memory and the outside tools were stopped; they run again after the long run (step 12 of 90 min)
+UPDATED: 2026-12-24T10:49:26-05:00
+NOTE: the long run is sorting its last pieces (step 31 of 90 min); the outside tools follow
 MACHINE: LABMACHINE
 
 ---
