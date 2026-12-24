@@ -14,7 +14,7 @@ public sealed record ParkConditions(bool? InCw, bool Sending, ParkRadio Radio, s
 /// <summary>
 /// **RECORD EVERYTHING, SORT AFTERWARDS** (work instruction 607, HM-DEC-313). Tim, 2026-12-23: *"I wanted a mode where I'd sit on a site that is
 /// known for activity and then stuff would record automatically for me."* While it is on, every sample heard in CW is written, 8 kHz 16-bit mono,
-/// in five-minute pieces; nothing has to be recognized for it to be kept, because the sorter decides later, from the file.
+/// in five-minute pieces; nothing has to be recognized for it to be kept, because <see cref="ParkSorter"/> decides later, from the file.
 /// </summary>
 /// <remarks>
 /// <para>**IT ONLY LISTENS.** Nothing here tunes, changes a setting, keys or writes to the radio.</para>

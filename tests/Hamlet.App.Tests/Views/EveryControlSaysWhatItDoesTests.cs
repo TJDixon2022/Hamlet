@@ -50,6 +50,9 @@ public sealed class EveryControlSaysWhatItDoesTests
         // Record, beside Copy and Clear (work instruction 527).
         "RecordButton",
 
+        // Park and record, beside Record (work instruction 607).
+        "ParkButton",
+
         // Copy, beside Clear (work instruction numbered 509, run as unit 510, task 2).
         "\"Copy\"",
         "\"Clear\" (ClearTerminalCommand)",

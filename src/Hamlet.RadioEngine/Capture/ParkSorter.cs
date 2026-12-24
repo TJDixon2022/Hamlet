@@ -38,6 +38,8 @@ public sealed partial class ParkSorter : IDisposable
     private readonly CancellationTokenSource _closing = new();
     private readonly List<Heard> _pending = [];
 
+    private readonly Dictionary<string, int> _kept = new(StringComparer.OrdinalIgnoreCase);
+
     private Thread? _worker;
     private int _busy;
 
@@ -58,6 +60,17 @@ public sealed partial class ParkSorter : IDisposable
 
     // A piece being read, and where it lies in the stretch, in seconds.
     private sealed record Heard(ParkPiece Piece, double From, double To, int Rate);
+
+    /// <summary>How many recordings have been kept from a session since Hamlet opened, one that goes on across pieces counted once.</summary>
+    /// <param name="folder">The session's folder.</param>
+    /// <returns>How many.</returns>
+    public int KeptFrom(string folder)
+    {
+        lock (_gate)
+        {
+            return _kept.GetValueOrDefault(folder);
+        }
+    }
 
     /// <summary>Told when a piece has been sorted, on the sorter's thread.</summary>
     public Action? Sorted { get; set; }
@@ -425,6 +438,14 @@ public sealed partial class ParkSorter : IDisposable
 
         // Last, so a recording the list can see is a recording that is all there.
         ParkFiles.Save(path + ".json", kept);
+
+        if (followsOn is null)
+        {
+            lock (_gate)
+            {
+                _kept[piece.Folder] = _kept.GetValueOrDefault(piece.Folder) + 1;
+            }
+        }
     }
 
     private static string Sheet(ParkKept kept, ParkPiece piece)

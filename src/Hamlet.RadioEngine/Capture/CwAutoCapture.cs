@@ -13,6 +13,7 @@ namespace Hamlet.RadioEngine.Capture;
 /// <param name="FilterWidthHz">The radio's filter width, or null where unread.</param>
 /// <param name="SendersHeld">How many senders the gate holds.</param>
 /// <param name="AudioLostMilliseconds">Audio lost before the decode since listening began.</param>
+/// <param name="Parked">Whether Park and record is on, which has the same audio, so nothing else is captured (work instruction 607).</param>
 public sealed record AutoCaptureConditions(
     bool Listening,
     bool InCw,
@@ -20,7 +21,8 @@ public sealed record AutoCaptureConditions(
     long? FrequencyHz,
     double? FilterWidthHz,
     int SendersHeld = 0,
-    double AudioLostMilliseconds = 0);
+    double AudioLostMilliseconds = 0,
+    bool Parked = false);
 
 /// <summary>
 /// **HAMLET CAPTURES FOR ITSELF** (work instruction 549, HM-DEC-253): every W1AW session the radio sits on, whole.
@@ -212,6 +214,7 @@ public sealed class CwAutoCapture : IDisposable
             if (_w1aw is not null)
             {
                 var why = !now.Listening ? "listening stopped"
+                    : now.Parked ? "Park & record was turned on, and has the same audio"
                     : !now.InCw ? "the radio left CW"
                     : row is null || row != _row ? "the dial left W1AW's frequency"
                     : session is null ? "the session's window closed, two minutes after its scheduled end"
@@ -231,7 +234,7 @@ public sealed class CwAutoCapture : IDisposable
                 }
             }
 
-            if (_w1aw is null && now.Listening && now.InCw && !now.Scanning && session is not null && row is not null
+            if (_w1aw is null && now.Listening && now.InCw && !now.Scanning && !now.Parked && session is not null && row is not null
                 && !(_disk?.Paused ?? false) && session.StartUtc != _refused)
             {
                 StartLocked(session, row, W1awSessionWindow.ToleranceHz(now.FilterWidthHz), at);
@@ -259,7 +262,7 @@ public sealed class CwAutoCapture : IDisposable
     // a W1AW capture it is noted on that capture's sheet instead, since the capture already holds the audio.
     private void Trouble(AutoCaptureConditions now, DateTime at)
     {
-        if (!now.Listening || !now.InCw || now.Scanning)
+        if (!now.Listening || !now.InCw || now.Scanning || now.Parked)
         {
             _watch.Pause(now.AudioLostMilliseconds);
             return;

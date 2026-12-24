@@ -9362,6 +9362,8 @@ public partial class MainWindowViewModel : ObservableObject
         LoadCatchScanSettings();
         LoadAgcInCw();
         LoadWeakStations();
+        _parkTimer = UiTimers.Track(new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) }, nameof(MainWindowViewModel) + "." + nameof(_parkTimer));
+        _parkTimer.Tick += (_, _) => TickPark();
         _telemetry = telemetry;
 
         // The terminal names BT and AR by the operator's setting, read as each
@@ -9882,7 +9884,7 @@ public partial class MainWindowViewModel : ObservableObject
         // (HM-DEC-020, HM-DEC-050).
         if (_rigMonitor is not null)
         {
-            _rigMonitor.IsWatching = visible;
+            _rigMonitor.IsWatching = visible || ParkIsOn;
         }
 
         // Nothing is watching a hidden window, and twenty-five frames a
@@ -11148,7 +11150,7 @@ public partial class MainWindowViewModel : ObservableObject
 
         _rigMonitor = new RigStateMonitor(rig);
         _rigMonitor.StateChanged += OnRigStateChanged;
-        _rigMonitor.IsWatching = _windowVisible;
+        _rigMonitor.IsWatching = _windowVisible || ParkIsOn;
         _rigMonitor.Start();
     }
 
@@ -11438,9 +11440,10 @@ public partial class MainWindowViewModel : ObservableObject
     /// audio, and refusing to start would be a spectacular punishment for an
     /// unplugged cable (§8).</para>
     /// </remarks>
-    private void StartDecoding()
+    /// <param name="keepTerminal">True where the same sound card is being opened again: what is printed stays (HM-DEC-192).</param>
+    private void StartDecoding(bool keepTerminal = false)
     {
-        StopDecoding();
+        StopDecoding(keepTerminal);
 
         try
         {
@@ -11530,6 +11533,9 @@ public partial class MainWindowViewModel : ObservableObject
         // **AND HAMLET CAPTURES FOR ITSELF** (work instruction 549, HM-DEC-253): every W1AW session it sits on, on the same audio.
         StartAutoCapture(_audioInput);
 
+        // **AND RECORDS EVERYTHING, WHERE HE HAS ASKED IT TO** (work instruction 607, HM-DEC-313).
+        ParkHears(_audioInput);
+
         _audioInput.Start();
 
         AudioInputName = _audioInput.DeviceName;
@@ -11606,7 +11612,8 @@ public partial class MainWindowViewModel : ObservableObject
     private bool? _deviceLooksLikeRadio;
 
     /// <summary>Stop listening and put the decoder away.</summary>
-    private void StopDecoding()
+    /// <param name="keepTerminal">True where the same sound card is being opened again: what is printed stays (HM-DEC-192).</param>
+    private void StopDecoding(bool keepTerminal = false)
     {
         _decodeTimer.Stop();
         _scopeTimer.Stop();
@@ -11614,6 +11621,7 @@ public partial class MainWindowViewModel : ObservableObject
         _liveFeed?.Dispose();
         _liveFeed = null;
         StopAutoCapture();
+        _park?.Listen(null);
         _envelope?.Listen(null);
         _envelope = null;
         CwHearing.ObserveScope(CwScopeFrame.Empty);
@@ -11644,7 +11652,12 @@ public partial class MainWindowViewModel : ObservableObject
         DetectedWpm = 0;
         DetectedSpeedProof = CwSpeedProof.None;
         AudioInputName = "";
-        Transcript.Clear();
+
+        if (!keepTerminal)
+        {
+            Transcript.Clear();
+        }
+
         OnPropertyChanged(nameof(TerminalSummary));
     }
 
@@ -12907,6 +12920,7 @@ public partial class MainWindowViewModel : ObservableObject
     public void ShutDownTraining()
     {
         StopRigMonitor();
+        ClosePark();
         StopDecoding();
         StopTrainingSpectrum();
         _audio.Dispose();
@@ -13099,6 +13113,8 @@ public partial class MainWindowViewModel : ObservableObject
         }
         finally
         {
+            OpenPark();
+
             // **WHATEVER HAPPENED, THE BAND ON SCREEN IS NOW THE BEST ANSWER
             // THERE IS** (HM-DEC-118). A radio that answered has set it from
             // the dial; one that did not leaves the remembered band, which is

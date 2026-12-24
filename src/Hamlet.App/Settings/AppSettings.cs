@@ -163,6 +163,15 @@ public sealed class AppSettings
     /// </summary>
     public string WeakStations { get; set; } = "on";
 
+    /// <summary>Whether Park and record is on (work instruction 607, HM-DEC-313): it stays on until he turns it off, a restart included.</summary>
+    public bool ParkAndRecord { get; set; }
+
+    /// <summary>
+    /// The sound card Park and record was turned on with, by name: only that one is recorded after a restart or a cable pulled out, never whichever
+    /// microphone Windows offers in its place.
+    /// </summary>
+    public string ParkedDevice { get; set; } = "";
+
     /// <summary>Per-panel expand/collapse state, keyed by panel id. An absent
     /// key means expanded — a new panel arrives open (HM-DEC-021).</summary>
     public Dictionary<string, bool> PanelExpanded { get; set; } = new();

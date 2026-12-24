@@ -42,6 +42,24 @@ public sealed class EveryW1awSessionIsCapturedTests : IDisposable
         }
     }
 
+    /// <summary>Park and record has the same audio, so a W1AW capture ends when it is turned on, and none begins until it is off (work instruction 607).</summary>
+    [Fact]
+    public void ItStandsAsideWhileParkAndRecordIsOn()
+    {
+        var auto = new CwAutoCapture(_folder, W1awMorseFrequencies.Default, () => _now, threaded: false);
+
+        _now = WindowOpens;
+        auto.Tick(OnW1aw());
+        Assert.NotNull(auto.W1awCapture);
+        Play(auto, seconds: 5);
+        auto.Tick(OnW1aw() with { Parked = true });
+        Assert.Null(auto.W1awCapture);
+        auto.Tick(OnW1aw() with { Parked = true });
+        Assert.Null(auto.W1awCapture);
+        auto.Tick(OnW1aw());
+        Assert.NotNull(auto.W1awCapture);
+    }
+
     [Fact]
     public void TheSessionsStartBeginsTheCaptureAndItsPiecesAreContinuous()
     {

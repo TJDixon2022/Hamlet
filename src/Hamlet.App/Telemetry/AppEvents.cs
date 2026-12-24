@@ -1,5 +1,6 @@
 ﻿using System.Globalization;
 using Hamlet.RadioEngine.Audio;
+using Hamlet.RadioEngine.Capture;
 using Hamlet.RadioEngine.Civ;
 using Hamlet.RadioEngine.Contacts;
 using Hamlet.RadioEngine.Cw;
@@ -1933,6 +1934,33 @@ public static class AppEvents
                 ["dimming"] = dimming.Token,
             },
             reason == CwDimming.CaughtUp ? TelemetryLevel.Info : TelemetryLevel.Warn);
+
+    /// <summary>
+    /// Park and record changed what it is doing (work instruction 607, HM-DEC-313, HM-DEC-077): no frequency, no callsign, no text (HM-DEC-018).
+    /// </summary>
+    /// <param name="telemetry">Sink, or null.</param>
+    /// <param name="state">What it is doing and why.</param>
+    /// <param name="recordedMinutes">How much the session has recorded.</param>
+    /// <param name="kept">How many recordings the session has kept.</param>
+    /// <param name="left">How many pieces are still to be sorted.</param>
+    /// <param name="holdsAwake">Whether Windows is holding the PC awake for it.</param>
+    public static void CwPark(ITelemetry? telemetry, ParkState state, double recordedMinutes, int kept, int left, bool holdsAwake)
+        => telemetry?.Write(
+            TelemetryCategory.Cw,
+            "cw_park",
+            new Dictionary<string, object?>
+            {
+                ["outcome"] = state.Doing,
+                ["reason"] = state.Reason,
+                ["determinedBy"] = new Dictionary<string, object?>
+                {
+                    ["recordedMinutes"] = Math.Round(recordedMinutes, 1),
+                    ["kept"] = kept,
+                    ["left"] = left,
+                    ["holdsAwake"] = holdsAwake,
+                },
+            },
+            state.Doing == "stopped" ? TelemetryLevel.Warn : TelemetryLevel.Info);
 
     /// <summary>
     /// The operator kept a recording of what the decoder was hearing

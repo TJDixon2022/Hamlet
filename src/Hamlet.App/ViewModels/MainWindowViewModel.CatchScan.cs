@@ -95,6 +95,12 @@ public sealed partial class MainWindowViewModel
             return;
         }
 
+        if (ParkIsOn)
+        {
+            RefuseTheScanForPark();
+            return;
+        }
+
         if (!IsCwMode)
         {
             CatchScanLine = "scan not started · the scan runs on the CW tab";

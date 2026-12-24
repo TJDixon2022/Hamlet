@@ -257,6 +257,20 @@
             <Setter Property="TextElement.Foreground" Value="White" />
         </Style>
 
+        <!-- **ON CANNOT BE MISTAKEN FOR OFF** (work instruction 607, HM-DEC-313): filled dark with white, bold words, where a button at rest is white
+             with dark ones, so it reads across a room and in grayscale. The words change too, so the fill is never the only sign. -->
+        <Style Selector="Button.hm-on /template/ ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource HmAmberDeepBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource HmAmberDeepBrush}" />
+            <Setter Property="TextElement.Foreground" Value="White" />
+            <Setter Property="TextElement.FontWeight" Value="Bold" />
+        </Style>
+
+        <Style Selector="Button.hm-on:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource HmAmberDeepBrush}" />
+            <Setter Property="TextElement.Foreground" Value="White" />
+        </Style>
+
         <!-- **A WORD INSIDE A SENTENCE THAT CAN BE PRESSED** (work instruction
              369 task 2, criterion 0.3). *No transmit device is chosen. Open
              Settings and pick the radio's sound card* has to put the operator in

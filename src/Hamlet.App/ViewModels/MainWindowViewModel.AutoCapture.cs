@@ -99,8 +99,7 @@ public sealed partial class MainWindowViewModel
 
         _autoCapture?.Dispose();
         _autoCapture = null;
-        AutoCaptureLine = string.Empty;
-        AutoCaptureTip = string.Empty;
+        ShowHeaderLine(string.Empty, string.Empty);
     }
 
     private readonly CwChecksWatch _checksWatch = new();
@@ -155,7 +154,8 @@ public sealed partial class MainWindowViewModel
             hz,
             state.FilterBandwidthHz,
             _decoder?.ShapeSide.HeldSenders.Count ?? 0,
-            _liveFeed?.Continuity.LostMilliseconds ?? 0));
+            _liveFeed?.Continuity.LostMilliseconds ?? 0,
+            ParkIsOn));
 
         // **THE SENDERS HELD WHEN THE CAPTURE BEGAN** (work instruction 555, task 2), noted on the first tick it is under way.
         if (auto.CaptureUnderWay != _captureNoted)
@@ -166,8 +166,7 @@ public sealed partial class MainWindowViewModel
                 : string.Create(CultureInfo.InvariantCulture, $"{SendersForTheRecord(_decoder?.ShapeSide ?? CwShapeSideReading.Nothing)}  (at {now:HH:mm:ss} UTC, when the capture began)");
         }
 
-        AutoCaptureLine = auto.Line;
-        AutoCaptureTip = auto.Tip;
+        ShowHeaderLine(auto.Line, auto.Tip);
 
         if (_envelope is { } listening)
         {
