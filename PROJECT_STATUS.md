@@ -1,13 +1,13 @@
 PROTOCOL: 2
 PROJECT: Hamlet
 STATE: EXECUTING
-TASK: 1 of 5
+TASK: 2 of 5
 WORK_INSTRUCTION: 607 - Park and record
 BALL: code
 NEXT_PASTE: none
 RULES_AT: HM-DEC-308 (2026-12-22)
-UPDATED: 2026-12-24T09:40:25-05:00
-NOTE: the recorder: tests, then code
+UPDATED: 2026-12-24T09:55:34-05:00
+NOTE: the recorder is written; the sorter is under test
 MACHINE: LABMACHINE
 
 ---
