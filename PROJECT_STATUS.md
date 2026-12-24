@@ -1,13 +1,13 @@
 PROTOCOL: 2
 PROJECT: Hamlet
-STATE: COMPLETED
-TASK: 5 of 5
-WORK_INSTRUCTION: 605 - Hamlet shows which letters to doubt
-BALL: web
+STATE: EXECUTING
+TASK: 0 of 5
+WORK_INSTRUCTION: 606 - Hamlet brought up to date
+BALL: code
 NEXT_PASTE: none
 RULES_AT: HM-DEC-308 (2026-12-22)
-UPDATED: 2026-12-22T19:46:04-05:00
-NOTE: Doubted letters print dimmed (HM-DEC-309); engine line 219 of 221, two timing tests saved as a patch; LABMACHINE needs memory freed
+UPDATED: 2026-12-23T19:37:39-05:00
+NOTE: cold read of the work instruction
 MACHINE: LABMACHINE
 
 ---
