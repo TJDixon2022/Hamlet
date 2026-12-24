@@ -6,8 +6,8 @@ WORK_INSTRUCTION: 607 - Park and record
 BALL: code
 NEXT_PASTE: none
 RULES_AT: HM-DEC-308 (2026-12-22)
-UPDATED: 2026-12-24T12:48:09-05:00
-NOTE: checking by hand what Stryker could not measure in the app (step 9 of 30 min)
+UPDATED: 2026-12-24T12:59:19-05:00
+NOTE: three gaps closed; the outside tools on the last code (step 1 of 90 min)
 MACHINE: LABMACHINE
 
 ---
