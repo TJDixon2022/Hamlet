@@ -110,7 +110,7 @@ public sealed class TheRecordNamesTheReaderTests
         Assert.Equal((7L, false, 1, true), (why["lettersUnchecked"], why["stillReading"], why["restarts"], why["willStartAgain"]));
     }
 
-    /// <remarks>And their return is news of its own, with a reason of its own, and no warning (work instruction 606).</remarks>
+    /// <summary>And their return is news of its own, with a reason of its own, and no warning (work instruction 606).</summary>
     [Fact]
     public void ComingBackHasAReason()
     {
@@ -122,7 +122,7 @@ public sealed class TheRecordNamesTheReaderTests
         Assert.Equal(TelemetryLevel.Info, rows.Level);
     }
 
-    /// <remarks>Every stop and every return is recorded once, and the operator is told of the first stop and of no other (work instruction 606).</remarks>
+    /// <summary>Every stop and every return is recorded once, and the operator is told of the first stop and of no other (work instruction 606).</summary>
     [Fact]
     public void EveryStopAndReturnIsRecordedAndHeIsToldOnce()
     {
@@ -143,7 +143,7 @@ public sealed class TheRecordNamesTheReaderTests
         Assert.Equal(new CwChecksWatch.Change("check_readings_behind", true), watch.Look(new object(), CwDimming.ChecksBehind, 0));
     }
 
-    /// <remarks>Letters that went without an answer while the readings ran are recorded once and not told; a failure is recorded with its own reason.</remarks>
+    /// <summary>Letters that went without an answer while the readings ran are recorded once and not told; a failure is recorded with its own reason.</summary>
     [Fact]
     public void ALateAnswerAndAFailureAreRecordedAndNotTold()
     {
@@ -154,6 +154,72 @@ public sealed class TheRecordNamesTheReaderTests
         Assert.Null(late.Look(this, CwDimming.Checks, 2));
         Assert.Equal(new CwChecksWatch.Change("check_readings_failed", false), broken.Look(this, CwDimming.ChecksFailed, 0));
         Assert.Null(broken.Look(this, CwDimming.ChecksFailed, 3));
+    }
+
+    /// <summary>
+    /// **AND THE WINDOW SAYS IT** (work instruction 606): a detector whose check readings fall behind puts the words on the status line and a row in the
+    /// record, both once; when they come back there is a second row and nothing more on the line.
+    /// </summary>
+    [Fact]
+    public void TheOperatorIsToldOnTheStatusLine()
+    {
+        const int Slow = 4000;
+        var folder = Directory.CreateTempSubdirectory("hamlet-checks-").FullName;
+        using var hold = new ManualResetEventSlim();
+        var detector = Listening(Slow);
+        var checks = detector.Checks!;
+
+        checks.InBackground = true;
+        checks.SlowForTests = hold.Wait;
+
+        void Hear(int seconds)
+        {
+            for (var i = 0; i < seconds * Slow; i++)
+            {
+                checks.Push(0);
+            }
+        }
+
+        using (var telemetry = new JsonlTelemetry(folder, "606", _ => true))
+        {
+            var window = new MainWindowViewModel(new Hamlet.App.Settings.AppSettings { ReconnectOnStartup = false }, telemetry);
+
+            window.WatchTheChecks(detector);
+            Assert.NotEqual(CwChecksWatch.FellBehindWords, window.StatusText);
+
+            Hear(11);
+            window.WatchTheChecks(detector);
+            Assert.Equal(CwChecksWatch.FellBehindWords, window.StatusText);
+
+            window.NarrateForTests("something else", "");
+            window.WatchTheChecks(detector);
+            hold.Set();
+            checks.CatchUpForTests();
+            Hear(31);
+            window.WatchTheChecks(detector);
+            Assert.Equal("something else", window.StatusText);
+        }
+
+        var rows = Directory.GetFiles(folder, "*.jsonl").SelectMany(File.ReadAllLines).Where(l => l.Contains("\"cw_check_readings\"", StringComparison.Ordinal)).ToList();
+
+        Directory.Delete(folder, true);
+
+        Assert.Equal(2, rows.Count);
+        Assert.Contains("\"check_readings_behind\"", rows[0], StringComparison.Ordinal);
+        Assert.Contains("\"restarts\":0,\"willStartAgain\":true", rows[0], StringComparison.Ordinal);
+        Assert.Contains("\"check_readings_caught_up\"", rows[1], StringComparison.Ordinal);
+        Assert.Contains("\"restarts\":1,\"willStartAgain\":false", rows[1], StringComparison.Ordinal);
+    }
+
+    private static CwEnvelopeDetector Listening(int sampleRate)
+    {
+        using var deep = CwRules.Choose(CwRules.DeepCw);
+        using var on = CwRules.Choose(CwRules.CheckReadings);
+        var detector = new CwEnvelopeDetector(sampleRate);
+
+        detector.SetPassband(600, 500);
+
+        return detector;
     }
 
     private static CwChecksWatch.Change? Look(CwChecksWatch watch, CwEnvelopeDetector detector)

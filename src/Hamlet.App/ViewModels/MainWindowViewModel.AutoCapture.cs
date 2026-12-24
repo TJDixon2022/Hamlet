@@ -105,6 +105,25 @@ public sealed partial class MainWindowViewModel
 
     private readonly CwChecksWatch _checksWatch = new();
 
+    /// <summary>
+    /// **THE CHECK READINGS STOPPING AND COMING BACK** is recorded each time, and the operator is told once (work instruction 606, HM-DEC-310).
+    /// </summary>
+    /// <param name="listening">The detector listening.</param>
+    internal void WatchTheChecks(CwEnvelopeDetector listening)
+    {
+        if (_checksWatch.Look(listening, listening.DimmingInForce, listening.LettersUnchecked) is not { } change)
+        {
+            return;
+        }
+
+        AppEvents.CwCheckReadings(_telemetry, change.Reason, listening.LettersUnchecked, listening.DimmingInForce, listening.CheckRestarts, listening.ChecksWillStartAgain);
+
+        if (change.TellTheOperator)
+        {
+            Narrate(CwChecksWatch.FellBehindWords);
+        }
+    }
+
     /// <summary>Once a second, from the decode tick: what the app knows, handed to the automatic capture.</summary>
     private void TickAutoCapture()
     {
@@ -150,15 +169,9 @@ public sealed partial class MainWindowViewModel
         AutoCaptureLine = auto.Line;
         AutoCaptureTip = auto.Tip;
 
-        // **THE CHECK READINGS STOPPING AND COMING BACK** is recorded each time, and the operator is told once (work instruction 606).
-        if (_envelope is { } listening && _checksWatch.Look(listening, listening.DimmingInForce, listening.LettersUnchecked) is { } change)
+        if (_envelope is { } listening)
         {
-            AppEvents.CwCheckReadings(_telemetry, change.Reason, listening.LettersUnchecked, listening.DimmingInForce, listening.CheckRestarts, listening.ChecksWillStartAgain);
-
-            if (change.TellTheOperator)
-            {
-                Narrate(CwChecksWatch.FellBehindWords);
-            }
+            WatchTheChecks(listening);
         }
 
         // **AND THE TELEMETRY SAYS WHAT IS HAPPENING, EVERY TEN SECONDS** (task 3).

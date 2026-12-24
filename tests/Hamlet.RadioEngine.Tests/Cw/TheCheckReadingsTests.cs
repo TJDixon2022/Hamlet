@@ -110,10 +110,10 @@ public sealed class TheCheckReadingsTests(ITestOutputHelper output)
         Assert.All(on, l => Assert.Equal(l.Confidence == CwConfidence.Low ? CwDimming.Unbacked : null, l.DimmedBy));
     }
 
-    /// <remarks>
+    /// <summary>
     /// **ONLY A READING THAT CAN HEAR A LETTER VOTES ON IT** (work instruction 606, HM-DEC-310): a reading moves the pitch with the speed, so at 420 Hz the
     /// slower one hears nothing and at 1000 Hz the faster one does not. A call 11 dB over the noise in 250 Hz reads right at each and none of it is dimmed.
-    /// </remarks>
+    /// </summary>
     [Theory]
     [InlineData(420)]
     [InlineData(600)]
@@ -127,10 +127,10 @@ public sealed class TheCheckReadingsTests(ITestOutputHelper output)
         Assert.Equal(0, printer.LettersUnchecked);
     }
 
-    /// <remarks>
+    /// <summary>
     /// The two readings' edges: 0.90 hears a letter from 444.4 Hz up and 1.25 up to 960. A letter neither gave is backed by none of those that vote, and at
     /// every pitch at least one does.
-    /// </remarks>
+    /// </summary>
     [Theory]
     [InlineData(400, false, true)]
     [InlineData(444, false, true)]
@@ -142,10 +142,10 @@ public sealed class TheCheckReadingsTests(ITestOutputHelper output)
     public void WhichReadingsVote(double pitch, bool slower, bool faster)
         => Assert.Equal((slower, faster), (CwCheckReadings.CanHear(pitch, 9, 10), CwCheckReadings.CanHear(pitch, 5, 4)));
 
-    /// <remarks>
+    /// <summary>
     /// **READINGS THAT FELL BEHIND START AGAIN** (work instruction 606, HM-DEC-310): once the work has caught up and half a minute has gone by. The
     /// letters in between print by the line of one half, no letter is lost or judged by a reading that did not hear it, and later ones are checked.
-    /// </remarks>
+    /// </summary>
     [Fact]
     public void ReadingsThatFellBehindStartAgain()
     {
@@ -183,10 +183,10 @@ public sealed class TheCheckReadingsTests(ITestOutputHelper output)
         Assert.InRange(printer.LettersUnchecked, 20, letters.Count - 20);
     }
 
-    /// <remarks>
+    /// <summary>
     /// **A SLOW COMPUTER DOES NOT CYCLE ALL EVENING**: the waits are half a minute, two minutes and eight, then the readings stay stopped. While the work
     /// has not caught up they do not start whatever the wait.
-    /// </remarks>
+    /// </summary>
     [Fact]
     public void TheyStartAgainThreeTimesAndNoMore()
     {
@@ -245,26 +245,41 @@ public sealed class TheCheckReadingsTests(ITestOutputHelper output)
         Assert.Equal((CwDimming.Behind, 3, false), (checks.Stopped, checks.Restarts, checks.WillStartAgain));
     }
 
-    /// <remarks>Each wait is counted from its own stop: under it the readings stay stopped, and at it they start.</remarks>
+    /// <summary>Each wait is counted from its own stop: under it the readings stay stopped, and at it they start.</summary>
     [Fact]
     public void EachWaitIsLongerThanTheLast()
     {
         const int Slow = 4000;
+        const double Origin = 5;
         using var hold = new ManualResetEventSlim();
-        var checks = new CwCheckReadings(Slow, 0) { InBackground = true, SlowForTests = hold.Wait };
+        var batches = 0;
+        var checks = new CwCheckReadings(Slow, Origin)
+        {
+            InBackground = true,
+            SlowForTests = () =>
+            {
+                hold.Wait();
+                Interlocked.Increment(ref batches);
+            },
+        };
+
+        var heard = 0L;
 
         foreach (var wait in new[] { 30, 120, 480 })
         {
             var before = checks.Restarts;
             var pushed = 0;
+            var stopping = 0;
 
             hold.Reset();
 
             while (checks.Stopped is null)
             {
                 checks.Push(0);
+                stopping++;
             }
 
+            Assert.False(checks.WillAnswer(At(1000)));
             hold.Set();
             checks.CatchUpForTests();
 
@@ -277,10 +292,68 @@ public sealed class TheCheckReadingsTests(ITestOutputHelper output)
             // The sample after the whole wait is the first they hear again.
             Assert.Equal((wait * Slow) + 1, pushed);
             Assert.Equal(before + 1, checks.Restarts);
+
+            // Nobody waits for a letter the stop or the new start may have cut, and none is judged; two seconds on, one is.
+            heard += pushed + stopping;
+
+            var now = Origin + (heard / (double)Slow);
+
+            Assert.False(checks.WillAnswer(At(now + 1.9)));
+            Assert.Null(checks.Backed(At(now + 1.9)));
+            Assert.True(checks.WillAnswer(At(now + 2.1)));
+
+            // The sample they started with is heard: with the next 999 it fills the first quarter of a second.
+            var read = Volatile.Read(ref batches);
+
+            for (var i = 0; i < (Slow / 4) - 1; i++)
+            {
+                checks.Push(0);
+            }
+
+            checks.CatchUpForTests();
+            Assert.Equal(read + 1, Volatile.Read(ref batches));
+            heard += (Slow / 4) - 1;
         }
     }
 
-    /// <remarks>A reading that threw would throw again: it stays stopped, and says it will.</remarks>
+    private static CwDeepLetter At(double seconds) => new("E", seconds, 1, seconds + 0.1, seconds - 0.1, 600);
+
+    /// <summary>What the record says of the readings is what they say of themselves, and nought where none run.</summary>
+    [Fact]
+    public void TheDetectorSaysHowTheyStand()
+    {
+        const int Slow = 4000;
+        using var on = CwRules.Choose(CwRules.CheckReadings);
+        using var hold = new ManualResetEventSlim();
+        var detector = new CwEnvelopeDetector(Slow);
+
+        Assert.Equal((0, false), (detector.CheckRestarts, detector.ChecksWillStartAgain));
+
+        detector.SetPassband(600, 500);
+        detector.CheckInBackground();
+
+        var checks = detector.Checks!;
+
+        checks.SlowForTests = hold.Wait;
+
+        for (var i = 0; i < 11 * Slow; i++)
+        {
+            checks.Push(0);
+        }
+
+        Assert.Equal((0, true), (detector.CheckRestarts, detector.ChecksWillStartAgain));
+        hold.Set();
+        checks.CatchUpForTests();
+
+        for (var i = 0; i < 31 * Slow; i++)
+        {
+            checks.Push(0);
+        }
+
+        Assert.Equal((1, false), (detector.CheckRestarts, detector.ChecksWillStartAgain));
+    }
+
+    /// <summary>A reading that threw would throw again: it stays stopped, and says it will.</summary>
     [Fact]
     public void ReadingsThatFailedDoNotStartAgain()
     {

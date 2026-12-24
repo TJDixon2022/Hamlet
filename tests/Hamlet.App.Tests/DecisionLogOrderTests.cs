@@ -76,11 +76,11 @@ public sealed class DecisionLogOrderTests
         return rows;
     }
 
-    /// <remarks>
+    /// <summary>
     /// Proves the table's own instruction: every ruling, most recent first. The one pair
     /// whose dates and ids disagree is named as an exception rather than sorted
     /// away, because the disagreement is in the data.
-    /// </remarks>
+    /// </summary>
     [Fact]
     public void TheDecisionLogIsNewestFirst()
     {
@@ -130,10 +130,10 @@ public sealed class DecisionLogOrderTests
             + string.Join(Environment.NewLine, wrong));
     }
 
-    /// <remarks>
+    /// <summary>
     /// Proves that the log stays in one place (work instruction 606): a ruling written in full has its row in the table, and no row
     /// goes back into `CLAUDE.md`, where every session would load it and the scripts would not find it.
-    /// </remarks>
+    /// </summary>
     [Fact]
     public void EveryFullEntryHasItsRowAndNoneIsInClaudeMd()
     {

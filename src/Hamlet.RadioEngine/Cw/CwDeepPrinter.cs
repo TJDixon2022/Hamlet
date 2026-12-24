@@ -86,8 +86,7 @@ internal sealed class CwDeepPrinter(int sampleRate, double originSeconds)
         {
             var backed = next.Letter.IsSpace ? null : _checks?.Backed(next.Letter);
 
-            if (backed is null && !final && !next.Letter.IsSpace && _checks?.WillAnswer(next.Letter) == true
-                && _heard - next.Since < CwCheckReadings.LongestWaitSeconds * sampleRate)
+            if (backed is null && !final && WorthWaitingFor(next.Letter, next.Since))
             {
                 break;
             }
@@ -103,6 +102,10 @@ internal sealed class CwDeepPrinter(int sampleRate, double originSeconds)
 
         return symbols;
     }
+
+    // Whether the check readings are still to answer about a letter waiting since this sample, and it has not waited too long.
+    private bool WorthWaitingFor(CwDeepLetter letter, long since)
+        => !letter.IsSpace && _checks?.WillAnswer(letter) == true && _heard - since < CwCheckReadings.LongestWaitSeconds * sampleRate;
 
     private void Print(CwDeepLetter letter, bool? backed, List<CwSymbol> symbols)
     {

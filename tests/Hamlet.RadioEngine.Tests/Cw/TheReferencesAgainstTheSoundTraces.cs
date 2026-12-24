@@ -64,10 +64,10 @@ public sealed class TheReferencesAgainstTheSoundTraces(ITestOutputHelper output)
         ["R 55N 55N VA VA BK BK TU RON VA ES 72 KM3STU EE"] = "R 55N 55N VA VA BK BK TU RON VA ES 72 KM3STU",
     };
 
-    /// <remarks>
+    /// <summary>
     /// The same printed letters marked against the six references as they were and as they are, so what the correction is worth is never read as
     /// better reading (work instruction 606).
-    /// </remarks>
+    /// </summary>
     [Fact]
     public void TheBoardBeforeAndAfterTheSix()
     {
