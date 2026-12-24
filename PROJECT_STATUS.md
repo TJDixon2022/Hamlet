@@ -1,13 +1,13 @@
 PROTOCOL: 2
 PROJECT: Hamlet
 STATE: EXECUTING
-TASK: 4 of 5
+TASK: 5 of 5
 WORK_INSTRUCTION: 608 - The recordings' library
 BALL: code
 NEXT_PASTE: none
 RULES_AT: HM-DEC-308 (2026-12-22)
-UPDATED: 2026-12-24T17:07:53-05:00
-NOTE: a night in one line, in the list and in the library
+UPDATED: 2026-12-24T17:13:37-05:00
+NOTE: the proof: one night sent to a library on this disk
 MACHINE: LABMACHINE
 
 ---
