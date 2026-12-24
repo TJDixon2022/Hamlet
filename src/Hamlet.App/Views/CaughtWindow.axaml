@@ -1,0 +1,64 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ctl="using:Hamlet.App.Controls"
+        xmlns:vm="using:Hamlet.App.ViewModels"
+        x:Class="Hamlet.App.Views.CaughtWindow"
+        x:DataType="vm:CaughtViewModel"
+        Title="Caught"
+        Width="720" Height="620"
+        WindowStartupLocation="CenterOwner"
+        Background="{StaticResource HmBackgroundBrush}">
+
+    <!-- WHAT PARK & RECORD CAUGHT (work instruction 607, HM-DEC-313), newest first. Hamlet plays no sound of its own. -->
+    <Design.DataContext>
+        <vm:CaughtViewModel />
+    </Design.DataContext>
+
+    <Grid RowDefinitions="Auto,*,Auto" Margin="16">
+        <TextBlock x:Name="Counts" Text="{Binding Counts}" FontSize="13" TextWrapping="Wrap" Margin="0,0,0,10" />
+
+        <Border Grid.Row="1" Background="White" CornerRadius="8"
+                BorderBrush="{StaticResource HmSlateEdgeBrush}" BorderThickness="1">
+            <ScrollViewer>
+                <ItemsControl ItemsSource="{Binding Rows}" Margin="12,6">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <VirtualizingStackPanel />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:CaughtRow">
+                            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6" Margin="0,6">
+                                <StackPanel Spacing="2" Opacity="{Binding Fade}">
+                                    <TextBlock FontSize="12" TextWrapping="Wrap">
+                                        <Run Text="{Binding When}" FontWeight="SemiBold" />
+                                        <Run Text="  " />
+                                        <Run Text="{Binding Callsigns}" />
+                                    </TextBlock>
+                                    <TextBlock Text="{Binding Facts}" FontSize="11" TextWrapping="Wrap"
+                                               Foreground="{StaticResource HmTextMutedBrush}" />
+                                    <!-- The terminal's own ground and inks, so a doubted letter looks here as it does there. -->
+                                    <Border Background="{x:Static ctl:InstrumentPalette.SurfaceBrush}" CornerRadius="4" Padding="8,4">
+                                        <ctl:CaughtText Letters="{Binding Letters}" GoesOn="{Binding GoesOn}"
+                                                        Foreground="{x:Static ctl:InstrumentPalette.ConfidentBrush}"
+                                                        Doubted="{x:Static ctl:InstrumentPalette.UncertainBrush}"
+                                                        FontFamily="Consolas,Menlo,monospace" FontSize="12" TextWrapping="Wrap" />
+                                    </Border>
+                                </StackPanel>
+                                <Button Grid.Column="1" Content="Open folder" FontSize="11" Padding="10,2" VerticalAlignment="Top"
+                                        Command="{Binding OpenFolderCommand}"
+                                        ToolTip.Tip="Opens the folder this recording is in, so you can play the .wav in whatever you like. Its text and its letters are in the files of the same name beside it." />
+                                <Button Grid.Column="2" Content="{Binding DeleteLabel}" FontSize="11" Padding="10,2" MinWidth="58" VerticalAlignment="Top"
+                                        HorizontalContentAlignment="Center"
+                                        Command="{Binding DeleteOrUndoCommand}"
+                                        ToolTip.Tip="Deletes this recording when you close the list. Until then the same button takes it back." />
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </Border>
+
+        <Button Grid.Row="2" Content="Close" Click="OnClose" Padding="12,5" HorizontalAlignment="Right" Margin="0,12,0,0" />
+    </Grid>
+</Window>

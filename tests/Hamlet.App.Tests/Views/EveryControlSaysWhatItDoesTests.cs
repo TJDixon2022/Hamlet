@@ -52,6 +52,7 @@ public sealed class EveryControlSaysWhatItDoesTests
 
         // Park and record, beside Record (work instruction 607).
         "ParkButton",
+        "CaughtButton",
 
         // Copy, beside Clear (work instruction numbered 509, run as unit 510, task 2).
         "\"Copy\"",

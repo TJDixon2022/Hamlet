@@ -232,6 +232,7 @@ public sealed class HowMuchTheApplicationSaysTests
             ("FavoritesWindow", 280, 400),
             ("ContactLogWindow", 246, 350),
             ("DecisionLogWindow", 196, 300),
+            ("CaughtWindow", 83, 200),
 
             // **THE ACHIEVEMENTS SCREEN IS CAPPED TWICE, AND FOR THE REASON THE
             // DIGITAL TAB IS**: a ceiling caps a state and not only a surface. An
@@ -443,6 +444,7 @@ public sealed class HowMuchTheApplicationSaysTests
             "AboutWindow" => new AboutWindow { DataContext = new AboutViewModel() },
             "FavoritesWindow" => new FavoritesWindow { DataContext = new FavoritesViewModel() },
             "DecisionLogWindow" => new DecisionLogWindow { DataContext = new DecisionLogViewModel() },
+            "CaughtWindow" => new CaughtWindow { DataContext = new CaughtViewModel() },
             "RigDiagnosticsWindow" => new RigDiagnosticsWindow
             {
                 DataContext = new RigDiagnosticsViewModel(null, RigState.Empty),

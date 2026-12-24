@@ -1609,6 +1609,12 @@
                                 Command="{Binding ToggleParkCommand}"
                                 ToolTip.Tip="{x:Static vm:MainWindowViewModel.ParkTip}"
                                 ToolTip.ShowDelay="300" />
+                        <Button x:Name="CaughtButton"
+                                Content="{Binding CaughtLabel}"
+                                FontSize="11" Padding="10,2" MinWidth="84" HorizontalContentAlignment="Center"
+                                Command="{Binding OpenCaughtCommand}"
+                                ToolTip.Tip="{x:Static vm:MainWindowViewModel.CaughtTip}"
+                                ToolTip.ShowDelay="300" />
                         <!-- SCAN, BESIDE RECORD (work instruction 540, HM-DEC-244). Tim, 2026-10-04: "I want a scan,
                              like a radio scan ... I want this to run unattended." It reads Stop while a scan runs, and
                              the small button beside it opens its four settings. It never transmits. -->

@@ -30,6 +30,11 @@ public sealed partial class MainWindowViewModel
         + "filter lets through, so what is outside the filter is missed. It never moves the dial and never transmits, and it keeps this PC from going to "
         + "sleep while it is on, though the screen may go dark.";
 
+    /// <summary>The list button's hover.</summary>
+    public const string CaughtTip =
+        "Opens the list of what Park & record caught, newest first, with when, where, how fast and how it starts. The number is how many were "
+        + "kept since you last looked.";
+
     // How long a refusal stands in the line's place before the line comes back.
     private static readonly TimeSpan RefusalStands = TimeSpan.FromSeconds(8);
 
@@ -45,6 +50,16 @@ public sealed partial class MainWindowViewModel
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ParkLabel))]
     private bool _parkIsOn;
+
+    /// <summary>How many recordings were kept since he last closed the list.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CaughtLabel))]
+    private int _caughtNew;
+
+    private (int Kept, int Left)? _caughtCounted;
+
+    /// <summary>The list button's words.</summary>
+    public string CaughtLabel => CaughtNew > 0 ? $"Caught · {CaughtNew} new" : "Caught";
 
     /// <summary>The button's words.</summary>
     public string ParkLabel => ParkIsOn ? "Stop recording" : "Park & record";
@@ -192,10 +207,77 @@ public sealed partial class MainWindowViewModel
 
         ShowHeaderLine(_autoSays.Line, _autoSays.Tip);
 
+        if (_caughtCounted != (park.Kept, park.Left))
+        {
+            _caughtCounted = (park.Kept, park.Left);
+            _ = CountCaughtAsync();
+        }
+
         if (!park.On && park.Left == 0)
         {
             _parkTimer.Stop();
         }
+    }
+
+    /// <summary>Count what is new, off the screen's thread: a season of nights is many small files.</summary>
+    internal async Task CountCaughtAsync()
+    {
+        var (folder, seen) = (ParkedFolder, _settings.CaughtSeenUtc);
+
+        try
+        {
+            CaughtNew = await Task.Run(() => ParkCatches.CountNew(folder, seen)).ConfigureAwait(true);
+        }
+        catch (Exception)
+        {
+            // Never-throw (§8): a folder that will not be read leaves the count as it was, and the list says what there is.
+        }
+    }
+
+    /// <summary>Open the list of what was caught.</summary>
+    [RelayCommand]
+    private async Task OpenCaughtAsync()
+    {
+        var owner = (Avalonia.Application.Current?.ApplicationLifetime as Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime)?.MainWindow;
+
+        if (owner is null)
+        {
+            return;
+        }
+
+        var opened = DateTime.UtcNow;
+        var caught = await MakeCaughtAsync();
+
+        await new Views.CaughtWindow { DataContext = caught }.ShowDialog(owner);
+        CaughtClosed(caught, opened);
+    }
+
+    /// <summary>The list as it stands now.</summary>
+    /// <returns>The list.</returns>
+    internal async Task<CaughtViewModel> MakeCaughtAsync()
+    {
+        var (folder, seen, left) = (ParkedFolder, _settings.CaughtSeenUtc, _park?.Left ?? 0);
+
+        try
+        {
+            return new CaughtViewModel(folder, await Task.Run(() => ParkCatches.Read(folder, seen)).ConfigureAwait(true), left, SettingsStore.OpenFolder);
+        }
+        catch (Exception)
+        {
+            // Never-throw (§8): a folder that will not be read is an empty list, and the folder is still his to open.
+            return new CaughtViewModel();
+        }
+    }
+
+    /// <summary>The list has closed: what he deleted goes, and what was kept before he opened it is no longer new.</summary>
+    /// <param name="caught">The list.</param>
+    /// <param name="openedUtc">When it was opened.</param>
+    internal void CaughtClosed(CaughtViewModel caught, DateTime openedUtc)
+    {
+        caught.Close();
+        _settings.CaughtSeenUtc = openedUtc;
+        SettingsStore.Save(_settings);
+        _ = CountCaughtAsync();
     }
 
     private ParkConditions ParkConditionsNow()

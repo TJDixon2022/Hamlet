@@ -172,6 +172,9 @@ public sealed class AppSettings
     /// </summary>
     public string ParkedDevice { get; set; } = "";
 
+    /// <summary>When he last closed the list of what was caught, so the button can say how many are new since; null where he never has.</summary>
+    public DateTime? CaughtSeenUtc { get; set; }
+
     /// <summary>Per-panel expand/collapse state, keyed by panel id. An absent
     /// key means expanded — a new panel arrives open (HM-DEC-021).</summary>
     public Dictionary<string, bool> PanelExpanded { get; set; } = new();
@@ -1018,14 +1021,18 @@ public static class SettingsStore
     }
 
     /// <summary>Open the data folder in the OS file browser.</summary>
-    public static void OpenDataFolder()
+    public static void OpenDataFolder() => OpenFolder(DataFolder);
+
+    /// <summary>Open a folder in the OS file browser.</summary>
+    /// <param name="folder">The folder.</param>
+    public static void OpenFolder(string folder)
     {
         try
         {
-            Directory.CreateDirectory(DataFolder);
+            Directory.CreateDirectory(folder);
             System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
             {
-                FileName = DataFolder,
+                FileName = folder,
                 UseShellExecute = true,
             });
         }
