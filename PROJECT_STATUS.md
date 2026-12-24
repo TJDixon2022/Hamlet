@@ -6,8 +6,8 @@ WORK_INSTRUCTION: 608 - The recordings' library
 BALL: code
 NEXT_PASTE: none
 RULES_AT: HM-DEC-308 (2026-12-22)
-UPDATED: 2026-12-24T16:57:07-05:00
-NOTE: what each reading said, and the draft
+UPDATED: 2026-12-24T17:01:48-05:00
+NOTE: the draft's tests with the real reader
 MACHINE: LABMACHINE
 
 ---
