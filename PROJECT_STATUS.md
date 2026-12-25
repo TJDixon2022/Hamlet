@@ -6,8 +6,8 @@ WORK_INSTRUCTION: 608 - The recordings' library
 BALL: code
 NEXT_PASTE: none
 RULES_AT: HM-DEC-308 (2026-12-22)
-UPDATED: 2026-12-24T19:57:26-05:00
-NOTE: mutation testing the recorder, sorter and deleting code (step 18 of 50 min)
+UPDATED: 2026-12-24T20:05:25-05:00
+NOTE: Stryker finished on the recorder and sorter; closing its gaps, and mutating the library code (step 0 of 50 min)
 MACHINE: LABMACHINE
 
 ---
