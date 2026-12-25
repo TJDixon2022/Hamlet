@@ -6,8 +6,8 @@ WORK_INSTRUCTION: 608 - The recordings' library
 BALL: code
 NEXT_PASTE: none
 RULES_AT: HM-DEC-308 (2026-12-22)
-UPDATED: 2026-12-25T01:57:27-05:00
-NOTE: the outside tools' last run (step 41 of 75 min)
+UPDATED: 2026-12-25T02:02:00-05:00
+NOTE: the tools have finished and nothing is owed; the last answers, then the report
 MACHINE: LABMACHINE
 
 ---
