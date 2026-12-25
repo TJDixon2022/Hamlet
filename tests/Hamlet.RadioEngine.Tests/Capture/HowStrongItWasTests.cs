@@ -10,7 +10,7 @@ namespace Hamlet.RadioEngine.Tests.Capture;
 public sealed class HowStrongItWasTests(ITestOutputHelper output) : ParkPieces
 {
     // Letters laid every half second on tones of a tenth of a second at 600 Hz, over noise that makes them this strong in 75 Hz.
-    private string Made(double decibels, double noise = 0.02)
+    private string Made(double decibels, double noise = 0.02, double besideHz = 0)
     {
         var random = new Random(608);
         var tone = Math.Sqrt(2 * noise * noise * 75 / (Rate / 2.0) * Math.Pow(10, decibels / 10));
@@ -18,9 +18,9 @@ public sealed class HowStrongItWasTests(ITestOutputHelper output) : ParkPieces
         {
             var hiss = noise * Math.Sqrt(-2 * Math.Log(1 - random.NextDouble())) * Math.Cos(2 * Math.PI * random.NextDouble());
 
-            return (float)(hiss + (i % (Rate / 2) < Rate / 10 && i > 20 * Rate && i < 40 * Rate ? tone * Math.Sin(2 * Math.PI * 600 * i / Rate) : 0));
+            return (float)(hiss + (besideHz > 0 ? 0.2 * Math.Sin(2 * Math.PI * besideHz * i / Rate) : 0) + (i % (Rate / 2) < Rate / 10 && i > 20 * Rate && i < 40 * Rate ? tone * Math.Sin(2 * Math.PI * 600 * i / Rate) : 0));
         }).ToArray();
-        var path = Path.Combine(Captures, $"made-{decibels}-{noise}.wav");
+        var path = Path.Combine(Captures, $"made-{decibels}-{noise}-{besideHz}.wav");
 
         Directory.CreateDirectory(Captures);
         WavAudio.Write(path, new MonoAudio(Rate, sound));
@@ -40,6 +40,19 @@ public sealed class HowStrongItWasTests(ITestOutputHelper output) : ParkPieces
 
         output.WriteLine($"made at {decibels}, measured at {found:0.0}");
         Assert.InRange(found!.Value, decibels - 1.5, decibels + 1.5);
+    }
+
+    /// <summary>A station that never stops, beside this one, is not taken for the noise: that is heard on the other side.</summary>
+    /// <param name="besideHz">Where it is.</param>
+    [Theory]
+    [InlineData(450)]
+    [InlineData(750)]
+    public void AStationBesideItIsNotTheNoise(double besideHz)
+    {
+        var found = ParkStrength.Of(Made(25, besideHz: besideHz), Letters(), 500);
+
+        output.WriteLine($"made at 25 beside {besideHz} Hz, measured at {found:0.0}");
+        Assert.InRange(found!.Value, 23, 27);
     }
 
     /// <summary>What cannot be measured is not known, and is never nought: no letter to measure at, no noise to measure against, a filter too narrow to hear any beside the tone, no file.</summary>

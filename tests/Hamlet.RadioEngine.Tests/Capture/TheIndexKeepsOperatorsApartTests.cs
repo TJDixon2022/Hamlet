@@ -60,6 +60,20 @@ public sealed class TheIndexKeepsOperatorsApartTests : LibraryFolder
         Assert.InRange(Cells(index).Count(c => c[11] == "test"), 130, 270);
     }
 
+    /// <summary>As a spreadsheet saves it, with quotes, commas and a line break inside a cell, it is read the same; and every form of a callsign is the one operator.</summary>
+    /// <param name="side">The side a person put him on.</param>
+    [Theory]
+    [InlineData("train")]
+    [InlineData("test")]
+    public void ASpreadsheetsQuotesAreRead(string side)
+    {
+        var index = "notes,recording,callsigns,split\n\"slow, he \"\"said\"\"\nand clear\",\"night/a\",\"K1ABC N2XYZ\",\"" + side + "\"\n";
+        string[] forms = ["K1ABC", "N2XYZ", "K1ABC/P", "K1ABC/M", "DL/K1ABC", "N2XYZ/0", "N2XYZ/3", "VE3/N2XYZ/P"];
+        var next = ParkIndex.Add(index, [Row("a", "W1AW"), .. forms.Select((f, i) => Row("f" + i, f))]);
+
+        Assert.Equal(index + string.Concat(forms.Select((f, i) => $",night/f{i},{f},{side}\n")), next);
+    }
+
     /// <summary>
     /// **WHAT A PERSON WROTE IN IT STAYS**: who checked a row, a column of his own, a side he chose, which later rows follow. A row he put a callsign to is given its
     /// side, and nothing else in it changes.

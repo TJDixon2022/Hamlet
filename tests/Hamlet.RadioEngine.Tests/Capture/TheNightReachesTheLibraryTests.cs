@@ -371,6 +371,27 @@ public sealed class TheNightReachesTheLibraryTests : LibraryFolder
         Assert.DoesNotContain("remote", File.ReadAllText(Path.Combine(Parked, ParkLibrary.LedgerName)), StringComparison.Ordinal);
     }
 
+    /// <summary>What the operator is told, one and many.</summary>
+    /// <param name="doing">What it is doing.</param>
+    /// <param name="reason">Why.</param>
+    /// <param name="waiting">How many wait.</param>
+    /// <param name="staying">How many stay.</param>
+    /// <param name="words">The words after the time of sending.</param>
+    [Theory]
+    [InlineData("sent", "day_full", 1, 0, " 1 more waits, because no more than 200 MB goes in a day.")]
+    [InlineData("sent", "day_full", 2, 0, " 2 more wait, because no more than 200 MB goes in a day.")]
+    [InlineData("sent", "all", 0, 1, " 1 stays on this PC only: it is over 50 MB, or the library has another recording by its name.")]
+    [InlineData("sent", "all", 0, 2, " 2 stay on this PC only: they are over 50 MB, or the library has another recording by their names.")]
+    [InlineData("sent", "all", 0, 0, "")]
+    [InlineData("sending", "sorted", 1, 0, "Sending 1 recording to your library now.")]
+    [InlineData("sending", "sorted", 2, 0, "Sending 2 recordings to your library now.")]
+    [InlineData("ready", "all", 0, 0, "Each session goes to your library by itself once it is sorted. Nothing waits to be sent.")]
+    [InlineData("waiting", "not_let_in", 0, 0, "Nothing can be sent just now, because the library did not let this PC in. Sign in to it once with git on this PC. Hamlet tries again every 15 minutes.")]
+    [InlineData("waiting", "stopped_partway", 1, 0, "1 recording waits to be sent, because the sending stopped partway. Hamlet tries again every 15 minutes.")]
+    [InlineData("waiting", "no_git", 2, 0, "2 recordings wait to be sent, because git is not on this PC. Hamlet tries again every 15 minutes.")]
+    public void WhatHeIsTold(string doing, string reason, int waiting, int staying, string words)
+        => Assert.EndsWith((doing == "sent" ? "." : string.Empty) + words, ParkLibrary.Words(new LibraryState(doing, reason, waiting, staying), (3, Now)), StringComparison.Ordinal);
+
     /// <summary>A sending that fails in a way nobody foresaw is said, and thrown at nobody (§8).</summary>
     [Fact]
     public void AFaultIsSaidAndNotThrown()

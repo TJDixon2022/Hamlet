@@ -63,5 +63,10 @@ public sealed class ANightInOneLineTests : LibraryFolder
         Assert.Equal(2, Text("nights.txt").Split('\n', StringSplitOptions.RemoveEmptyEntries).Length);
         Assert.StartsWith(first, Text("nights.txt"), StringComparison.Ordinal);
         Assert.Contains("\ntwo  Agreement", Text("nights.txt"), StringComparison.Ordinal);
+
+        // More from a session whose line is there already changes that line, and adds none.
+        Keep("one", "kept-0003-000", "TEST");
+        library.SendNow();
+        Assert.Matches("^one  Agreement between readings, not letters right: 8 of 12 letters \\(66%\\)\\. .+\ntwo  .+\n$", Text("nights.txt"));
     }
 }
