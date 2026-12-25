@@ -106,6 +106,57 @@ public sealed class TheParkedSoundIsAllThereTests : ParkFolder
         Assert.InRange(_closed[^1].EndSample - _closed[0].FirstSample, 20_000 - 8, 20_000 + 8);
     }
 
+    /// <summary>Another sound card counts from a number of its own, and that is no hole.</summary>
+    [Fact]
+    public void AnotherCardsClockIsNoHole()
+    {
+        using var recorder = Recorder(pieceSeconds: 60);
+
+        recorder.Start();
+        recorder.Tick(In(At7055));
+        Hear(recorder, 3);
+        recorder.Hear(10 * 44100, 44100, new float[2 * 44100]);
+        recorder.Stop("done");
+
+        Assert.InRange(_closed[^1].EndSample - _closed[0].FirstSample, 40_000 - 8, 40_000 + 8);
+    }
+
+    /// <summary>What a crash is sorted from: beside each piece stands where it is from and on what frequency, from its first moment on.</summary>
+    [Fact]
+    public void EachPieceSaysWhatItIsWhileItIsWritten()
+    {
+        using var recorder = Recorder();
+
+        recorder.Start();
+        recorder.Tick(In(At7055));
+        Hear(recorder, 4);
+
+        var closed = Assert.Single(_closed);
+        var open = ParkFiles.Load<ParkPiece>(Path.Combine(closed.Folder, "piece-02.json"))!;
+
+        Assert.Equal((2, 16000L, 0L, At7055), (open.Number, open.FirstSample, open.EndSample, open.Radio));
+        Assert.Equal((1, 0L, 16000L, At7055, closed.StartUtc), ParkFiles.Load<ParkPiece>(closed.PathOf(".json")) is { } one ? (one.Number, one.FirstSample, one.EndSample, one.Radio, one.StartUtc) : default);
+        recorder.Stop("done");
+    }
+
+    /// <summary>Full with the last second of a sound card that has gone: it is off, and says why, without waiting for another.</summary>
+    [Fact]
+    public void FullAsTheSoundStopsIsSaid()
+    {
+        using var recorder = Recorder(cap: 40_000);
+        var source = new Source(Card);
+
+        recorder.Start();
+        recorder.Tick(In(At7055));
+        recorder.Listen(source);
+        source.Deliver(5 * Card / 2);
+        Assert.True(recorder.On);
+        recorder.Listen(null);
+
+        Assert.Equal((false, ParkDisk.FullWords), (recorder.On, recorder.StoppedBy));
+        Assert.Single(_ended);
+    }
+
     /// <summary>Off the sound card's thread, through the queue, nothing goes missing either; and turned off, what was queued is written first.</summary>
     [Fact]
     public void BehindItsQueueNothingIsLost()
