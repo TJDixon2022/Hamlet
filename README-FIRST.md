@@ -197,7 +197,7 @@ scans. None of it belongs in this public repository.
 | Months of green tests hid a fault, because the fixtures repeated the code's mistake (HM-DEC-094) | When a test passes and the radio disagrees, suspect the fixture |
 | Two units chased a fault in an empty folder on a PC with no radio (FACT-004) | Nothing on LABMACHINE is evidence about the radio |
 | Sessions advised changing radio settings that were already right (FACT-001) | Read `SHACK_FACTS.md` first |
-| The app line's test host crashed once after 114 of 278 tests (HM-OPEN-091) | Read the total, not only the failures; 298 is a whole run since unit 607 |
+| The app line's test host crashed once after 114 of 278 tests (HM-OPEN-091) | Read the total, not only the failures; 305 is a whole run since unit 608 |
 | Five app-line tests failed once inside the line and passed alone (T-28) | Report such a failure; do not rerun until it passes |
 | Park & record's sorting took about 8 minutes for a 5-minute piece while other work filled the PC (unit 607) | It runs at the lowest priority on purpose. Nothing is lost: pieces wait. Leave the PC to it overnight |
 | The sorter's tests with the real network took minutes, too slow for mutation testing (unit 607) | Test its rules through `MakeReader` with a stand-in, and leave a few tests with the network |
@@ -207,6 +207,8 @@ scans. None of it belongs in this public repository.
 | Windows' sign-in helper words a missing login differently from git (unit 608) | `LibraryGit` knows both. A new wording shows as "did not answer": add it there |
 | Readings that agree can all be wrong, being one network (unit 608) | Say "agreement between readings", never accuracy. In the proof the strongest made call agreed less than a weak one |
 | A test let background work finish within one second by the clock, and a busy PC outlasted it (unit 608) | Wait for the work itself, and carry the last answers out with silence |
+| Stryker switches its faults into the whole engine, whichever files it is given (unit 608) | Every test that reads sound becomes ten times slower. Leave out the tests with the real reader, and mutate a few files at a time |
+| Five Stryker workers ran the PC out of memory (unit 608) | Three |
 | `SESSION.lock` is not in `.gitignore` | Never commit it |
 | The sync leaves `PLANNING_PROMPT.md` alone when the version is unchanged (unit 602) | After changing the card or a `CC-RULE:` line, regenerate it as unit 602's `output.md` says |
 
@@ -216,13 +218,13 @@ scans. None of it belongs in this public repository.
 |---|---|
 | State | idle; **ready** for the next unit |
 | Phase | CW requirements: steps 0 to 2 done; 3 to 7, 9 and 11 partial; 8 and 12 not started (`PHASE_STATUS.md`) |
-| Last unit | 607, complete: `Park & record` records one spot until it is turned off and keeps only the Morse; `Caught` lists it |
+| Last unit | 608, complete: the kept Morse goes by itself to a private library, with a draft, an index and a line a night. Off until Tim pastes its address |
 | Last night | 2026-12-08, second night: reviewed, approved and on `main` |
-| Tests (passed / failed / skipped) | Unit 607: app line 297 / 1 / 0; engine line 273 / 3 / 0. Three were this unit's and are repaired; the fourth, `InTheBackgroundTheyAnswerTheSame`, failed on a busy PC and passes alone. The lines were not run again (HM-DEC-301). Tests on neither line that fail: HM-OPEN-093, 094, 096 and 097, and `output.md` section 4 |
+| Tests (passed / failed / skipped) | Unit 608: app line 305 / 0 / 0; engine line 378 / 1 / 0. The one was this unit's, waited by the clock on a busy PC, and is repaired; the line was not run again (HM-DEC-301). Tests on neither line that fail: HM-OPEN-093, 094, 096 and 097, and `output.md` section 4 |
 | Open defects | Night findings T-22, T-26, T-27 and T-28 (`NightShift/tasks.json`); HM-OPEN-091 to 097. HM-OPEN-092 concerns the dial |
 | Open questions for Tim | The state of eight old rulings (unit 606's `output.md`), the asks at the end of `output.md`, and the open entries in `OPEN_ISSUES.md` that name him |
 | Waiting on others | Requests Hamlet-001, 002, 004 and 005, in ProjectStandard |
-| Next | Tim's first night with `Park & record`; then how the recordings travel. Stryker's run on unit 607's engine code is owed |
+| Next | Tim makes the private repository and pastes its address (his list, T-009); then checking recordings by ear. Stryker's recorded run on the engine is owed: it needs about 120 minutes |
 
 ## 10. Version history
 
