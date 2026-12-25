@@ -6,8 +6,8 @@ WORK_INSTRUCTION: 608 - The recordings' library
 BALL: code
 NEXT_PASTE: none
 RULES_AT: HM-DEC-308 (2026-12-22)
-UPDATED: 2026-12-24T23:10:40-05:00
-NOTE: faults made by hand in the check readings, then the tools' last run
+UPDATED: 2026-12-24T23:12:36-05:00
+NOTE: the outside tools' last run (step 1 of 230 min)
 MACHINE: LABMACHINE
 
 ---
