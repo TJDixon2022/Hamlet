@@ -6,8 +6,8 @@ WORK_INSTRUCTION: 608 - The recordings' library
 BALL: code
 NEXT_PASTE: none
 RULES_AT: HM-DEC-308 (2026-12-22)
-UPDATED: 2026-12-24T22:40:41-05:00
-NOTE: Stryker (step 35 of 60 min) and the engine line (step 28 of 50 min)
+UPDATED: 2026-12-24T22:52:54-05:00
+NOTE: the engine line passed 378 of 379, the one repaired; Stryker (step 48 of 60 min)
 MACHINE: LABMACHINE
 
 ---
