@@ -55,6 +55,28 @@ public sealed class HowStrongItWasTests(ITestOutputHelper output) : ParkPieces
         Assert.InRange(found!.Value, 23, 27);
     }
 
+    /// <summary>Through a narrow filter the noise is heard inside it: past its edges there is none, and a station would seem far stronger than it was.</summary>
+    [Fact]
+    public void ANarrowFilterDoesNotMakeItStronger()
+    {
+        const double noise = 0.02;
+        var random = new Random(608);
+        var hiss = Enumerable.Range(0, 250).Select(_ => (Turn: 2 * Math.PI * (475 + (250 * random.NextDouble())) / Rate, From: 2 * Math.PI * random.NextDouble())).ToArray();
+        var each = Math.Sqrt(2 * noise * noise * 250 / (Rate / 2.0) / hiss.Length);
+        var tone = Math.Sqrt(2 * noise * noise * 75 / (Rate / 2.0) * 100);
+        var sound = Enumerable.Range(0, 60 * Rate).AsParallel().AsOrdered().Select(i => (float)((each * hiss.Sum(h => Math.Sin((h.Turn * i) + h.From)))
+            + (i % (Rate / 2) < Rate / 10 && i > 20 * Rate && i < 40 * Rate ? tone * Math.Sin(2 * Math.PI * 600 * i / Rate) : 0))).ToArray();
+        var path = Path.Combine(Captures, "narrow.wav");
+
+        Directory.CreateDirectory(Captures);
+        WavAudio.Write(path, new MonoAudio(Rate, sound));
+
+        var found = ParkStrength.Of(path, Letters(), 250);
+
+        output.WriteLine($"made at 20 through 250 Hz, measured at {found:0.0}");
+        Assert.InRange(found!.Value, 18, 22);
+    }
+
     /// <summary>What cannot be measured is not known, and is never nought: no letter to measure at, no noise to measure against, a filter too narrow to hear any beside the tone, no file.</summary>
     [Fact]
     public void WhatCannotBeMeasuredIsNotKnown()

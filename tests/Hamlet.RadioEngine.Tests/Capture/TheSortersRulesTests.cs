@@ -190,6 +190,42 @@ public sealed class TheSortersRulesTests : ParkPieces
         Assert.Equal(30 * Rate, WavAudio.Read(Path.Combine(Session, "quiet", "quiet-0001-215.wav")).Samples.Length);
     }
 
+    /// <summary>The quiet stretch is the sound at the second its name says, and not some other half minute that may have Morse in it.</summary>
+    [Fact]
+    public void AQuietStretchIsFromWhereItSays()
+    {
+        var sound = Letters(300, (100, 5));
+
+        for (var i = 0; i < sound.Length; i++)
+        {
+            sound[i] += i / Rate / 10_000f;
+        }
+
+        Quick(Lay(sound, 300));
+
+        var quiet = WavAudio.Read(Path.Combine(Session, "quiet", "quiet-0001-215.wav")).Samples;
+
+        Assert.Equal((0.0215f, 0.0244f), (MathF.Round(quiet[0], 4), MathF.Round(quiet[^1], 4)));
+    }
+
+    /// <summary>A place where only the check readings had a letter is written once, in the recording it lies in, at its own second.</summary>
+    [Fact]
+    public void AMissedPlaceIsWrittenOnceWhereItIs()
+    {
+        var sound = Letters(600, (100, 5), (400, 5));
+
+        foreach (var second in new[] { 20, 110, 310, 411 })
+        {
+            sound[second * Rate] = -0.5f;
+        }
+
+        Quick(Lay(sound, 300, 300));
+
+        Assert.Equal(["kept-0001-070.wav", "kept-0002-070.wav"], Files("kept-*.wav"));
+        Assert.Equal([40.0], ParkFiles.Load<ParkKept>(Path.Combine(Session, "kept-0001-070.json"))!.Missed!.Select(m => m.At));
+        Assert.Equal([41.0], ParkFiles.Load<ParkKept>(Path.Combine(Session, "kept-0002-070.json"))!.Missed!.Select(m => m.At));
+    }
+
     /// <summary>With less than half a minute left over there is nothing to keep as a check.</summary>
     [Fact]
     public void NoQuietStretchWhereNearlyAllWasKept()
@@ -408,6 +444,11 @@ public sealed class TheSortersRulesTests : ParkPieces
                 if (sample > 0.2f)
                 {
                     Decided.Add(new CwDecided(new CwDeepLetter(sample > 0.4f ? "A" : "B", _heard / (double)rate, 1, _heard / (double)rate, _heard / (double)rate, 600), sample > 0.4f));
+                }
+
+                if (sample < -0.4f)
+                {
+                    Missed.Add((_heard / (double)rate, [new CwReadingSaid(0.9, true, "T"), new CwReadingSaid(1.25, true, "T")]));
                 }
 
                 _heard++;
