@@ -88,16 +88,32 @@ public sealed class TheDraftIsADraftTests : ParkPieces
 
     /// <summary>
     /// What the readings said is what they said: over a recording of a real hand each doubt has a voting reading that did not have the letter, each backed letter has
-    /// none, and no reading is quoted for a letter that stands at another's place.
+    /// none, and no reading is quoted for a letter that stands at another's place. Handed over a second at a time, as the sorter does, it is the same, and no place is
+    /// said twice.
     /// </summary>
     [Fact]
     public void WhatEachReadingSaidAccountsForEveryDoubt()
     {
         var audio = Hamlet.RadioEngine.Audio.WavAudio.Read(TheOwnersRecordingReadsTests.Wav("cw-2026-10-03-143951"));
-        var reader = new CwBackedReader(audio.SampleRate);
+        var readers = new[] { audio.SampleRate, audio.Samples.Length }.AsParallel().AsOrdered().Select(block =>
+        {
+            var one = new CwBackedReader(audio.SampleRate);
 
-        reader.Push(audio.Samples);
-        reader.Finish();
+            foreach (var some in audio.Samples.Chunk(block))
+            {
+                one.Push(some);
+            }
+
+            one.Finish();
+
+            return one;
+        }).ToList();
+        var reader = readers[0];
+
+        Assert.NotEmpty(reader.Missed);
+        Assert.Equal(reader.Missed.Select(m => m.Seconds).Distinct().Order(), reader.Missed.Select(m => m.Seconds));
+        Assert.Equal(readers[1].Missed.Select(m => m.Seconds), reader.Missed.Select(m => m.Seconds));
+        Assert.Equal(readers[1].Decided.Select(d => (d.Letter.Text, d.Letter.Seconds, d.Backed)), reader.Decided.Select(d => (d.Letter.Text, d.Letter.Seconds, d.Backed)));
 
         var doubts = reader.Decided.Where(l => !l.Letter.IsSpace && !l.Backed).ToList();
 
