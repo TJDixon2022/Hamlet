@@ -4,8 +4,8 @@ Tim's phases with the items under each, and his one-off tasks. Written by `tools
 (STD-DEC-036). He says a thing is done in any chat of the project. Never a key, password or token here.
 
 PROJECT: Hamlet
-OPEN: 6
-UPDATED: 2026-12-25T08:16:52-05:00
+OPEN: 5
+UPDATED: 2026-12-25T08:16:54-05:00
 
 ## P-1 [OPEN] Get CW up to 80%
 
@@ -26,4 +26,4 @@ GOAL: CW reads at 80%, whether it is computer-generated Morse code or Morse code
 
 | Id | State | Who | Since | Due | Where | What | How | Closed |
 |---|---|---|---|---|---|---|---|---|
-| T-009 | OPEN | Tim | 2026-12-24 | - | the radio's PC | Give Hamlet's recordings a private home | On GitHub make a repository named hamlet-recordings and choose Private. On the radio's PC, sign in to it once with git. In Hamlet: CW tab, Caught, paste its address under Library. The steps are in section 3 of output.md, unit 608. | - |
+| T-009 | DROPPED | Tim | 2026-12-24 | - | the radio's PC | Give Hamlet's recordings a private home | On GitHub make a repository named hamlet-recordings and choose Private. On the radio's PC, sign in to it once with git. In Hamlet: CW tab, Caught, paste its address under Library. The steps are in section 3 of output.md, unit 608. | 2026-12-25, same as T-007, which now has all three steps |
