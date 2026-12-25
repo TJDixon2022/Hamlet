@@ -6,8 +6,8 @@ WORK_INSTRUCTION: 608 - The recordings' library
 BALL: code
 NEXT_PASTE: none
 RULES_AT: HM-DEC-308 (2026-12-22)
-UPDATED: 2026-12-24T19:26:50-05:00
-NOTE: mutation testing the recorder and the sorter (step 28 of 60 min)
+UPDATED: 2026-12-24T19:38:58-05:00
+NOTE: choosing tests that stay quick under Stryker, which slows the whole engine (limit 9 min)
 MACHINE: LABMACHINE
 
 ---
