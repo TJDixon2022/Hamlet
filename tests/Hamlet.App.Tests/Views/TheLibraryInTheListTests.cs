@@ -120,6 +120,7 @@ public sealed class TheLibraryInTheListTests : IDisposable
         sending.SendNow();
         Avalonia.Threading.Dispatcher.UIThread.RunJobs();
         Assert.Equal("1 recording waits to be sent, because the library did not answer. Hamlet tries again every 15 minutes.", list.LibraryLine);
+        list.Close();
         Assert.Empty(_kept);
     }
 
@@ -213,6 +214,24 @@ public sealed class TheLibraryInTheListTests : IDisposable
 
         Assert.Contains("cw_library", written, StringComparison.Ordinal);
         Assert.DoesNotContain("example", written, StringComparison.Ordinal);
+    }
+
+    /// <summary>A kept address is used again when Hamlet opens; with none, nobody has a library.</summary>
+    /// <param name="address">What was kept.</param>
+    [AvaloniaTheory]
+    [InlineData(Address)]
+    [InlineData("")]
+    public void AKeptAddressIsUsedAgain(string address)
+    {
+        var panel = new MainWindowViewModel(new AppSettings { LibraryAddress = address }, null)
+        {
+            MakePark = _ => new ParkStation(Parked, () => DateTime.UtcNow, library: Sending()),
+        };
+
+        panel.OpenPark();
+        Assert.Equal(address.Length > 0, panel.Park.Library.HasAddress);
+        panel.ShutDownTraining();
+        panel.Park.Dispose();
     }
 
     /// <summary>The record says what and why, warns where nothing goes, and has no place for an address.</summary>

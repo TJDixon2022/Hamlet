@@ -102,6 +102,11 @@ letter is changed or dropped for it. Readings that fall behind on a busy PC star
 time, until the next press. A second reading of each piece (`ParkSorter`) keeps the stretches with Morse in them and deletes the
 rest. What it kept is in `captures\parked`, never in this repository, and in the `Caught` list. It never tunes or transmits.
 
+**The recordings' library** (HM-DEC-314). Once the operator pastes the address of a private repository of his own in `Caught`,
+each sorted session's kept Morse goes there by itself (`ParkLibrary`, over the git already on the PC). `LibraryGate` asks the
+address without a login first, and a public one is refused. The library holds the recordings, a draft of what was sent, `index.csv`
+with the split by operator, and `nights.txt`. Where its address is, is in the settings on the radio's PC and nowhere here.
+
 **How a unit runs.** The planner commits `WORK_INSTRUCTIONS.md` to `main`. A Claude Code session runs it there,
 unattended (HM-DEC-307), pushes status as it goes, and ends with one `report: unit <n> <outcome>` commit holding
 `output.md` and this file. A session takes the lock first: `tools\arbiter\lock.bat take C:\Source\HamLet`.
@@ -199,6 +204,9 @@ scans. None of it belongs in this public repository.
 | Avalonia's test host paints nothing, so a picture needs Skia (unit 607) | Make it in a throwaway project outside the repository with `UseSkia()` and `UseHeadlessDrawing = false` |
 | Stryker does not follow the headless window tests, and says no test reaches code they run (unit 607) | Read AltCover for the app's screens, and make a few faults by hand |
 | Two tests timed a thread that runs at the lowest priority, and starved in the engine line (unit 607) | Give such a thread normal priority in a timed test, and build nothing while a line runs |
+| Windows' sign-in helper words a missing login differently from git (unit 608) | `LibraryGit` knows both. A new wording shows as "did not answer": add it there |
+| Readings that agree can all be wrong, being one network (unit 608) | Say "agreement between readings", never accuracy. In the proof the strongest made call agreed less than a weak one |
+| A test let background work finish within one second by the clock, and a busy PC outlasted it (unit 608) | Wait for the work itself, and carry the last answers out with silence |
 | `SESSION.lock` is not in `.gitignore` | Never commit it |
 | The sync leaves `PLANNING_PROMPT.md` alone when the version is unchanged (unit 602) | After changing the card or a `CC-RULE:` line, regenerate it as unit 602's `output.md` says |
 
@@ -223,6 +231,7 @@ One row per change in behaviour since the CW reader was last replaced; `DECISION
 
 | Version or unit | Date | What changed |
 |---|---|---|
+| 1.13.293, unit 608 | 2026-12-24 | The kept Morse goes by itself to a private repository of the operator's own, with a draft, an index split by operator and a line a night (HM-DEC-314). Off until he pastes its address. Nothing that reads, prints, dims or keeps changed |
 | 1.13.292, unit 607 | 2026-12-24 | `Park & record` and `Caught` on the CW tab: everything heard on one spot is recorded and only the Morse kept (HM-DEC-313). Nothing that reads, prints or dims changed |
 | 1.13.291, unit 606 | 2026-12-23 | A check reading votes only on a letter it can hear, so a station under 444 Hz or over 960 Hz is no longer dimmed throughout. Readings that fall behind start again by themselves, and the status line says so once (HM-DEC-310) |
 | 1.13.290, unit 605 | 2026-12-22 | A letter DeepCW's check readings do not have prints dimmed (HM-DEC-309): 3 of 17 wrong letters on the owner's recordings, from none. Letters print about half a second later. The capture sheet and the record count the dimmed |
