@@ -6,8 +6,8 @@ WORK_INSTRUCTION: 608 - The recordings' library
 BALL: code
 NEXT_PASTE: none
 RULES_AT: HM-DEC-308 (2026-12-22)
-UPDATED: 2026-12-24T21:10:34-05:00
-NOTE: mutation testing the library code again with its quicker tests (step 10 of 85 min)
+UPDATED: 2026-12-24T21:20:15-05:00
+NOTE: mutation testing the library code (step 20 of 85 min)
 MACHINE: LABMACHINE
 
 ---
