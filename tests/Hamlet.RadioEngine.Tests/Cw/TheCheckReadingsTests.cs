@@ -493,11 +493,11 @@ public sealed class TheCheckReadingsTests(ITestOutputHelper output)
         Assert.Equal(CwDimming.ChecksFailed, printer.Dimming);
     }
 
-    /// <remarks>
+    /// <summary>
     /// On work of their own the answers are the ones they give in step, however busy the PC is: silence carries the last answers out, and not
     /// <see cref="CwCheckReadings.Finish"/>, which gives the work one second by the clock and then goes on without it. That second is what a busy PC outlasted
     /// in unit 607.
-    /// </remarks>
+    /// </summary>
     [Fact]
     public void InTheBackgroundTheyAnswerTheSame()
     {

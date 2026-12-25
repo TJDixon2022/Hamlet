@@ -34,7 +34,9 @@ public sealed class TheNightReachesTheLibraryTests : LibraryFolder
 
         library.SendNow();
 
-        Assert.Equal(new[] { "kept-0001-070", "kept-0002-010" }.SelectMany(n => new[] { ".draft.txt", ".json", ".txt", ".wav" }, (n, e) => At(n + e)),
+        string[] each = [".draft.txt", ".json", ".txt", ".wav"];
+
+        Assert.Equal([.. each.Select(e => At("kept-0001-070" + e)), .. each.Select(e => At("kept-0002-010" + e))],
             Held().Where(p => p.StartsWith("recordings/", StringComparison.Ordinal)));
         Assert.StartsWith("A DRAFT, AND NOT KNOWN TO BE WHAT WAS SENT.", Text(At("kept-0001-070.draft.txt")), StringComparison.Ordinal);
         Assert.DoesNotContain(Held(), p => p.Contains("quiet", StringComparison.Ordinal) || p.Contains("piece", StringComparison.Ordinal) || p.Contains("session", StringComparison.Ordinal) || p.Contains("diary", StringComparison.Ordinal));
@@ -405,27 +407,27 @@ public sealed class TheNightReachesTheLibraryTests : LibraryFolder
         Assert.Equal(("waiting", "stopped_partway"), (library.State.Doing, library.State.Reason));
     }
 
-    /// <summary>On its own thread it is woken by an address and by a sorted piece, tells of each change, and stops when Hamlet closes.</summary>
+    /// <summary>
+    /// On its own thread it is woken by an address and by a sorted piece, tells of each change, and stops when Hamlet closes. No git is there, so that each answer
+    /// comes at once: a real sending is a dozen programs, and a busy PC outlasted this test's minute with them.
+    /// </summary>
     [Fact]
     public void ItsThreadIsWoken()
     {
-        MakeRemote();
-
         var told = 0;
 
         using (var library = Library())
         {
+            library.GitProgram = "no-such-git";
             library.Changed += () => Interlocked.Increment(ref told);
             library.Start();
             library.Start();
-            Assert.True(SpinWait.SpinUntil(() => library.State.Doing == "ready", TimeSpan.FromSeconds(60)), library.Line);
-            Assert.Equal("Each session goes to your library by itself once it is sorted. Nothing waits to be sent.", library.Line);
+            Assert.True(SpinWait.SpinUntil(() => library.State is { Doing: "waiting", Reason: "no_git", Waiting: 0 }, TimeSpan.FromSeconds(60)), library.Line);
             Keep(Night, "kept-0001-000", "CQ");
             library.Wake();
-            Assert.True(SpinWait.SpinUntil(() => library.State.Doing == "sent", TimeSpan.FromSeconds(60)), library.Line);
+            Assert.True(SpinWait.SpinUntil(() => library.State is { Doing: "waiting", Reason: "no_git", Waiting: 1 }, TimeSpan.FromSeconds(60)), library.Line);
         }
 
-        Assert.Single(Recordings());
         Assert.InRange(told, 2, 20);
     }
 }

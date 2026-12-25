@@ -60,6 +60,9 @@ public sealed class ParkLibrary : IDisposable
     // Six pieces, half an hour: a spot busy all night is one stretch of many pieces, and has to fit a day.
     private const int PartsTogether = 6;
 
+    // A recording's own files. Its draft is made for the library.
+    private static readonly string[] Extensions = [".wav", ".txt", ".json"];
+
     private static readonly TimeSpan QuickLimit = TimeSpan.FromMinutes(1);
     private static readonly TimeSpan FetchLimit = TimeSpan.FromMinutes(5);
     private static readonly TimeSpan PushLimit = TimeSpan.FromMinutes(30);
@@ -424,7 +427,7 @@ public sealed class ParkLibrary : IDisposable
     }
 
     private static IEnumerable<string> FilesOf(Going going)
-        => going.Part.Parts.SelectMany(p => new[] { ".wav", ".txt", ".json" }, (p, extension) => Path.Combine(going.Part.Folder, p.Name + extension));
+        => going.Part.Parts.SelectMany(_ => Extensions, (p, extension) => Path.Combine(going.Part.Folder, p.Name + extension));
 
     // Its draft is made here rather than read, so that one kept before there were drafts has one.
     private List<(string Path, string File)> DraftsOf(Going going)
@@ -440,7 +443,7 @@ public sealed class ParkLibrary : IDisposable
     private static string InLibrary(Going going, string file) => $"recordings/{going.Session}/{file}";
 
     private static long BytesOf(ParkCatch part, ParkKept file)
-        => new[] { ".wav", ".txt", ".json" }.Sum(e => new FileInfo(Path.Combine(part.Folder, file.Name + e)) is { Exists: true } f ? f.Length : 0)
+        => Extensions.Sum(e => new FileInfo(Path.Combine(part.Folder, file.Name + e)) is { Exists: true } f ? f.Length : 0)
             + System.Text.Encoding.UTF8.GetByteCount(ParkDraft.Text(file));
 
     private static long BytesOf(Going going) => going.Part.Parts.Sum(p => BytesOf(going.Part, p));
@@ -787,8 +790,8 @@ public sealed class ParkLibrary : IDisposable
             }
 
             var tree = git.Run(QuickLimit, null, "write-tree", "--missing-ok");
-            var commit = tree.Fault != LibraryFault.None ? tree
-                : git.Run(QuickLimit, null, [.. new[] { "commit-tree" }, .. _tip is null ? Array.Empty<string>() : ["-p", _tip], "-m", message, tree.Out.Trim()]);
+            string[] parent = _tip is null ? [] : ["-p", _tip];
+            var commit = tree.Fault != LibraryFault.None ? tree : git.Run(QuickLimit, null, ["commit-tree", .. parent, "-m", message, tree.Out.Trim()]);
 
             if (commit.Fault != LibraryFault.None)
             {

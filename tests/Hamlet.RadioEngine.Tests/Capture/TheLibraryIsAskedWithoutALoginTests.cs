@@ -131,7 +131,8 @@ public sealed class TheLibraryIsAskedWithoutALoginTests : IDisposable
 
         // Its words are told apart in English, a commit names nobody, and nothing goes on behind it.
         Assert.Equal(("C", "ssh -oBatchMode=yes"), (start.Environment["LC_ALL"], start.Environment["GIT_SSH_COMMAND"]));
-        Assert.Equal(["Hamlet", "hamlet@localhost", "Hamlet", "hamlet@localhost"], new[] { "GIT_AUTHOR_NAME", "GIT_AUTHOR_EMAIL", "GIT_COMMITTER_NAME", "GIT_COMMITTER_EMAIL" }.Select(n => start.Environment[n]));
+        Assert.All(["GIT_AUTHOR_NAME", "GIT_COMMITTER_NAME"], n => Assert.Equal("Hamlet", start.Environment[n]));
+        Assert.All(["GIT_AUTHOR_EMAIL", "GIT_COMMITTER_EMAIL"], n => Assert.Equal("hamlet@localhost", start.Environment[n]));
         Assert.All(["credential.interactive=false", "gc.auto=0", "maintenance.auto=false", "http.lowSpeedLimit=1000", "http.lowSpeedTime=60"], s => Assert.Contains(s, start.ArgumentList));
         Assert.All(["GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE"], n => Assert.False(start.Environment.ContainsKey(n)));
     }

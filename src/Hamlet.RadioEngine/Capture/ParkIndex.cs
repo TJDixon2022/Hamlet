@@ -45,7 +45,7 @@ internal static class ParkIndex
     {
         var end = index.Contains("\r\n", StringComparison.Ordinal) ? "\r\n" : "\n";
         var lines = Records(index);
-        var columns = lines.Count > 0 ? Cells(lines[0].TrimStart('\uFEFF')).Select(Plain).ToList() : [];
+        var columns = lines.Count > 0 ? Cells(lines[0].TrimStart('\uFEFF')).ConvertAll(Plain) : [];
 
         if (!columns.Contains("recording"))
         {
