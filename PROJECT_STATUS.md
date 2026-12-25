@@ -6,8 +6,8 @@ WORK_INSTRUCTION: 608 - The recordings' library
 BALL: code
 NEXT_PASTE: none
 RULES_AT: HM-DEC-308 (2026-12-22)
-UPDATED: 2026-12-24T18:56:23-05:00
-NOTE: memory ran low and stopped the tools at 18:52; finding out what failed, then a smaller run
+UPDATED: 2026-12-24T19:07:03-05:00
+NOTE: mutation testing the recorder and the sorter (step 14 of 60 min)
 MACHINE: LABMACHINE
 
 ---
