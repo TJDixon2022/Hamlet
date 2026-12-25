@@ -207,12 +207,12 @@ scans. None of it belongs in this public repository.
 | Windows' sign-in helper words a missing login differently from git (unit 608) | `LibraryGit` knows both. A new wording shows as "did not answer": add it there |
 | Readings that agree can all be wrong, being one network (unit 608) | Say "agreement between readings", never accuracy. In the proof the strongest made call agreed less than a weak one |
 | A test let background work finish within one second by the clock, and a busy PC outlasted it (unit 608) | Wait for the work itself, and carry the last answers out with silence |
-| Stryker switches its faults into the whole engine, whichever files it is given (unit 608) | Every test that reads sound becomes ten times slower. Leave out the tests with the real reader, and mutate a few files at a time |
+| Stryker switches its faults into the whole engine, whichever files it is given (unit 608) | Every test that reads sound becomes ten times slower. Leave out the tests with the real reader or a real git: then it finishes in 40 minutes |
 | Five Stryker workers ran the PC out of memory (unit 608) | Three |
 | `SESSION.lock` is not in `.gitignore` | Never commit it |
 | The sync leaves `PLANNING_PROMPT.md` alone when the version is unchanged (unit 602) | After changing the card or a `CC-RULE:` line, regenerate it as unit 602's `output.md` says |
 
-## 9. Where things stand (2026-12-24)
+## 9. Where things stand (2026-12-25)
 
 | Item | Value |
 |---|---|
@@ -224,7 +224,7 @@ scans. None of it belongs in this public repository.
 | Open defects | Night findings T-22, T-26, T-27 and T-28 (`NightShift/tasks.json`); HM-OPEN-091 to 097. HM-OPEN-092 concerns the dial |
 | Open questions for Tim | The state of eight old rulings (unit 606's `output.md`), the asks at the end of `output.md`, and the open entries in `OPEN_ISSUES.md` that name him |
 | Waiting on others | Requests Hamlet-001, 002, 004 and 005, in ProjectStandard |
-| Next | Tim makes the private repository and pastes its address (his list, T-009); then checking recordings by ear. Stryker's recorded run on the engine is owed: it needs about 120 minutes |
+| Next | Tim makes the private repository and pastes its address (his list, T-009); then checking recordings by ear. |
 
 ## 10. Version history
 
