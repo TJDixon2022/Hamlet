@@ -1,13 +1,13 @@
 PROTOCOL: 2
 PROJECT: Hamlet
 STATE: EXECUTING
-TASK: 0 of 4
+TASK: 1 of 4
 WORK_INSTRUCTION: 609 - Hear the whole filter
 BALL: code
 NEXT_PASTE: none
 RULES_AT: HM-DEC-308 (2026-12-22)
-UPDATED: 2026-12-25T18:26:23-05:00
-NOTE: cold read of the instruction and the reader
+UPDATED: 2026-12-25T18:28:51-05:00
+NOTE: writing the move in pitch, tests first
 MACHINE: LABMACHINE
 
 ---
