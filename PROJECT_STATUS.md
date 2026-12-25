@@ -6,8 +6,8 @@ WORK_INSTRUCTION: 608 - The recordings' library
 BALL: code
 NEXT_PASTE: none
 RULES_AT: HM-DEC-308 (2026-12-22)
-UPDATED: 2026-12-25T00:03:37-05:00
-NOTE: Stryker's last run (step 55 of 60 min)
+UPDATED: 2026-12-25T00:12:48-05:00
+NOTE: Stryker's last run ends within minutes; then the report
 MACHINE: LABMACHINE
 
 ---
