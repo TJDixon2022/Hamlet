@@ -6,8 +6,8 @@ WORK_INSTRUCTION: 608 - The recordings' library
 BALL: code
 NEXT_PASTE: none
 RULES_AT: HM-DEC-308 (2026-12-22)
-UPDATED: 2026-12-24T21:58:04-05:00
-NOTE: the app line passed 305 of 305; closing the gaps mutation testing found in the library code
+UPDATED: 2026-12-24T21:59:49-05:00
+NOTE: the five outside tools, the run that is recorded (step 10 of 230 min)
 MACHINE: LABMACHINE
 
 ---
