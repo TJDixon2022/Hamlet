@@ -58,6 +58,7 @@ public sealed class TheParkedSoundIsAllThereTests : ParkFolder
     public void PiecesAddUpToWhatWasHeardAndTheSoundIsTheSame()
     {
         using var recorder = Recorder();
+        var began = Now;
 
         Assert.Null(recorder.Start());
         recorder.Tick(In(At7055));
@@ -78,10 +79,31 @@ public sealed class TheParkedSoundIsAllThereTests : ParkFolder
             Assert.InRange(written[i] - Sample(i * 6L), -0.002f, 0.002f);
         }
 
+        // And each says when its first sample was heard, not when it was written.
+        Assert.All(_closed, p => Assert.InRange((p.StartUtc - began).TotalSeconds - (p.FirstSample / 8000.0), -0.2, 0.2));
         Assert.Equal(TimeSpan.FromSeconds(7.25), recorder.Recorded);
         Assert.Equal([Path.Combine(Parked, "2026-12-24-020000")], _ended);
         Assert.False(recorder.On);
         Assert.Null(recorder.StoppedBy);
+    }
+
+    /// <summary>Two holes are two holes: the session's clock moves on by each once.</summary>
+    [Fact]
+    public void TwoHolesAreCountedOnce()
+    {
+        using var recorder = Recorder(pieceSeconds: 10);
+
+        recorder.Start();
+        recorder.Tick(In(At7055));
+
+        for (var i = 0; i < 3; i++)
+        {
+            Hear(recorder, 0.5);
+            _at += Card / 2;
+        }
+
+        recorder.Stop("done");
+        Assert.InRange(_closed[^1].EndSample - _closed[0].FirstSample, 20_000 - 8, 20_000 + 8);
     }
 
     /// <summary>Off the sound card's thread, through the queue, nothing goes missing either; and turned off, what was queued is written first.</summary>

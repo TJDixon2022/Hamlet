@@ -204,12 +204,36 @@ internal static class ParkFiles
             ForEach(from, first, count, samples, block => writer.WriteRaw(block));
         }
 
-        var (back, _, held) = OpenWav(part);
-        var same = held == count;
-        var other = new short[samples.Length];
+        if (!ReadsBack(from, first, count, part))
+        {
+            File.Delete(part);
+            throw new IOException("what was kept did not read back as it was written");
+        }
+
+        File.Move(part, to, overwrite: true);
+    }
+
+    /// <summary>**WHAT A DELETE RESTS ON**: whether a copy holds every sample of the stretch it was made from, and no other.</summary>
+    /// <param name="from">The WAV it was copied from.</param>
+    /// <param name="first">The first sample.</param>
+    /// <param name="count">How many.</param>
+    /// <param name="copy">The copy.</param>
+    /// <returns>Whether it does.</returns>
+    internal static bool ReadsBack(string from, long first, long count, string copy)
+    {
+        var (back, _, held) = OpenWav(copy);
 
         using (back)
         {
+            if (held != count)
+            {
+                return false;
+            }
+
+            var same = true;
+            var samples = new short[8000];
+            var other = new short[samples.Length];
+
             ForEach(from, first, count, samples, block =>
             {
                 var bytes = System.Runtime.InteropServices.MemoryMarshal.AsBytes(other.AsSpan(0, block.Length));
@@ -217,15 +241,9 @@ internal static class ParkFiles
                 back.ReadExactly(bytes);
                 same &= block.SequenceEqual(other.AsSpan(0, block.Length));
             });
-        }
 
-        if (!same)
-        {
-            File.Delete(part);
-            throw new IOException("what was kept did not read back as it was written");
+            return same;
         }
-
-        File.Move(part, to, overwrite: true);
     }
 
     private static int RateOf(string path)

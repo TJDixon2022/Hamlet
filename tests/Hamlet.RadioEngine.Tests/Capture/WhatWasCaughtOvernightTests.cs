@@ -83,7 +83,19 @@ public sealed class WhatWasCaughtOvernightTests(ITestOutputHelper output) : Park
         // Outside the parked folder, or by another name, nothing is touched.
         Assert.False(ParkCatches.Delete(Path.Combine(Captures, "other"), ParkCatches.Read(Parked, null).Catches[0]));
         Assert.False(ParkCatches.Delete(Parked, new ParkCatch(folder, [caught.Parts[0] with { Name = @"..\kept-0002-200" }])));
+        Assert.False(ParkCatches.Delete(Parked, new ParkCatch(folder, [caught.Parts[0] with { Name = "kept-0002-200" }, caught.Parts[0] with { Name = @"..\x" }])));
         Assert.Equal(4, Files("*").Length);
+    }
+
+    /// <summary>One that goes on from a recording that is no longer there is a recording by itself, and is not lost from the list or the library.</summary>
+    [Fact]
+    public void WhatGoesOnFromNothingIsStillListed()
+    {
+        Session("one", Now, 3600, ("kept-0002-000", "kept-0001-240", "DE W1AW K"), ("kept-0003-000", "kept-0002-000", "TU"));
+
+        var caught = Assert.Single(ParkCatches.Read(Parked, null).Catches);
+
+        Assert.Equal(["kept-0002-000", "kept-0003-000"], caught.Parts.Select(p => p.Name));
     }
 
     /// <summary>A recording open in a player is not deleted, and its row comes back; a file cut short is a file that is not there.</summary>

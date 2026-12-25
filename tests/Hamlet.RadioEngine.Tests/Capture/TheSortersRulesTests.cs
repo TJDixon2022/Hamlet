@@ -110,11 +110,81 @@ public sealed class TheSortersRulesTests : ParkPieces
         }
     }
 
+    /// <summary>A recording from inside a later piece has its own time and its own sound, and goes on from nothing.</summary>
+    [Fact]
+    public void ALaterPieceHasItsOwnTime()
+    {
+        var sound = Letters(600, (100, 5), (420, 5));
+
+        Quick(Lay(sound, 300, 300));
+
+        var later = Kept("kept-0002-090");
+
+        Assert.Equal((Now.AddSeconds(390), (string?)null, 90.0), (later.StartUtc, later.FollowsOn, later.Seconds));
+        Assert.Equal([30.0, 31.0, 32.0, 33.0, 34.0], later.Letters.Select(l => l.At));
+        Assert.Equal(0.5f, WavAudio.Read(Path.Combine(Session, "kept-0002-090.wav")).Samples[30 * Rate], 3);
+    }
+
+    /// <summary>
+    /// **THE CHECK A DELETE RESTS ON.** A copy with one sample wrong, wherever it is, is not the sound, and neither is one that is a sample short or long.
+    /// </summary>
+    [Fact]
+    public void ACopyThatIsNotTheSoundIsFound()
+    {
+        var sound = Enumerable.Range(0, 3 * Rate).Select(i => (i % 1000) / 2000f).ToArray();
+        var from = Path.Combine(Captures, "from.wav");
+        var copy = Path.Combine(Captures, "copy.wav");
+
+        bool Same(Action<float[]>? spoil = null, int count = 20_000)
+        {
+            var samples = sound.AsSpan(1_000, count).ToArray();
+
+            spoil?.Invoke(samples);
+            WavAudio.Write(copy, new MonoAudio(Rate, samples));
+
+            return ParkFiles.ReadsBack(from, 1_000, 20_000, copy);
+        }
+
+        Directory.CreateDirectory(Captures);
+        WavAudio.Write(from, new MonoAudio(Rate, sound));
+        Assert.True(Same());
+        Assert.All([0, 7_999, 8_000, 15_999, 16_000, 19_999], at => Assert.False(Same(s => s[at] += 0.1f), $"sample {at}"));
+        Assert.False(Same(s => (s[0], s[9_000]) = (0.9f, 0.9f)));
+        Assert.False(Same(count: 19_999));
+        Assert.False(Same(count: 20_001));
+    }
+
+    /// <summary>A file with any one thing in its header that Hamlet does not write is not read as a recording of Hamlet's.</summary>
+    /// <param name="at">The byte.</param>
+    /// <param name="value">What it is made.</param>
+    [Theory]
+    [InlineData(0, 'X')]
+    [InlineData(36, 'X')]
+    [InlineData(22, 2)]
+    [InlineData(34, 8)]
+    [InlineData(24, 0)]
+    public void AHeaderThatIsNotOursIsNotRead(int at, int value)
+    {
+        var path = Lay(Letters(1), 1)[0].WavPath;
+        var bytes = File.ReadAllBytes(path);
+
+        ParkFiles.OpenWav(path).Stream.Dispose();
+        bytes[at] = (byte)value;
+
+        if (at == 24)
+        {
+            bytes.AsSpan(24, 4).Clear();
+        }
+
+        File.WriteAllBytes(path, bytes);
+        Assert.Throws<InvalidDataException>(() => ParkFiles.OpenWav(path));
+    }
+
     /// <summary>One stretch an hour of what is deleted is kept, from the middle of the longest, and never what was kept as Morse.</summary>
     [Fact]
     public void OneQuietStretchAnHour()
     {
-        Quick(Lay(Letters(3900, (100, 5)), Enumerable.Repeat(300, 13).ToArray()));
+        Quick(Lay(Letters(4200, (100, 5)), Enumerable.Repeat(300, 14).ToArray()));
 
         Assert.Equal(["quiet-0001-215.wav", "quiet-0013-135.wav"], Files("quiet-*"));
         Assert.Equal(30 * Rate, WavAudio.Read(Path.Combine(Session, "quiet", "quiet-0001-215.wav")).Samples.Length);
