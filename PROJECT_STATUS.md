@@ -6,8 +6,8 @@ WORK_INSTRUCTION: 608 - The recordings' library
 BALL: code
 NEXT_PASTE: none
 RULES_AT: HM-DEC-308 (2026-12-22)
-UPDATED: 2026-12-24T22:07:20-05:00
-NOTE: the five outside tools, the run that is recorded (step 10 of 230 min)
+UPDATED: 2026-12-24T22:11:37-05:00
+NOTE: Stryker (step 5 of 60 min) and the engine line (step 0 of 50 min)
 MACHINE: LABMACHINE
 
 ---
