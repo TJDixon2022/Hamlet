@@ -6,8 +6,8 @@ WORK_INSTRUCTION: 610 - Build the measure
 BALL: code
 NEXT_PASTE: none
 RULES_AT: HM-DEC-308 (2026-12-22)
-UPDATED: 2026-12-26T14:01:08-05:00
-NOTE: tests for five gaps the outside tools found (step 0 of 20 min)
+UPDATED: 2026-12-26T14:03:05-05:00
+NOTE: the outside tools on the five new tests, 1 of 5 finished (step 0 of 75 min)
 MACHINE: LABMACHINE
 
 ---
