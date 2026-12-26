@@ -1,124 +1,151 @@
-UNIT:       609 - complete at task 4 of 4 (Hear the whole filter) - 2026-12-25 23:24
+UNIT:       610 - complete at task 5 of 5 (Build the measure) - 2026-12-26 15:31
 STANDARD:   STANDARD: 9.1.0 current (CHANGES: none open)
-TOOLS:      CODE-CHECK: OK - Lizard, Roslynator, AltCover ran; Cppcheck not for this code; Stryker.NET OWED to the next unit; 54 findings, 0 unanswered (code-check/unit-609.md)
+TOOLS:      CODE-CHECK: OK - Lizard, Roslynator, AltCover ran; Cppcheck not for this code; Stryker.NET OWED to the next unit; 266 findings, 0 unanswered (code-check/unit-610.md)
 PHASE GOAL: Hamlet meets the CW requirements
-UNIT GOAL:  Hamlet reads, checks and keeps Morse anywhere in the radio's filter, low tones too
-ADVANCED:   no - the way to do it is built and works, but it printed more letters in silences, so by the gate it ships off
-NUMBER:     unchanged - 320 on October's recordings, before and after, as shipped
-DRIFT:      1 consecutive unit without advance (was 0)
+UNIT GOAL:  One command says how well Hamlet reads each sender, and an exam exists that it has not been tuned on
+ADVANCED:   no - nothing is read better; the measure works, and the exam is built but still empty
+NUMBER:     unchanged - Hamlet reads, prints and dims as before, and no figure or reference on a board was changed
+DRIFT:      2 consecutive units without advance (was 1)
 
 ## 1. What Claude did
 
-**Complete. The low tones can now be read, but that is switched off: it failed one of the gate's three conditions.** Strength and the hourly sending are in.
+**Complete. Hamlet can now be scored sender by sender, and once this version is on the radio's PC, turning the radio on is all it takes to record.** The exam has nothing in it yet.
 
-Unattended, 2026-12-25 from 18:26, on LABMACHINE, branch `main`, from `544fc7a7`, gate confirmed. No radio is attached. Nothing keyed, transmitted or opened a serial port. Nothing was sent to the real library or changed in it.
+Unattended, 2026-12-26, on LABMACHINE, branch `main`, from `a4bfe0c2`, gate confirmed. No radio is attached. Nothing keyed, transmitted or opened a serial port. Nothing was sent to the real library or changed in it, and nothing was added to what opens at sign-in on this PC.
 
 | Task | Result |
 |---|---|
-| 1. The move | Built, behind a switch (`6101a841`). The capture sheet, a kept recording's sheet and the record now name the part of the filter DeepCW does not hear |
-| 2. The gate | Failed on noise, so the switch is off (`cf571384`). The learned reader still prints under 450 Hz |
-| 3. Strength | Noise is measured only inside the filter (`a4484790`) |
-| 4. Hourly sending, proof, tools | In (`9ace319c`), version 1.13.294 |
+| 1. The clock's minute | In (`6672d1a0`), HM-DEC-315. The minute from each :00 and :30 UTC is kept untouched and goes to the library first |
+| 2. He turns the radio on | In (`38b9c0a1`), HM-DEC-316 |
+| 3. The measure | `tools/Hamlet.CwMeasure` (`3354602b`) |
+| 4. PRACTICE and EXAM | Listed, and shut (`3354602b`) |
+| 5. Second method, proof, tools | Version 1.13.295 (`2639eab2`, `0e3f399c`, `da340544`) |
 
 **Tests**
 
 | Run | Result |
 |---|---|
-| App line | 305 of 305 |
-| Engine line | **418 of 425.** Seven waits ran out |
+| App line | 328 of 328, 3 minutes |
+| Engine line | **497 of 497, 15 minutes.** The seven waits that ran out in unit 609 all passed, so HM-OPEN-099 is closed |
 
-- **The seven pass by themselves, in 4 seconds or less.** Beside the scoreboard test, which was there before, two of them took 54 and 57 seconds. Beside this unit's own tests they took 3 or less. So I think that test starves them, and logged it as HM-OPEN-099. I did not run the line again (HM-DEC-301).
-- The scoreboard itself passed: 320, with 13 letters invented and 11 in silences, all as recorded.
+**The outside tools.** Lizard, Roslynator and AltCover ran: 565 of 633 changed lines are run by tests. 266 findings, all answered: a few by reasons of their own, the rest in groups. **Stryker is owed to the next unit for the engine**; on the app it caught 49 of 274 faults.
 
-**The outside tools.** On the final code Lizard, Roslynator and AltCover ran: 54 findings, all answered. **Stryker is owed to the next unit**: it stopped when under 400 MB of memory was left.
-
-- Its last whole run was one commit earlier, on the same product code, before one test line was added. It caught 439 of 700 faults. The other 261 were not answered one by one, and the next unit's run will list them again.
-- Most of those are in code whose tests read real sound, which I leave out because they make the run too slow, and in `ParkStation`, which this unit did not change.
-- Its findings led to new tests for the recorder's pitch, the hour, strength beside the edge, and a pitch turned while listening.
-- I put four faults in by hand where the slow tests are the guard. Three were caught, one of them only after I added a harder case. **One is not caught:** if the CW pitch turns while both edges of the filter stay where they were, no test would notice the turn being missed.
+- Most findings say no test reaches a line of the app's screens. Stryker does not follow window tests; AltCover does, and shows all but 23 of them run. Each has its answer in the record.
+- The findings led to seven new tests: a port that hung, the five-minute wait, a press with the radio off, a refused sign-in line, settings from an older Hamlet, Connect pressed while a port is being asked, and a stopped radio off the screen. The last five found no fault.
 
 **Choices I made**
 
 | Choice | Because |
 |---|---|
-| The gate counts as failed, though made noise stayed silent | October's real recordings printed 15 letters in silences where there were 11. The scoreboard guard refuses that, and loosening it is yours |
-| No ruling HM-DEC-315 | With the switch off, HM-DEC-308 and 310 are still true |
-| The hour counts from that session's last sending, or from its start | The instruction said once an hour, not from when |
-| A turned CW pitch starts a new piece | Each piece then has one pitch to be read at |
-| Two workers for the tools, not three (`CLAUDE.md`) | The PC ran low on memory with three |
+| Nothing at all is written to a radio that Hamlet found by waiting, not even the tab's mode | "He turns the radio on, and that is all"; Connect writes as before |
+| Stop holds through a restart of Hamlet, and lapses when signing in to Windows opened it | Marked assumption: a new sign-in means the radio has been off |
+| The second method settles nothing | It got 63% of the made hands' letters and 97.4% of W1AW's; the line was 98 in 100 |
+| The tools' limit is back at 60 minutes | 90 did not finish the engine's part either |
 
-**Read:** `rules\cw.md`, `rules\design.md`, `rules\test.md`, `rules\verify.md`, `AI_CODE_GUARDRAILS.md`, `DEEPCW_SPEC.md`, `STANDARD_RULES.md` section 4, `CLAUDE_CODE.md` sections 6 to 8.
+**Read:** `rules\cw.md`, `rules\design.md`, `rules\test.md`, `rules\verify.md`, `AI_CODE_GUARDRAILS.md`, `STANDARD_RULES.md` section 4, `CLAUDE_CODE.md` sections 6 to 8.
 
 ## 2. What the owner should expect
 
-- **What prints on the terminal has not changed.** A station with a low tone is still read badly or not at all: with a CW pitch of 600, that is one under about 400 Hz. `Park & record` can still delete one.
-- **What `Park & record` keeps now goes to your library about once an hour while it records,** and the rest when it stops. A stretch that may still be going on waits. Everything promised before holds: a public address gets nothing, nothing goes twice, what you deleted never goes, and no more than 200 MB goes in 24 hours.
-- **New recordings show a lower, truer strength** where the station sat near the filter's edge. Rows already in the library keep their old figure.
+- **What prints on the terminal has not changed.**
+- **With this version on the radio's PC:** Hamlet opens when you sign in to Windows, waits for the radio, and records when it answers. If the radio goes off, it waits again.
+- **The radio must be in CW.** If it is not, Hamlet changes nothing on it, says so, and records once it is.
+- **Stop still stops,** until the radio has next been off. A radio you disconnect yourself stays disconnected until you press Connect or restart Hamlet.
+- **The PC stays awake while Hamlet waits for the radio.** All of this is one switch in `Settings`; off, it also takes Hamlet out of what opens at sign-in.
+- **Two minutes an hour go to your library whatever is in them,** about 46 MB a day.
+- Off for under 30 seconds, the radio is not noticed as off. What a limit stopped is tried again every ten minutes.
 
 ## 3. What you should see
 
-| Made keying, 40 letters, CW pitch 600 | As it is now | With the move |
+**PRACTICE under DeepCW, with the pitch move off (as shipped) and on.** Percentage is right less added, out of the letters sent. A range runs from every doubtful letter wrong to every one right. Lines in italics are subtotals within one kind.
+
+| Sender | Kind | Letters sent | **Off** | **On** | Right, off / on | Wrong | Added | Doubtful |
+|---|---|---|---|---|---|---|---|---|
+| W1AW, bulletin of 6 October | computer | 44 | **97.7%** | **97.7%** | 43 | 1 | 0 | 0 |
+| W1AW, code practice of 7 October | computer | 2151 | **99.6%** | **99.6%** | 2142 | 7 | 0 | 0 |
+| W1AW, bulletin of 22 August | computer | 260 | **95%** | **94.6%** | 249 / 248 | 9 / 10 | 2 | 0 |
+| the six first fixtures | computer | 71 | **88.7%** | **87.3%** | 63 / 62 | 3 / 4 | 0 | 0 |
+| receiver fixtures, easy | computer | 96 | **90.6%** | **90.6%** | 87 | 3 | 0 | 0 |
+| receiver fixtures, edge | computer | 87 | **83.9%** | **83.9%** | 74 | 4 | 1 | 0 |
+| receiver fixtures, working | computer | 87 | **80.5%** | **80.5%** | 70 | 5 | 0 | 0 |
+| receiver fixtures, the rest | computer | 98 | **98%** | **100%** | 96 / 98 | 1 / 0 | 0 | 0 |
+| made CQs, 0 dB | computer | 84 | **100%** | **100%** | 84 | 0 | 0 | 0 |
+| made CQs, 15 dB | computer | 84 | **100%** | **100%** | 84 | 0 | 0 | 0 |
+| made CQs, 5 dB | computer | 84 | **100%** | **100%** | 84 | 0 | 0 | 0 |
+| *off the air, 3 senders* | computer | 2455 | **99.1%** | **99%** | 2434 / 2433 | 17 / 18 | 2 | 0 |
+| *made, a machine's timing, 8 senders* | computer | 691 | **92.8%** | **92.9%** | 642 / 643 | 16 | 1 | 0 |
+| KC4ZGP, 2 October | hand | 27 | **100%** | **100%** | 27 | 0 | 0 | 0 |
+| 3 October 14:39, 500 Hz | hand | 25 | **28 to 92%** | **28 to 92%** | 8 | 0 | 1 | 16 |
+| KG8V, 3 October | hand | 42 | **95.2 to 97.6%** | **95.2 to 97.6%** | 40 | 0 | 0 | 1 |
+| 3 October 22:15, 492 Hz | hand | 72 | **37.5 to 95.8%** | **37.5 to 95.8%** | 28 | 1 | 1 | 42 |
+| 3 October 22:15, 598 Hz | hand | 60 | **50 to 93.3%** | **50 to 93.3%** | 30 | 1 | 0 | 26 |
+| 3 October 22:17, 502 Hz | hand | 31 | **83.9 to 87.1%** | **83.9 to 87.1%** | 27 | 1 | 1 | 1 |
+| 3 October 22:18, 601 Hz | hand | 94 | **72.3 to 95.7%** | **72.3 to 95.7%** | 70 | 1 | 2 | 22 |
+| KM3STU, 8 October | hand | 72 | **98.6%** | **98.6%** | 71 | 0 | 0 | 0 |
+| Ken N3AFS | hand | 76 | **65.8%** | **68.4%** | 53 / 55 | 19 / 17 | 3 | 0 |
+| Bryan KB2UZK/M | hand | 144 | **88.2%** | **88.9%** | 130 / 131 | 9 | 3 | 0 |
+| *off the air, 10 senders* | hand | 643 | **73.6 to 90.4%** | **74 to 90.8%** | 484 / 487 | 32 / 30 | 11 | 108 |
+| `mobile` | made hand | 588 | **94.6%** | **94.7%** | 556 / 557 | 22 / 21 | 0 | 0 |
+| `bug` | made hand | 588 | **79.6%** | **80.6%** | 491 / 494 | 90 / 87 | 23 / 20 | 0 |
+| `farnsworth` | made hand | 588 | **96.6%** | **97.1%** | 569 / 571 | 16 / 14 | 1 / 0 | 0 |
+| `tight` | made hand | 588 | **95.2%** | **95.4%** | 560 / 561 | 26 / 25 | 0 | 0 |
+| `steady` | made hand | 588 | **99%** | **99%** | 582 | 3 | 0 | 0 |
+| `machine` | made hand | 588 | **100%** | **100%** | 588 | 0 | 0 | 0 |
+| fists, a dah of 1.6 dits | made hand | 1440 | **92.4%** | **93.1%** | 1333 / 1342 | 97 / 90 | 3 / 2 | 0 |
+| fists, a dah of 2.0 dits | made hand | 1440 | **98.5%** | **98.9%** | 1419 / 1424 | 15 / 10 | 0 | 0 |
+| fists, a dah of 2.5 dits | made hand | 1440 | **98.9%** | **99.2%** | 1424 / 1429 | 10 / 6 | 0 | 0 |
+| fists, a dah of 3.0 dits | made hand | 1440 | **99.5%** | **99.7%** | 1433 / 1436 | 4 / 3 | 0 | 0 |
+| *the wild bank, 6 senders* | made hand | 3528 | **94.2%** | **94.5%** | 3346 / 3353 | 157 / 150 | 24 / 20 | 0 |
+| *the fist bank, 4 senders* | made hand | 5760 | **97.3%** | **97.7%** | 5609 / 5631 | 126 / 109 | 3 / 2 | 0 |
+| scan catch, 860 Hz | unknown | 152 | **-1.3 to 98.7%** | **-1.3 to 98.7%** | 0 | 0 | 2 | 152 |
+| scan catch, 470 Hz | unknown | 35 | **0 to 100%** | **0 to 100%** | 0 | 0 | 0 | 35 |
+| *off the air, 2 senders* | unknown | 187 | **-1.1 to 98.9%** | **-1.1 to 98.9%** | 0 | 0 | 2 | 187 |
+
+| Printed where nobody was sending | Off | On |
 |---|---|---|
-| 350 Hz: clean, 6 dB, 6 dB | 5, 0, 0 | 40, 40, 40 |
-| 375 Hz: clean, 6 dB, 6 dB | 5, 2, 0 | 40, 40, 40 |
-| Each of 400, 425, 450, 475, 500, 550, 600, 650, 700, 750, 800, 825, 850, 875, 900, 925, 950, 1000 Hz | 40, 40, 40 | 40, 40, 40 |
+| Letters | 36 | 41 |
 
-| October | As it is now | With the move |
-|---|---|---|
-| Hand sent, right of 363 | 343 | 343 |
-| Bryan, right of 144 | 127 | 128 |
-| Ken, right of 76 | 50 | 52 |
-| W1AW, right of 2151 | 2142 (from the scoreboard) | 2142 |
-| **Letters in silences** | **11** | **15** |
+- **These are recordings Hamlet was tuned on.** They do not show how it reads a stranger.
+- **Ken's and Bryan's keys are drafts.** So are their figures.
+- **The move:** three more right letters from hands off the air, one fewer from W1AW, and five more letters in silences.
+- **Where it differs from the boards:** the boards' "right" has already lost a letter for each one added. Ken 53 less 3 is their 50, Bryan 130 less 3 their 127, and the wild bank 3346 less 24 is 3322 where the board has 3323. In made hands' keys a letter lost or added at either end also counts here and is free there.
+- The whole table with keys, missed letters and spaces: `docs/unit610-practice.md`.
 
-| Noise | As it is now | With the move |
-|---|---|---|
-| 24 minutes of made noise | 0 letters | 0 letters |
-| 48 times ten seconds of noise before a call | 9 letters | 12 letters |
-
-**Your two recordings from today,** read again here and not checked by ear. Brackets mark letters the check readings doubt.
-
-| Recording | | Text |
-|---|---|---|
-| 20:29:57 UTC | now | `MI? [Z]Q W1AW/0 [D]E [Q][H] W1AW/0 NE CQ W1AW/0 NE W1AW/0 NE` |
-| | with the move | `[K][E]8MI? CQ W1AW/0 NE KE8NI 5I TU W1AW/0 NE CQ W1AW/0 NE CQ W1AW/0 NE` |
-| 20:26:37 UTC, the part that differs most | now | `KD2EP[N] 5NN [B] TU` |
-| | with the move | `KD2EPM 5NN NE TU` |
-
-**Strength:** a station made 15 dB strong now reads 14.8 to 15.8 dB at six places in the filter, two of them 50 Hz from its edge.
+**EXAM holds nothing: 0 hand senders, 0 letters.** Your library's index has two rows, both from 2026-12-25: one marked `train` and one `unknown`, neither checked, and neither one of the clock's minutes. What is missing is recordings from operators not in PRACTICE, with keys that do not come from Hamlet's reading.
 
 **What you do**
 
-1. Answer the one question in section 4.
-2. Update Hamlet on the radio's PC to 1.13.294.
-3. After an hour of `Park & record`, look at the line in `Caught`: it should say what was sent, if anything was kept.
+1. Update Hamlet on the radio's PC to 1.13.295, once.
+2. Open it once, so that it opens by itself from then on.
+3. Turn the radio on, in CW.
 
 ## 4. What's blocking us
 
-**One question for Tim: shall the move be turned on, at the cost of a few more stray letters?**
-
-- **I recommend yes.** It loses no right letter in any of the four groups, and on today's recording it reads `KE8NI`, which Hamlet missed. Nobody has checked that by ear.
-- **The cost, on October's recordings, is four more stray letters** in silences: `E`, `G`, `V`, `E`. Three print dimmed and one does not. The sound has no keying at any of them. Each came just before a station started.
-- A yes also needs the scoreboard guard raised from 13 invented and 11 in silences to 17 and 15. The next unit then flips the switch and records the ruling.
+**Nothing blocks the next unit.** What waits for you is what "80%" means: each sender or all together, and whether signals too weak to copy count. The table serves either. The goal unit is drafted and not issued.
 
 **Limits met**
-- Two test runs reached their limits early on (8 minutes together) because I ran too much at once. Four later parts did too, and I split them. The noise run had printed its result before its limit.
-- The outside tools took seven runs. The first I stopped, because I had left out the filter. Claude Code stopped the second when memory ran low. The third I stopped short of its hour, because slow window tests held it up. The next three finished; I ran them again because I had added tests. The seventh is the one that ran out of memory.
+
+- **Stryker is owed to the next unit** for the engine's files. It ran out of time at 60, 90 and again 60 minutes.
+- Its first run was started with a broken filter, and I stopped it.
+- During its second run I read the hand recordings once beside it, for 4 minutes, to answer a question of yours.
 
 **Not proved here**
-- The hourly sending has run against a repository on this disk only, from made recordings, with git real and the clock made.
-- Nothing here has met a radio.
+
+- Nothing here has met a radio, a real sign-in or the real library. The radio, its ports and the sign-in list were made ones, and the library was a repository on this disk.
+- The lines that write the real sign-in entry have not been run, as the instruction asked.
 
 **Seen and left alone**
-- The CW tab says 723 words against a limit of 550, as at the commit this unit started from.
-- A callsign can still lose a broken dash (`L1AW`); that is parked.
 
-**Suggested next:** the yes or no above, then checking recordings by ear.
+- Five tests on neither line failed before this unit too: two in `EveryControlSaysWhatItDoesTests`, two in `HowMuchTheApplicationSaysTests` (the CW tab says 727 words against a limit of 550), and one in `SettingsCarriesTheTransmitDriveTests`.
+- `The354LayoutReadsTheSameNumbersTwiceRunning` failed twice while I worked, by 2 pixels. Alone it passed 10 of 10, and it never failed on the old code in about 15 runs. I do not know the cause.
+- This PC has a parked session from 25 December (26 recordings, about 57 minutes) that is not in the library. I do not know why.
 
 ### Asks still outstanding
 
-Carried unchanged from the work instruction.
+Carried unchanged from the work instruction. Task 3's figures for the first are now in section 3.
 
+- **Unit 609, 2026-12-25:** shall the pitch move be turned on, at the cost of a few more stray letters? The planner has asked for the full
+  figures first (task 3). A yes needs the scoreboard guard raised from 13 invented and 11 in silences to 17 and 15. `CwRules.PitchMove` sits in
+  the tree, off.
 - **Unit 587, 2026-10-22:** the IC-7300's CW rise time, the owner's setting and the manual's default. `KeyingEdgeMs` is 4 ms, the default as the author recalls it from `A7292-4EX-6` p. 4-21, not re-read; the owner's setting is on no sheet. Waiting on the owner. The constant sits in `CwColumnFinder`, marked.
 - **Unit 575, 2026-10-19:** what could part a hand's letter gaps from his word gaps, since they overlap in length and no line drawn from his dit alone parts every hand. Waiting on the owner. `CwRules.StraddleSplit` sits in the tree, off.
 - **Unit 562, 2026-10-08:** what next for the junk before a weak call, given the 0.4 start costs the start of every real call. Waiting on the owner. No change for it sits in the tree.

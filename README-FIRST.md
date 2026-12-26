@@ -2,8 +2,8 @@
 
 ```
 PROJECT:  Hamlet. Master copy: github.com/TJDixon2022/Hamlet (public)
-CURRENT:  1.13.294, unit 609
-UPDATED:  2026-12-24
+CURRENT:  1.13.295, unit 610
+UPDATED:  2026-12-26
 OWNER:    Tim Dixon
 KEPT BY:  the Hamlet project. This file is updated in the same commit as every unit and every night.
 STANDARD: 9.1.0
@@ -98,9 +98,15 @@ to it. The older sequence reader is kept, switched off.
 letter is changed or dropped for it. Readings that fall behind on a busy PC start again, three times at most.
 `CwRules.CheckReadings` switches it.
 
-**Park & record** (HM-DEC-313). One press on the CW tab and Hamlet records everything it hears on one spot, five minutes at a
-time, until the next press. A second reading of each piece (`ParkSorter`) keeps the stretches with Morse in them and deletes the
+**Park & record** (HM-DEC-313). Hamlet records everything it hears on one spot, five minutes at a time. It needs no press
+(HM-DEC-316): Hamlet opens at sign-in, waits for the radio (`RadioWait`), and records when it answers, until Stop or the radio goes off. A second reading of each piece (`ParkSorter`) keeps the stretches with Morse in them and deletes the
 rest. What it kept is in `captures\parked`, never in this repository, and in the `Caught` list. It never tunes or transmits.
+
+**The clock's minutes** (HM-DEC-315). While it records, the minute from each :00 and :30 UTC is kept untouched and sent to the library,
+chosen by the clock alone (`ParkClock`), so that what Hamlet cannot read is kept too.
+
+**The measure** (unit 610). `tools/Hamlet.CwMeasure` says how well each sender is read, on PRACTICE (`tests/fixtures/cw/PRACTICE.md`) or on
+any folder of recordings with keys. EXAM is kept outside every repository, and opening it is written down. Its guide is beside the tool.
 
 **The recordings' library** (HM-DEC-314). Once the operator pastes the address of a private repository of his own in `Caught`,
 each sorted session's kept Morse goes there by itself (`ParkLibrary`, over the git already on the PC). `LibraryGate` asks the
@@ -114,8 +120,9 @@ unattended (HM-DEC-307), pushes status as it goes, and ends with one `report: un
 | To | Command, from the repository root |
 |---|---|
 | Build | `dotnet build Hamlet.sln` (warnings are errors) |
-| App line | line 7 of `docs/carry-forward-tests.txt` (298 tests, about 5 min) |
-| Engine line | line 9 of the same file (277 tests, about 24 min) |
+| App line | line 7 of `docs/carry-forward-tests.txt` (328 tests, about 3 min) |
+| Engine line | line 9 of the same file (497 tests, about 15 min) |
+| How well each sender is read | `dotnet run -c Release --project tools/Hamlet.CwMeasure -- practice`, 8 min with 12 workers |
 | The five outside tools | `python tools/standard/code-check.py --unit <n>`, about 30 min; commit `code-check/` |
 | One test | `dotnet test <project> --no-build --filter "FullyQualifiedName~<name>"` |
 | Run the app | `dotnet run --project src/Hamlet.App` (not run by this unit). A simulated "Training radio" needs no hardware (HM-DEC-026) |
@@ -213,22 +220,24 @@ scans. None of it belongs in this public repository.
 | `code-check.py` was started without a filter and stopped after a few minutes (unit 609) | Copy the filter from the last `code-check\` file and add the unit's own fast tests |
 | The scoreboard tests slow whatever runs beside them, and seven waits on the engine line ran out (unit 609, HM-OPEN-099) | Run the failed ones by themselves before believing a red line |
 | Test runs that read sound took over 8 minutes when put together (unit 609) | Build Release, split them by test case and run two at a time: 2 to 3 minutes each |
+| The wild bank's last six columns hold letters right in some rows and right less errors in others (unit 610) | Read the note above that table before comparing two rows |
+| A long parallel read on the shared thread pool starves every test beside it (HM-OPEN-099, unit 610) | Use `OwnThreads.ForEach`; a test refuses `Parallel.For` in the scoreboards |
 | `SESSION.lock` is not in `.gitignore` | Never commit it |
 | The sync leaves `PLANNING_PROMPT.md` alone when the version is unchanged (unit 602) | After changing the card or a `CC-RULE:` line, regenerate it as unit 602's `output.md` says |
 
-## 9. Where things stand (2026-12-25)
+## 9. Where things stand (2026-12-26)
 
 | Item | Value |
 |---|---|
 | State | idle; **ready** for the next unit |
 | Phase | CW requirements: steps 0 to 2 done; 3 to 7, 9 and 11 partial; 8 and 12 not started (`PHASE_STATUS.md`) |
-| Last unit | 609: the sound can be moved so that DeepCW hears the whole filter, but it ships off, because it printed more in silences. Strength is measured inside the filter only, and the library gets what is kept once an hour while recording |
+| Last unit | 610: `tools/Hamlet.CwMeasure` says how well each sender is read, on PRACTICE; EXAM is built and empty. One untouched minute every half hour goes to the library. Hamlet opens at sign-in, waits for the radio and records by itself |
 | Last night | 2026-12-08, second night: reviewed, approved and on `main` |
-| Tests (passed / failed / skipped) | Unit 609: app line 305 / 0 / 0; engine line 418 / 7 / 0. The seven are waits that ran out and pass by themselves (HM-OPEN-099); the line was not run again (HM-DEC-301). Tests on neither line that fail: HM-OPEN-093, 094, 096 and 097, and `output.md` section 4 |
+| Tests (passed / failed / skipped) | Unit 610: app line 328 / 0 / 0; engine line 497 / 0 / 0. Tests on neither line that fail: HM-OPEN-093, 094, 096 and 097, and `output.md` section 4 |
 | Open defects | Night findings T-22, T-26, T-27 and T-28 (`NightShift/tasks.json`); HM-OPEN-091 to 097. HM-OPEN-092 concerns the dial |
 | Open questions for Tim | The state of eight old rulings (unit 606's `output.md`), the asks at the end of `output.md`, and the open entries in `OPEN_ISSUES.md` that name him |
 | Waiting on others | Requests Hamlet-001, 002, 004 and 005, in ProjectStandard |
-| Next | Tim's yes or no to turning the move on (`output.md` section 4); then checking recordings by ear |
+| Next | Tim: update the radio's PC to 1.13.295 and open it once; say what "80%" means (each sender or all together, and whether signals too weak to copy count); yes or no to the pitch move (`output.md` section 3) |
 
 ## 10. Version history
 
@@ -237,6 +246,7 @@ One row per change in behaviour since the CW reader was last replaced; `DECISION
 
 | Version or unit | Date | What changed |
 |---|---|---|
+| 1.13.295, unit 610 | 2026-12-26 | Hamlet opens at sign-in, waits for the radio and records with no press, writing nothing to it (HM-DEC-316). One untouched minute every half hour goes to the library first (HM-DEC-315). The measure, PRACTICE and EXAM. Nothing that reads, prints or dims changed |
 | 1.13.294, unit 609 | 2026-12-25 | What is kept goes to the library once an hour while recording. Strength is measured only inside the filter. The capture sheet, a kept recording's sheet and the record name the part of the filter DeepCW does not hear. A turned CW pitch starts a new piece. Moving the sound to where DeepCW hears is built and off |
 | 1.13.293, unit 608 | 2026-12-24 | The kept Morse goes by itself to a private repository of the operator's own, with a draft, an index split by operator and a line a night (HM-DEC-314). Off until he pastes its address. Nothing that reads, prints, dims or keeps changed |
 | 1.13.292, unit 607 | 2026-12-24 | `Park & record` and `Caught` on the CW tab: everything heard on one spot is recorded and only the Morse kept (HM-DEC-313). Nothing that reads, prints or dims changed |

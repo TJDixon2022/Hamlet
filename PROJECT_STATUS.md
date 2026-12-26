@@ -1,13 +1,13 @@
 PROTOCOL: 2
 PROJECT: Hamlet
-STATE: EXECUTING
+STATE: COMPLETED
 TASK: 5 of 5
 WORK_INSTRUCTION: 610 - Build the measure
-BALL: code
+BALL: web
 NEXT_PASTE: none
 RULES_AT: HM-DEC-308 (2026-12-22)
-UPDATED: 2026-12-26T15:24:57-05:00
-NOTE: the engine line runs, the last check (step 10 of 25 min)
+UPDATED: 2026-12-26T15:31:22-05:00
+NOTE: all 5 tasks landed; Hamlet can be scored sender by sender, EXAM is empty, Stryker owed for the engine
 MACHINE: LABMACHINE
 
 ---
