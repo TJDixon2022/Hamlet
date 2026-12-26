@@ -1,13 +1,13 @@
 PROTOCOL: 2
 PROJECT: Hamlet
 STATE: EXECUTING
-TASK: 2 of 5
+TASK: 3 of 5
 WORK_INSTRUCTION: 610 - Build the measure
 BALL: code
 NEXT_PASTE: none
 RULES_AT: HM-DEC-308 (2026-12-22)
-UPDATED: 2026-12-26T10:24:51-05:00
-NOTE: waiting for the radio is built; its tests with a simulated radio are next (step 1 of 10 min)
+UPDATED: 2026-12-26T10:30:03-05:00
+NOTE: task 2 is pushed; the measure is being built
 MACHINE: LABMACHINE
 
 ---
