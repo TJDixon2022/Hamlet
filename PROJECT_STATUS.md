@@ -6,8 +6,8 @@ WORK_INSTRUCTION: 609 - Hear the whole filter
 BALL: code
 NEXT_PASTE: none
 RULES_AT: HM-DEC-308 (2026-12-22)
-UPDATED: 2026-12-25T19:05:20-05:00
-NOTE: the gate by pitch is measured; the hand-sent, W1AW and noise parts next (step 0 of 6 min)
+UPDATED: 2026-12-25T19:21:19-05:00
+NOTE: gate: pitches, hand-sent and noise pass; W1AW being split by piece, 4 letters in silences being looked at
 MACHINE: LABMACHINE
 
 ---
