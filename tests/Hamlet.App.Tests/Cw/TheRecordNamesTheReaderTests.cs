@@ -30,6 +30,14 @@ public sealed class TheRecordNamesTheReaderTests
     public void TheSheetNamesIt(bool deep, double? pitch, string starts)
         => Assert.StartsWith(starts, MainWindowViewModel.ReaderSheetLine(Detector(deep, pitch)), StringComparison.Ordinal);
 
+    /// <remarks>The sheet says which part of the filter DeepCW does not hear, and nothing where it hears it all (work instruction 609).</remarks>
+    [Fact]
+    public void TheSheetNamesWhatIsNotHeard()
+    {
+        Assert.Contains("350 to 400 Hz of the filter", MainWindowViewModel.ReaderSheetLine(Detector(true, 600)), StringComparison.Ordinal);
+        Assert.DoesNotContain("of the filter", MainWindowViewModel.ReaderSheetLine(Detector(true, 700)), StringComparison.Ordinal);
+    }
+
     [Fact]
     public void NothingListeningSaysSo()
         => Assert.Equal("reader     none  (nothing is listening)", MainWindowViewModel.ReaderSheetLine(null));
@@ -42,9 +50,10 @@ public sealed class TheRecordNamesTheReaderTests
         => Assert.StartsWith("not held  (", MainWindowViewModel.SendersForTheRecord(CwShapeSideReading.Nothing, Detector(deep, 600)), StringComparison.Ordinal);
 
     [Theory]
-    [InlineData(600.0, "deepcw", "deepcw_on")]
-    [InlineData(440.0, "learned", "pitch_under_450_hz")]
-    public void TheListenRowNamesIt(double pitch, string token, string reason)
+    [InlineData(600.0, "deepcw", "deepcw_on", "350 to 400 Hz")]
+    [InlineData(700.0, "deepcw", "deepcw_on", null)]
+    [InlineData(440.0, "learned", "pitch_under_450_hz", null)]
+    public void TheListenRowNamesIt(double pitch, string token, string reason, string? notRead)
     {
         var rows = new Rows();
 
@@ -52,6 +61,7 @@ public sealed class TheRecordNamesTheReaderTests
 
         Assert.Equal(token, rows.Data!["reader"]);
         Assert.Equal(reason, rows.Data["readerReason"]);
+        Assert.Equal(notRead, rows.Data["filterNotRead"]);
     }
 
     /// <remarks>
