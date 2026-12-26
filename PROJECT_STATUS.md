@@ -6,8 +6,8 @@ WORK_INSTRUCTION: 610 - Build the measure
 BALL: code
 NEXT_PASTE: none
 RULES_AT: HM-DEC-308 (2026-12-22)
-UPDATED: 2026-12-26T15:12:26-05:00
-NOTE: findings answered; the app line runs, the engine line after it (step 2 of 35 min)
+UPDATED: 2026-12-26T15:15:15-05:00
+NOTE: the engine line runs, the last check (step 0 of 25 min)
 MACHINE: LABMACHINE
 
 ---
