@@ -1,13 +1,13 @@
 PROTOCOL: 2
 PROJECT: Hamlet
 STATE: EXECUTING
-TASK: 1 of 4
+TASK: 3 of 4
 WORK_INSTRUCTION: 609 - Hear the whole filter
 BALL: code
 NEXT_PASTE: none
 RULES_AT: HM-DEC-308 (2026-12-22)
-UPDATED: 2026-12-25T19:30:17-05:00
-NOTE: W1AW moved is scored; four letters the move prints in quiet stretches being looked at
+UPDATED: 2026-12-25T19:42:08-05:00
+NOTE: the move ships off, its gate failed on noise; now the strength figure
 MACHINE: LABMACHINE
 
 ---
