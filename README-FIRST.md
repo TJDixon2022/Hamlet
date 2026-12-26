@@ -209,6 +209,9 @@ scans. None of it belongs in this public repository.
 | A test let background work finish within one second by the clock, and a busy PC outlasted it (unit 608) | Wait for the work itself, and carry the last answers out with silence |
 | Stryker switches its faults into the whole engine, whichever files it is given (unit 608) | Every test that reads sound becomes ten times slower. Leave out the tests with the real reader or a real git: then it finishes in 40 minutes |
 | Five Stryker workers ran the PC out of memory (unit 608) | Three |
+| A gate of made noise passed while October's own recordings printed four more letters in silences (unit 609) | Judge noise on real recordings too, and just before a call, where the quiet rule lets strays through |
+| `code-check.py` was started without a filter and stopped after a few minutes (unit 609) | Copy the filter from the last `code-check\` file and add the unit's own fast tests |
+| Test runs that read sound took over 8 minutes when put together (unit 609) | Build Release, split them by test case and run two at a time: 2 to 3 minutes each |
 | `SESSION.lock` is not in `.gitignore` | Never commit it |
 | The sync leaves `PLANNING_PROMPT.md` alone when the version is unchanged (unit 602) | After changing the card or a `CC-RULE:` line, regenerate it as unit 602's `output.md` says |
 
@@ -218,13 +221,13 @@ scans. None of it belongs in this public repository.
 |---|---|
 | State | idle; **ready** for the next unit |
 | Phase | CW requirements: steps 0 to 2 done; 3 to 7, 9 and 11 partial; 8 and 12 not started (`PHASE_STATUS.md`) |
-| Last unit | 608, complete: the kept Morse goes by itself to a private library, with a draft, an index and a line a night. Off until Tim pastes its address |
+| Last unit | 609: the sound can be moved so that DeepCW hears the whole filter, but it ships off, because it printed more in silences. Strength is measured inside the filter only, and the library gets what is kept once an hour while recording |
 | Last night | 2026-12-08, second night: reviewed, approved and on `main` |
 | Tests (passed / failed / skipped) | Unit 608: app line 305 / 0 / 0; engine line 378 / 1 / 0. The one was this unit's, waited by the clock on a busy PC, and is repaired; the line was not run again (HM-DEC-301). Tests on neither line that fail: HM-OPEN-093, 094, 096 and 097, and `output.md` section 4 |
 | Open defects | Night findings T-22, T-26, T-27 and T-28 (`NightShift/tasks.json`); HM-OPEN-091 to 097. HM-OPEN-092 concerns the dial |
 | Open questions for Tim | The state of eight old rulings (unit 606's `output.md`), the asks at the end of `output.md`, and the open entries in `OPEN_ISSUES.md` that name him |
 | Waiting on others | Requests Hamlet-001, 002, 004 and 005, in ProjectStandard |
-| Next | Tim makes the private repository and pastes its address (his list, T-009); then checking recordings by ear. |
+| Next | Tim's yes or no to turning the move on (`output.md` section 4); then checking recordings by ear |
 
 ## 10. Version history
 
@@ -233,6 +236,7 @@ One row per change in behaviour since the CW reader was last replaced; `DECISION
 
 | Version or unit | Date | What changed |
 |---|---|---|
+| 1.13.294, unit 609 | 2026-12-25 | What is kept goes to the library once an hour while recording. Strength is measured only inside the filter. The capture sheet, a kept recording's sheet and the record name the part of the filter DeepCW does not hear. A turned CW pitch starts a new piece. Moving the sound to where DeepCW hears is built and off |
 | 1.13.293, unit 608 | 2026-12-24 | The kept Morse goes by itself to a private repository of the operator's own, with a draft, an index split by operator and a line a night (HM-DEC-314). Off until he pastes its address. Nothing that reads, prints, dims or keeps changed |
 | 1.13.292, unit 607 | 2026-12-24 | `Park & record` and `Caught` on the CW tab: everything heard on one spot is recorded and only the Morse kept (HM-DEC-313). Nothing that reads, prints or dims changed |
 | 1.13.291, unit 606 | 2026-12-23 | A check reading votes only on a letter it can hear, so a station under 444 Hz or over 960 Hz is no longer dimmed throughout. Readings that fall behind start again by themselves, and the status line says so once (HM-DEC-310) |

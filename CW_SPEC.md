@@ -447,6 +447,10 @@ Everything heard in CW on one spot, recorded and sorted by itself (HM-DEC-313, w
 
 **Checking the rule.** One 30-second stretch an hour of what would be deleted is kept in `quiet`.
 
+**Strength** (`ParkStrength`). The tone over the noise beside it, 150 Hz away at most and 100 at least, and only where the radio's filter, centered on its CW pitch, lets noise through; the quieter side where both have room (work instruction 609).
+
+**Sending** (`ParkLibrary`, HM-DEC-314). To the operator's own private repository, once an hour while a session records and as soon as it is sorted. While it records, a stretch goes only once every piece it is from is decided and it ended inside the last, or the next piece is decided.
+
 **Files**, in `captures\parked\<date>-<time>`: `kept-<piece>-<second>.wav`, `.txt` and `.json` (each letter, its time, whether it is backed), `session.json`, `diary.txt` and `quiet\`.
 
 **Speed in the list** is an estimate from the time between backed letters' starts in a word, marked `about`.
