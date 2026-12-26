@@ -6,8 +6,8 @@ WORK_INSTRUCTION: 610 - Build the measure
 BALL: code
 NEXT_PASTE: none
 RULES_AT: HM-DEC-308 (2026-12-22)
-UPDATED: 2026-12-26T10:17:54-05:00
-NOTE: task 1 is pushed; recording with only the radio turned on is being built
+UPDATED: 2026-12-26T10:24:51-05:00
+NOTE: waiting for the radio is built; its tests with a simulated radio are next (step 1 of 10 min)
 MACHINE: LABMACHINE
 
 ---
