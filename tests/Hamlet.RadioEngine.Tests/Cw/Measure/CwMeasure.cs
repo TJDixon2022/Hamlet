@@ -424,7 +424,7 @@ internal static class CwMeasure
         sb.AppendLine("|---|---|---|---|---|---|---|---|---|---|---|---|");
 
         void Row(string sender, CwSenderCount c, CwSetting s)
-            => sb.AppendLine(CultureInfo.InvariantCulture, $"| {sender} | {c.Kind} | {c.KeyFrom}{(c.Unread > 0 ? $", {c.Unread} stretches unread" : string.Empty)} | {c.Sent} | {s} | {c.Right} | {c.Wrong} | {c.Missed} | {(c.Doubtful == 0 ? "0" : $"{c.Doubtful}, {c.DoubtfulAgreed}")} | {c.Invented} | **{c.Percentage}** | {c.SpacesRight} of {c.SpacesSent}, {c.SpacesAdded} |");
+            => sb.AppendLine(CultureInfo.InvariantCulture, $"| {sender} | {c.Kind} | {c.KeyFrom}{(c.Unread > 0 && c.KeyFrom.Length > 0 ? $", with {c.Unread} unread" : string.Empty)} | {c.Sent} | {s} | {c.Right} | {c.Wrong} | {c.Missed} | {(c.Doubtful == 0 ? "0" : $"{c.Doubtful}, {c.DoubtfulAgreed}")} | {c.Invented} | **{c.Percentage}** | {c.SpacesRight} of {c.SpacesSent}, {c.SpacesAdded} |");
 
         foreach (var kind in CwSenderKind.All)
         {
@@ -451,7 +451,7 @@ internal static class CwMeasure
 
         foreach (var (setting, counts) in read)
         {
-            sb.AppendLine(CultureInfo.InvariantCulture, $"Printed where nobody was sending, {setting}: **{counts.Sum(c => c.NobodySending)}** letters, {counts.Sum(c => c.NobodySendingInALine)} of them among a sender's letters and in his line too. Printed over sending no key holds, not scored: {counts.Sum(c => c.OutsideTheKeys)}.");
+            sb.AppendLine(CultureInfo.InvariantCulture, $"Printed where nobody was sending, {setting}: **{counts.Sum(c => c.NobodySending)}** letters, {counts.Sum(c => c.NobodySendingInALine)} of them among a sender's letters and counted in that line too. Printed over sending no key holds, not scored: {counts.Sum(c => c.OutsideTheKeys)}.");
         }
 
         return sb.ToString();
