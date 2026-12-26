@@ -28,6 +28,15 @@ public sealed record ParkPiece(int Number, long FirstSample, long EndSample, Dat
     [JsonIgnore]
     public string Folder { get; init; } = string.Empty;
 
+    /// <summary>Where sound is missing inside it, on the session's own clock; none in files made before work instruction 610.</summary>
+    public IReadOnlyList<CaptureHole> Holes { get; init; } = [];
+
+    /// <summary>How many of its samples were written before a moment.</summary>
+    /// <param name="after">The moment, in samples after its first on the session's clock.</param>
+    /// <returns>How many: the holes before it are not among them.</returns>
+    internal long WrittenBefore(long after)
+        => after - Holes.Sum(h => Math.Clamp(after - (h.Before - FirstSample - h.Samples), 0, h.Samples));
+
     /// <summary>Its WAV.</summary>
     [JsonIgnore]
     public string WavPath => PathOf(".wav");
@@ -95,7 +104,12 @@ public sealed record ParkKept(
 /// <param name="KeptWhole">Why it was kept whole and not sorted, or null where it was sorted.</param>
 /// <param name="Kept">The recordings kept from it, by name.</param>
 public sealed record ParkSorted(
-    int Number, DateTime StartUtc, long? FrequencyHz, double HeardSeconds, double KeptSeconds, double QuietSeconds, double DeletedSeconds, string? KeptWhole, IReadOnlyList<string> Kept);
+    int Number, DateTime StartUtc, long? FrequencyHz, double HeardSeconds, double KeptSeconds, double QuietSeconds, double DeletedSeconds, string? KeptWhole, IReadOnlyList<string> Kept)
+{
+    /// <summary>How much of it is in the clock's untouched minutes too (<see cref="ParkClock"/>), counted beside the others and in none of them.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double ClockSeconds { get; init; }
+}
 
 /// <summary>A session's record: how much was heard, kept and deleted (work instruction 607), as <c>session.json</c> in its folder.</summary>
 /// <param name="Pieces">What became of each piece.</param>
@@ -218,6 +232,42 @@ internal static class ParkFiles
         File.Move(part, to, overwrite: true);
     }
 
+    /// <summary>Put WAVs of one rate end to end in another, read it back, and only then give it its name.</summary>
+    /// <param name="from">The WAVs, in order.</param>
+    /// <param name="to">The WAV to write.</param>
+    /// <exception cref="IOException">What was read back is not what was written.</exception>
+    public static void JoinWavs(IReadOnlyList<string> from, string to)
+    {
+        var part = to + ".part";
+        var samples = new short[8000];
+        var lengths = from.Select(LengthOf).ToList();
+
+        using (var writer = new WavPieceWriter(part, RateOf(from[0])))
+        {
+            for (var i = 0; i < from.Count; i++)
+            {
+                ForEach(from[i], 0, lengths[i], samples, block => writer.WriteRaw(block));
+            }
+        }
+
+        var at = 0L;
+        var same = LengthOf(part) == lengths.Sum();
+
+        for (var i = 0; same && i < from.Count; i++)
+        {
+            same = Same(from[i], 0, lengths[i], part, at);
+            at += lengths[i];
+        }
+
+        if (!same)
+        {
+            File.Delete(part);
+            throw new IOException("what was put together did not read back as it was written");
+        }
+
+        File.Move(part, to, overwrite: true);
+    }
+
     /// <summary>**WHAT A DELETE RESTS ON**: whether a copy holds every sample of the stretch it was made from, and no other.</summary>
     /// <param name="from">The WAV it was copied from.</param>
     /// <param name="first">The first sample.</param>
@@ -226,14 +276,17 @@ internal static class ParkFiles
     /// <returns>Whether it does.</returns>
     internal static bool ReadsBack(string from, long first, long count, string copy)
     {
-        var (back, _, held) = OpenWav(copy);
+        return LengthOf(copy) == count && Same(from, first, count, copy, 0);
+    }
+
+    // Whether a stretch of one WAV is, sample for sample, the stretch of another that begins there.
+    private static bool Same(string from, long first, long count, string copy, long at)
+    {
+        var (back, _, _) = OpenWav(copy);
 
         using (back)
         {
-            if (held != count)
-            {
-                return false;
-            }
+            back.Position = HeaderBytes + (2 * at);
 
             var same = true;
             var samples = new short[8000];
@@ -249,6 +302,15 @@ internal static class ParkFiles
 
             return same;
         }
+    }
+
+    private static long LengthOf(string path)
+    {
+        var (stream, _, samples) = OpenWav(path);
+
+        stream.Dispose();
+
+        return samples;
     }
 
     private static int RateOf(string path)

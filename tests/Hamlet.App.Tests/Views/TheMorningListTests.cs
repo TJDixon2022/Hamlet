@@ -174,7 +174,7 @@ public sealed class TheMorningListTests : IDisposable
     {
         var rows = new Rows();
 
-        AppEvents.CwPark(rows, new ParkState("recording", "asked"), 12.34, 3, 2, true);
+        AppEvents.CwPark(rows, new ParkState("recording", "asked"), 12.34, 3, 2, true, 4);
         AppEvents.CwPark(rows, new ParkState("stopped", "disk_low"), 0, 0, 0, false);
         AppEvents.CwPark(null, new ParkState("off", "not_asked"), 0, 0, 0, false);
 
@@ -185,8 +185,8 @@ public sealed class TheMorningListTests : IDisposable
 
         Assert.Equal(["determinedBy", "outcome", "reason"], data.Keys.Order(StringComparer.Ordinal));
         Assert.Equal(("recording", "asked"), (data["outcome"], data["reason"]));
-        Assert.Equal(["holdsAwake", "kept", "left", "recordedMinutes"], by.Keys.Order(StringComparer.Ordinal));
-        Assert.Equal((12.3, 3, 2, true), (by["recordedMinutes"], by["kept"], by["left"], by["holdsAwake"]));
+        Assert.Equal(["holdsAwake", "kept", "left", "recordedMinutes", "untouchedMinutes"], by.Keys.Order(StringComparer.Ordinal));
+        Assert.Equal((12.3, 3, 2, true, 4), (by["recordedMinutes"], by["kept"], by["left"], by["holdsAwake"], by["untouchedMinutes"]));
     }
 
     /// <summary>Text that goes on says so.</summary>

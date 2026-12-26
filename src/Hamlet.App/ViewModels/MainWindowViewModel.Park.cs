@@ -26,7 +26,7 @@ public sealed partial class MainWindowViewModel
     /// <summary>The button's hover.</summary>
     public const string ParkTip =
         "Park on a busy spot in the CW part of a band, press this, and walk away. Hamlet records everything it hears until you press it again, "
-        + "overnight if you like, then goes back over it and keeps only the stretches with Morse in them. It hears no more than the radio's "
+        + "overnight if you like, then goes back over it and keeps the stretches with Morse in them, and one untouched minute every half hour, whatever is in it. It hears no more than the radio's "
         + "filter lets through, so what is outside the filter is missed. It never moves the dial and never transmits, and it keeps this PC from going to "
         + "sleep while it is on, though the screen may go dark.";
 
@@ -224,7 +224,7 @@ public sealed partial class MainWindowViewModel
         if (park.State != _parkSaid)
         {
             _parkSaid = park.State;
-            AppEvents.CwPark(_telemetry, _parkSaid, park.Recorded.TotalMinutes, park.Kept, park.Left, park.HoldsAwake);
+            AppEvents.CwPark(_telemetry, _parkSaid, park.Recorded.TotalMinutes, park.Kept, park.Left, park.HoldsAwake, park.Minutes);
         }
 
         ShowHeaderLine(_autoSays.Line, _autoSays.Tip);

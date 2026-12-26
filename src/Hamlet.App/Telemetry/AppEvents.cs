@@ -1947,7 +1947,8 @@ public static class AppEvents
     /// <param name="kept">How many recordings the session has kept.</param>
     /// <param name="left">How many pieces are still to be sorted.</param>
     /// <param name="holdsAwake">Whether Windows is holding the PC awake for it.</param>
-    public static void CwPark(ITelemetry? telemetry, ParkState state, double recordedMinutes, int kept, int left, bool holdsAwake)
+    /// <param name="untouchedMinutes">How many of the clock's untouched minutes have been kept since Hamlet opened (work instruction 610).</param>
+    public static void CwPark(ITelemetry? telemetry, ParkState state, double recordedMinutes, int kept, int left, bool holdsAwake, int untouchedMinutes = 0)
         => telemetry?.Write(
             TelemetryCategory.Cw,
             "cw_park",
@@ -1961,6 +1962,7 @@ public static class AppEvents
                     ["kept"] = kept,
                     ["left"] = left,
                     ["holdsAwake"] = holdsAwake,
+                    ["untouchedMinutes"] = untouchedMinutes,
                 },
             },
             state.Doing == "stopped" ? TelemetryLevel.Warn : TelemetryLevel.Info);

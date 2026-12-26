@@ -26,6 +26,8 @@ internal sealed record LibrarySent(string Name, DateTime AtUtc, long Bytes, bool
 /// <para>**A PUBLIC REPOSITORY GETS NOTHING** (<see cref="LibraryGate"/>): asked with no login, before anything else and again before every push.</para>
 /// <para>**SENT IS WHAT THE LIBRARY SAYS IT HAS.** A file is marked only once the push was taken and the library, asked again, stands at it. What it has
 /// already is not sent again, whatever this PC remembers.</para>
+/// <para>**THE CLOCK'S MINUTES GO FIRST** (<see cref="ParkClock"/>, work instruction 610, HM-DEC-315), with nothing Hamlet read: were they held back by the day's
+/// limit while the best read went, it would again be Hamlet's choice what arrives.</para>
 /// <para>**EACH WITH ITS DRAFT** (<see cref="ParkDraft"/>), made from its letters, so a recording kept before there were drafts has one there too.</para>
 /// <para>**NEITHER A SECOND COPY NOR THE WHOLE LIBRARY.** The library's list of files is fetched and none of their contents, the night is added on top, and the
 /// folder it was done in is deleted.</para>
@@ -49,7 +51,7 @@ public sealed class ParkLibrary : IDisposable
     internal const string NightsName = "nights.txt";
 
     /// <summary>What it says where there is no address.</summary>
-    public const string OffWords = "Nothing is sent anywhere. Paste the address of a private repository of your own, and what is kept goes there by itself, once an hour while it records.";
+    public const string OffWords = "Nothing is sent anywhere. Paste the address of a private repository of your own, and what is kept, the untouched minutes too, goes there by itself, once an hour while it records.";
 
     /// <summary>How often it tries again.</summary>
     public static readonly TimeSpan TryEvery = TimeSpan.FromMinutes(15);
@@ -102,6 +104,9 @@ public sealed class ParkLibrary : IDisposable
     private sealed record Going(string Session, ParkCatch Whole, ParkCatch Part)
     {
         public IEnumerable<string> Keys => KeysOf(Part);
+
+        // One of the clock's minutes: it has no letters, no draft and no part in what the readings agree on.
+        public bool IsMinute { get; init; }
     }
 
     /// <summary>Told when what it is doing has changed, on the sending's thread.</summary>
@@ -403,7 +408,7 @@ public sealed class ParkLibrary : IDisposable
         foreach (var folder in ParkCatches.Sessions(_root))
         {
             var session = Path.GetFileName(folder);
-            var fresh = Directory.GetFiles(folder, "kept-*.wav").Any(f => !sent.Contains($"{session}/{Path.GetFileNameWithoutExtension(f)}"));
+            var fresh = Directory.GetFiles(folder, "kept-*.wav").Concat(Directory.GetFiles(folder, ParkClock.Prefix + "*.wav")).Any(f => !sent.Contains($"{session}/{Path.GetFileNameWithoutExtension(f)}"));
 
             if (!fresh)
             {
@@ -418,9 +423,9 @@ public sealed class ParkLibrary : IDisposable
                 continue;
             }
 
-            foreach (var whole in ParkCatches.InSession(folder).Where(c => all || IsOver(c, record)))
+            foreach (var (whole, isMinute) in ParkCatches.InSession(folder).Where(c => all || IsOver(c, record)).Select(c => (c, false)).Concat(MinutesOf(folder).Select(m => (m, true))))
             {
-                var parts = whole.Parts.Chunk(PartsTogether).Select(p => new Going(session, whole, new ParkCatch(folder, p)))
+                var parts = whole.Parts.Chunk(PartsTogether).Select(p => new Going(session, whole, new ParkCatch(folder, p)) { IsMinute = isMinute })
                     .Where(g => !g.Keys.All(sent.Contains) && Wanted(g)).ToList();
                 var fit = parts.Where(g => FilesOf(g).All(f => new FileInfo(f).Length <= FileLimit)).ToList();
 
@@ -431,6 +436,11 @@ public sealed class ParkLibrary : IDisposable
 
         return (waiting, staying);
     }
+
+    // A minute as the sending and the index take a recording: when, how long and where, and not one letter. Where the radio was moved in it, it is where it began.
+    private static IEnumerable<ParkCatch> MinutesOf(string folder)
+        => ParkClock.InSession(folder).Where(m => m.Parts.Count > 0).Select(m => new ParkCatch(
+            folder, [new ParkKept(m.Name, m.Parts[0].StartUtc, m.Seconds, m.Parts[0].Radio.FrequencyHz, m.Parts[0].Radio.Mode, m.Parts[0].Radio.FilterHz, null, 0, [])]));
 
     // Whether an hour has passed since something of a session still recording went, or since it began.
     private static bool IsDue(List<LibrarySent> sent, ParkSession record, DateTime nowUtc)
@@ -459,7 +469,7 @@ public sealed class ParkLibrary : IDisposable
 
     // Its draft is made here rather than read, so that one kept before there were drafts has one.
     private List<(string Path, string File)> DraftsOf(Going going)
-        => going.Part.Parts.Select(p =>
+        => going.IsMinute ? [] : going.Part.Parts.Select(p =>
         {
             var file = Path.Combine(WorkFolder, $"{going.Session}-{p.Name}{ParkDraft.Extension}");
 
@@ -470,15 +480,15 @@ public sealed class ParkLibrary : IDisposable
 
     private static string InLibrary(Going going, string file) => $"recordings/{going.Session}/{file}";
 
-    private static long BytesOf(ParkCatch part, ParkKept file)
-        => Extensions.Sum(e => new FileInfo(Path.Combine(part.Folder, file.Name + e)) is { Exists: true } f ? f.Length : 0)
-            + System.Text.Encoding.UTF8.GetByteCount(ParkDraft.Text(file));
+    private static long BytesOf(Going going, ParkKept file)
+        => Extensions.Sum(e => new FileInfo(Path.Combine(going.Part.Folder, file.Name + e)) is { Exists: true } f ? f.Length : 0)
+            + (going.IsMinute ? 0 : System.Text.Encoding.UTF8.GetByteCount(ParkDraft.Text(file)));
 
-    private static long BytesOf(Going going) => going.Part.Parts.Sum(p => BytesOf(going.Part, p));
+    private static long BytesOf(Going going) => going.Part.Parts.Sum(p => BytesOf(going, p));
 
-    // The best agreed first, as far as the day has room.
+    // The clock's minutes, then the best agreed first, as far as the day has room.
     private static List<Going> Choose(List<Going> waiting, long room)
-        => waiting.OrderByDescending(g => g.Part.AgreedShare).ThenBy(g => g.Part.StartUtc).TakeWhile(g => (room -= BytesOf(g)) >= 0).ToList();
+        => waiting.OrderByDescending(g => g.IsMinute).ThenByDescending(g => g.Part.AgreedShare).ThenBy(g => g.Part.StartUtc).TakeWhile(g => (room -= BytesOf(g)) >= 0).ToList();
 
     // Sends them a push at a time. Returns why it stopped, or null.
     private string? SendAll(string address, List<Going> chosen, ref int staying)
@@ -547,7 +557,7 @@ public sealed class ParkLibrary : IDisposable
 
     private string? SendBatch(Pushing push, string address, List<Going> batch, DateTime began, ref int staying)
     {
-        var sizes = batch.ToDictionary(g => g, g => g.Part.Parts.Select(p => BytesOf(g.Part, p)).ToList());
+        var sizes = batch.ToDictionary(g => g, g => g.Part.Parts.Select(p => BytesOf(g, p)).ToList());
         var stored = new List<(Going Going, List<(string Path, string Id)> Files)>();
 
         foreach (var going in batch.Where(Wanted))
@@ -584,7 +594,7 @@ public sealed class ParkLibrary : IDisposable
         {
             var index = push.Rewrite(ParkIndex.FileName, before => ParkIndex.Add(before, fresh.Select(s => RowOf(s.Going)).OrderBy(r => r.StartUtc).ThenBy(r => r.Recording, StringComparer.Ordinal)));
 
-            var nights = push.Rewrite(NightsName, before => WithNights(before, fresh.Select(s => s.Going.Part.Folder)));
+            var nights = push.Rewrite(NightsName, before => WithNights(before, fresh.Where(s => !s.Going.IsMinute).Select(s => s.Going.Part.Folder)));
 
             if (index is not { } written || nights is not { } lines || !push.Send([.. fresh.SelectMany(s => s.Files), written, lines], $"{Recordings(fresh.Select(s => s.Going))} recordings"))
             {
@@ -717,7 +727,7 @@ public sealed class ParkLibrary : IDisposable
             { Doing: "waiting", Waiting: 0 } => $"Nothing can be sent just now, because {Why(state.Reason)} Hamlet tries again every 15 minutes.",
             { Doing: "waiting" } => $"{Count(state.Waiting, "recording waits", "recordings wait")} to be sent, because {Why(state.Reason)} Hamlet tries again every 15 minutes.",
             { Doing: "sent" } => sent + more + stays,
-            _ => "What is kept goes to your library by itself, once an hour while it records. Nothing waits to be sent." + stays,
+            _ => "What is kept, the untouched minutes too, goes to your library by itself, once an hour while it records. Nothing waits to be sent." + stays,
         };
     }
 

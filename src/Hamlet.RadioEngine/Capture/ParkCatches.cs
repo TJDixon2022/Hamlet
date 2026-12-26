@@ -68,6 +68,9 @@ public sealed partial record ParkCatches(IReadOnlyList<ParkCatch> Catches, ParkS
     /// <summary>That night in one line: agreement between readings, and not letters right (<see cref="ParkAgreement"/>). Empty where no letter was kept.</summary>
     public string Agreement { get; init; } = string.Empty;
 
+    /// <summary>How many of the clock's untouched minutes that night kept (work instruction 610). They are not Morse that was caught, and are in no count of it.</summary>
+    public int Minutes { get; init; }
+
     /// <summary>Read the folder.</summary>
     /// <param name="parkedFolder">The parked folder.</param>
     /// <param name="seenUtc">When he last closed the list, or null.</param>
@@ -89,6 +92,7 @@ public sealed partial record ParkCatches(IReadOnlyList<ParkCatch> Catches, ParkS
         return new ParkCatches(catches, new ParkSession(pieces), pieces.Count == 0 ? null : pieces.Min(p => p.StartUtc))
         {
             Agreement = ParkAgreement.Line(catches.Where(c => night.Exists(s => s.Folder == c.Folder))),
+            Minutes = night.Sum(s => ParkClock.InSession(s.Folder).Count()),
         };
     }
 

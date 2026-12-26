@@ -526,7 +526,7 @@ public sealed class TheNightReachesTheLibraryTests : LibraryFolder
     [InlineData("sent", "all", 0, 0, "")]
     [InlineData("sending", "sorted", 1, 0, "Sending 1 recording to your library now.")]
     [InlineData("sending", "sorted", 2, 0, "Sending 2 recordings to your library now.")]
-    [InlineData("ready", "all", 0, 0, "What is kept goes to your library by itself, once an hour while it records. Nothing waits to be sent.")]
+    [InlineData("ready", "all", 0, 0, "What is kept, the untouched minutes too, goes to your library by itself, once an hour while it records. Nothing waits to be sent.")]
     [InlineData("waiting", "not_let_in", 0, 0, "Nothing can be sent just now, because the library did not let this PC in. Sign in to it once with git on this PC. Hamlet tries again every 15 minutes.")]
     [InlineData("waiting", "stopped_partway", 1, 0, "1 recording waits to be sent, because the sending stopped partway. Hamlet tries again every 15 minutes.")]
     [InlineData("waiting", "no_git", 2, 0, "2 recordings wait to be sent, because git is not on this PC. Hamlet tries again every 15 minutes.")]

@@ -86,6 +86,9 @@ public sealed class ParkStation : IDisposable
     /// <summary>How many recordings this session has kept.</summary>
     public int Kept => _recorder.Folder is { } folder ? _sorter.KeptFrom(folder) : 0;
 
+    /// <summary>How many of the clock's untouched minutes have been kept since Hamlet opened (work instruction 610).</summary>
+    public int Minutes => _sorter.Minutes;
+
     /// <summary>Whether Windows is holding the PC awake for it.</summary>
     public bool HoldsAwake => _awake.Holding;
 

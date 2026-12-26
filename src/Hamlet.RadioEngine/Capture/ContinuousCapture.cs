@@ -32,7 +32,15 @@ public sealed record CapturePiece(
 
     /// <summary>Why it was closed early while the capture went on, or null where it ran its length (work instruction 607).</summary>
     public string? CutReason { get; init; }
+
+    /// <summary>Where samples are missing inside it (work instruction 610): the audio clock's index of the first sample after each hole, and how many.</summary>
+    public IReadOnlyList<CaptureHole> Holes { get; init; } = [];
 }
+
+/// <summary>A hole inside a piece (work instruction 610).</summary>
+/// <param name="Before">The audio clock's index of the first sample after it.</param>
+/// <param name="Samples">How many samples are missing.</param>
+public sealed record CaptureHole(long Before, long Samples);
 
 /// <summary>
 /// **A LONG RECORDING IN BACK-TO-BACK PIECES, NOT ONE SAMPLE LOST BETWEEN THEM** (work instruction 549, task 1).
@@ -65,6 +73,7 @@ public sealed class ContinuousCapture
     private List<string> _notes = new();
     private long _pieceFirst;
     private long _pieceMissing;
+    private List<CaptureHole> _holes = new();
     private DateTime _pieceStart;
     private long _expectedNext = -1;
     private string? _skipping;
@@ -149,6 +158,7 @@ public sealed class ContinuousCapture
                 if (_writer is not null && gap > 0)
                 {
                     _pieceMissing += gap;
+                    _holes.Add(new CaptureHole(firstSampleIndex, gap));
                     _notes.Add(string.Format(
                         CultureInfo.InvariantCulture,
                         "hole       {0} samples ({1:0} ms) {2} before sample {3}; nothing was written in their place",
@@ -303,9 +313,11 @@ public sealed class ContinuousCapture
             _notes)
         {
             CutReason = cut,
+            Holes = _holes,
         };
 
         _notes = new List<string>();
+        _holes = new List<CaptureHole>();
         _pieces.Add(piece);
         WriteSheet(piece);
         Closed?.Invoke(piece);

@@ -16,6 +16,8 @@ namespace Hamlet.RadioEngine.Capture;
 /// minute after it has been read, or nothing follows.</para>
 /// <para>**NOTHING IS LOST WITHOUT A TRACE.** <see cref="ParkSession"/> says what became of each piece and is written before the piece is deleted, so
 /// a crash at any moment leaves either the piece or its entry. One stretch an hour of what would be deleted is kept in <c>quiet</c>.</para>
+/// <para>**THE CLOCK'S MINUTES COME FIRST** (<see cref="ParkClock"/>, work instruction 610): what a piece holds of one is copied out before the piece may be
+/// deleted, whatever was read in it.</para>
 /// <para>**ONLY A PIECE IS EVER DELETED**, by its own name, in a session's folder directly under the parked folder.</para>
 /// </remarks>
 public sealed partial class ParkSorter : IDisposable
@@ -39,6 +41,7 @@ public sealed partial class ParkSorter : IDisposable
     private readonly List<Heard> _pending = [];
 
     private readonly Dictionary<string, int> _kept = new(StringComparer.OrdinalIgnoreCase);
+    private int _minutes;
 
     private Thread? _worker;
     private int _busy;
@@ -72,6 +75,9 @@ public sealed partial class ParkSorter : IDisposable
             return _kept.GetValueOrDefault(folder);
         }
     }
+
+    /// <summary>How many of the clock's untouched minutes have been kept since Hamlet opened (work instruction 610).</summary>
+    public int Minutes => Volatile.Read(ref _minutes);
 
     /// <summary>Told when a piece has been sorted, on the sorter's thread.</summary>
     public Action? Sorted { get; set; }
@@ -128,7 +134,7 @@ public sealed partial class ParkSorter : IDisposable
                 Enqueue(LeftBehind(folder, number), folder);
             }
 
-            if (left.Count > 0)
+            if (left.Count > 0 || ParkClock.HasParts(folder))
             {
                 Enqueue(null, folder);
             }
@@ -226,6 +232,7 @@ public sealed partial class ParkSorter : IDisposable
                 else
                 {
                     EndStretch();
+                    Join(next.Folder, DateTime.MaxValue);
                 }
             }
             catch (OperationCanceledException)
@@ -259,6 +266,7 @@ public sealed partial class ParkSorter : IDisposable
         {
             // What was read before it is decided without it; it is left as it is, and the record says why.
             EndStretch();
+            TakeMinutes(piece);
             Record(piece, KeptWhole(piece, error));
             return;
         }
@@ -381,6 +389,7 @@ public sealed partial class ParkSorter : IDisposable
 
         try
         {
+            var minutes = ParkClock.Take(piece);
             var stretches = ParkWindows.Keep(_letters.Where(l => l.Backed).Select(l => l.Letter.Seconds).ToList())
                 .Select(k => (From: Math.Max(k.From, heard.From), To: Math.Min(k.To, heard.To)))
                 .Where(k => k.To > k.From)
@@ -409,13 +418,42 @@ public sealed partial class ParkSorter : IDisposable
             var quiet = Quiet(heard, stretches);
             var length = heard.To - heard.From;
 
-            Record(piece, new ParkSorted(piece.Number, piece.StartUtc, piece.Radio.FrequencyHz, Round(length), Round(kept), Round(quiet), Round(length - kept - quiet), null, names));
+            Record(piece, new ParkSorted(piece.Number, piece.StartUtc, piece.Radio.FrequencyHz, Round(length), Round(kept), Round(quiet), Round(length - kept - quiet), null, names) { ClockSeconds = Round(minutes) });
             Delete(piece);
+            Join(piece.Folder, piece.StartUtc.AddSeconds(length + piece.Holes.Sum(h => h.Samples / (double)heard.Rate)));
         }
         catch (Exception error)
         {
             _goesOnFrom = null;
             Record(piece, KeptWhole(piece, error));
+        }
+    }
+
+    // From a piece that stays because it could not be read: its minutes may be readable all the same.
+    private static void TakeMinutes(ParkPiece piece)
+    {
+        try
+        {
+            ParkClock.Take(piece);
+        }
+        catch (Exception)
+        {
+            // Never-throw (§8): the piece is kept whole, so nothing of the minute is lost.
+        }
+    }
+
+    private void Join(string folder, DateTime decidedToUtc)
+    {
+        try
+        {
+            if (Directory.Exists(folder))
+            {
+                Interlocked.Add(ref _minutes, ParkClock.Join(folder, decidedToUtc));
+            }
+        }
+        catch (Exception)
+        {
+            // Never-throw (§8): a folder that will not be listed is tried again with the next piece, or when Hamlet next opens.
         }
     }
 

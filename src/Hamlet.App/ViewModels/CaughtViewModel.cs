@@ -208,6 +208,13 @@ public sealed partial class CaughtViewModel : ObservableObject
         var night = read.Night;
         var sorting = left == 0 ? string.Empty : left == 1 ? " One piece is still being sorted." : $" {left} pieces are still being sorted.";
 
+        var minutes = read.Minutes switch
+        {
+            0 => string.Empty,
+            1 => " The clock kept 1 untouched minute as well.",
+            var many => $" The clock kept {many} untouched minutes as well.",
+        };
+
         if (read.NightUtc is not { } began)
         {
             return left > 0 ? "Nothing has been sorted yet." + sorting : "Nothing has been recorded yet. Press Park & record on the CW tab to start.";
@@ -220,10 +227,10 @@ public sealed partial class CaughtViewModel : ObservableObject
 
         if (night.Pieces.All(p => p.Kept.Count == 0))
         {
-            return $"Hamlet listened for {ParkStation.Length(TimeSpan.FromSeconds(night.HeardSeconds))} on {places}, from {from}, and heard nothing it could call Morse.{whole}{sorting}";
+            return $"Hamlet listened for {ParkStation.Length(TimeSpan.FromSeconds(night.HeardSeconds))} on {places}, from {from}, and heard nothing it could call Morse.{minutes}{whole}{sorting}";
         }
 
         return $"From {from}, on {places}: heard {ParkStation.Length(TimeSpan.FromSeconds(night.HeardSeconds))}, "
-            + $"kept {ParkStation.Length(TimeSpan.FromSeconds(night.KeptSeconds))}, deleted {ParkStation.Length(TimeSpan.FromSeconds(night.DeletedSeconds))}.{whole}{sorting}";
+            + $"kept {ParkStation.Length(TimeSpan.FromSeconds(night.KeptSeconds))}, deleted {ParkStation.Length(TimeSpan.FromSeconds(night.DeletedSeconds))}.{minutes}{whole}{sorting}";
     }
 }

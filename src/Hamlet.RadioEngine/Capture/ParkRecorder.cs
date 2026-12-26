@@ -453,7 +453,7 @@ public sealed class ParkRecorder : IDisposable
 
     // The first sample of a piece was heard about a second before it is written.
     private ParkPiece Of(CapturePiece piece, long end)
-        => new(piece.Number, piece.FirstSampleIndex, end, piece.StartUtc - TimeSpan.FromSeconds(Held / (double)Rate), _pieceRadio) { Folder = Path.GetDirectoryName(piece.WavPath)! };
+        => new(piece.Number, piece.FirstSampleIndex, end, piece.StartUtc - TimeSpan.FromSeconds(Held / (double)Rate), _pieceRadio) { Folder = Path.GetDirectoryName(piece.WavPath)!, Holes = piece.Holes };
 
     private static void SaveBeside(ParkPiece piece)
     {
