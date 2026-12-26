@@ -308,6 +308,49 @@ public sealed class TheNightReachesTheLibraryTests : LibraryFolder
         Assert.DoesNotContain("kept-0002-100", Git("log", "--all", "--name-only", "--format=%B"), StringComparison.Ordinal);
     }
 
+    /// <summary>The hour is from this session's own last sending to this library: not its first, not another session's, and not one to another library.</summary>
+    [Fact]
+    public void TheHourIsFromItsOwnLastSending()
+    {
+        MakeRemote();
+
+        var began = Now;
+
+        void KeepIn(int piece)
+        {
+            Now = began.AddSeconds(300 * (piece - 1));
+            Keep(Night, $"kept-{piece:0000}-010", "CQ");
+            Keep(Night, "piece-09", "E");
+            ParkFiles.Save(Path.Combine(Parked, Night, ParkSession.FileName), new ParkSession(Enumerable.Range(1, piece)
+                .Select(n => new ParkSorted(n, began.AddSeconds(300 * (n - 1)), null, 300, 0, 0, 300, null, [$"kept-{n:0000}-010"])).ToList()));
+        }
+
+        using var library = Library();
+
+        int SentAt(double minutes)
+        {
+            Now = began.AddMinutes(minutes);
+            library.SendNow();
+            return Recordings().Count(r => r.Contains(Night, StringComparison.Ordinal));
+        }
+
+        KeepIn(1);
+        KeepIn(2);
+        Keep("2026-12-23-020000", "kept-0001-000", "TEST");
+        ParkFiles.Save(Path.Combine(Parked, ParkLibrary.LedgerName), new List<LibrarySent> { new($"{Night}/kept-0001-010", began.AddMinutes(30), 1, false, "another library") });
+
+        // Another session, all sorted, goes at once, and holds this one up by nothing.
+        Assert.Equal(0, SentAt(55));
+        Assert.Single(Recordings());
+        Assert.Equal(2, SentAt(61));
+        KeepIn(3);
+        Assert.Equal(2, SentAt(120));
+        Assert.Equal(3, SentAt(122));
+        KeepIn(4);
+        Assert.Equal(3, SentAt(181));
+        Assert.Equal(4, SentAt(183));
+    }
+
     /// <summary>A stretch that ran to the end of a piece is over once the next piece is decided without it.</summary>
     [Fact]
     public void AStretchToThePiecesEndGoesOnceTheNextIsDecided()

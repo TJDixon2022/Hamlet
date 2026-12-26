@@ -118,6 +118,38 @@ public sealed class OnePressOnAndOnePressOffTests : ParkFolder
         Assert.Equal("recording · 7.055 · 2 min · 0 kept", station.Line);
     }
 
+    /// <summary>
+    /// **EACH PIECE HAS ONE CW PITCH, AND THE RIGHT ONE** (work instruction 609): his setting until the radio has said its own, that one from then on, still that
+    /// where the radio stops saying it; and a turned one starts a new piece.
+    /// </summary>
+    [Fact]
+    public void ATurnedPitchStartsANewPiece()
+    {
+        using var station = Station();
+        var source = new Source();
+
+        ParkConditions At(double? pitchHz, double? filterHz = 500) => Cw with { Radio = Cw.Radio with { PitchHz = pitchHz, FilterHz = filterHz }, PitchSettingHz = 650 };
+
+        station.Listen(source);
+        station.TurnOn();
+        Run(station, source, 6, At(null));
+        Run(station, source, 6, At(700));
+        Run(station, source, 6, At(null, null));
+        Run(station, source, 6, At(450));
+        station.TurnOff("he turned it off");
+
+        var pieces = Directory.GetFiles(station.Folder!, "piece-*.json").Order(StringComparer.Ordinal).Select(f => ParkFiles.Load<ParkPiece>(f)!).ToList();
+
+        Assert.Equal([650.0, 700.0, 450.0], pieces.Select(p => p.Radio.PitchHz!.Value));
+        Assert.All(pieces, p => Assert.Equal(500.0, p.Radio.FilterHz));
+
+        var sheets = Directory.GetFiles(station.Folder!, "piece-*.txt").Order(StringComparer.Ordinal).Select(File.ReadAllText).ToList();
+
+        Assert.Contains("the radio's mode, filter or CW pitch changed", sheets[0], StringComparison.Ordinal);
+        Assert.Contains("pitch      650 Hz, the radio's CW pitch, or Hamlet's setting", sheets[0], StringComparison.Ordinal);
+        Assert.Contains("pitch      450 Hz", sheets[2], StringComparison.Ordinal);
+    }
+
     [Fact]
     public void TheTrainingRadioIsNotRecorded()
     {
