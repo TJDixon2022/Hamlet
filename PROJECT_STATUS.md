@@ -1,13 +1,13 @@
 PROTOCOL: 2
 PROJECT: Hamlet
 STATE: EXECUTING
-TASK: 3 of 5
+TASK: 4 of 5
 WORK_INSTRUCTION: 610 - Build the measure
 BALL: code
 NEXT_PASTE: none
 RULES_AT: HM-DEC-308 (2026-12-22)
-UPDATED: 2026-12-26T10:56:41-05:00
-NOTE: PRACTICE is being scored with the pitch move off and on (step 9 of 30 min)
+UPDATED: 2026-12-26T10:59:30-05:00
+NOTE: the measure and the exam's lock are pushed; PRACTICE is being scored (step 14 of 40 min)
 MACHINE: LABMACHINE
 
 ---
