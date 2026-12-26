@@ -162,6 +162,7 @@ public sealed class TheSoundIsMovedTests : IDisposable
     /// order, at the pitch it had when it was sent, across the 450 Hz where another reader used to take over.
     /// </summary>
     [Theory]
+    [InlineData(700, 300, 0)]
     [InlineData(600, 400, 0)]
     [InlineData(600, 400, 1)]
     [InlineData(400, 800, 0.5)]
