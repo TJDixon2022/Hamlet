@@ -1,13 +1,13 @@
 PROTOCOL: 2
 PROJECT: Hamlet
 STATE: EXECUTING
-TASK: 4 of 5
+TASK: 5 of 5
 WORK_INSTRUCTION: 610 - Build the measure
 BALL: code
 NEXT_PASTE: none
 RULES_AT: HM-DEC-308 (2026-12-22)
-UPDATED: 2026-12-26T10:59:30-05:00
-NOTE: the measure and the exam's lock are pushed; PRACTICE is being scored (step 14 of 40 min)
+UPDATED: 2026-12-26T11:06:06-05:00
+NOTE: the outside tools are running, unit 609's owed Stryker run with them (step 0 of 60 min)
 MACHINE: LABMACHINE
 
 ---
