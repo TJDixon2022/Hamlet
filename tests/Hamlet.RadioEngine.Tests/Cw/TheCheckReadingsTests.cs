@@ -33,7 +33,7 @@ public sealed class TheCheckReadingsTests(ITestOutputHelper output)
             .ToLookup(c => c.Recording);
         var found = new System.Collections.Concurrent.ConcurrentBag<string>();
 
-        Parallel.ForEach(want, new ParallelOptions { MaxDegreeOfParallelism = 6 }, recording =>
+        OwnThreads.ForEach(want, recording =>
         {
             var left = Read(recording.Key);
 
@@ -60,7 +60,7 @@ public sealed class TheCheckReadingsTests(ITestOutputHelper output)
             {
                 found.Add(string.Create(Inv, $"{recording.Key} {l.Seconds:0.00} s `{l.Text}`: not in the reference"));
             }
-        });
+        }, workers: 6);
 
         var letters = want.Sum(r => r.Count());
 

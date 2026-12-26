@@ -33,7 +33,7 @@ public sealed class TheFistBankGuardsTests(ITestOutputHelper output)
     {
         var rows = new ConcurrentBag<(CwFist Fist, int Right)>();
 
-        Parallel.ForEach(CwFistBank.All, new ParallelOptions { MaxDegreeOfParallelism = 8 }, fist => rows.Add((fist, TheCwSurveyTests.Fist(fist).Right ?? 0)));
+        OwnThreads.ForEach(CwFistBank.All, fist => rows.Add((fist, TheCwSurveyTests.Fist(fist).Right ?? 0)));
 
         foreach (var (ratio, shipped) in Shipped)
         {

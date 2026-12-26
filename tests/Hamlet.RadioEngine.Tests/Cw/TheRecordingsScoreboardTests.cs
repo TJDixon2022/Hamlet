@@ -417,9 +417,9 @@ public sealed class TheRecordingsScoreboardTests
         // Read in parallel, each worker on this thread's rule switches (work instruction 539): one board took 44 s on one thread.
         var rules = CwRules.Current;
         var reads = new System.Collections.Concurrent.ConcurrentDictionary<string, IReadOnlyList<Printed>>(StringComparer.Ordinal);
-        var limitsRead = limits ? Task.Run(() => { using var _ = CwRules.Use(rules); return (TheFirst(), NoiseRuns()); }) : null;
+        var limitsRead = limits ? OwnThreads.Run(() => { using var _ = CwRules.Use(rules); return (TheFirst(), NoiseRuns()); }) : null;
 
-        Parallel.ForEach(Stretches.Select(s => s.Recording).Distinct(), r =>
+        OwnThreads.ForEach(Stretches.Select(s => s.Recording).Distinct(), r =>
         {
             using var _ = CwRules.Use(rules);
             reads[r] = ReadLive(r).Letters;
@@ -479,7 +479,7 @@ public sealed class TheRecordingsScoreboardTests
         }
 
         var counted = scored.Where(s => s.Stretch.Confidence >= Confidence.Medium).ToList();
-        var (first, noise) = limitsRead is null ? (FirstRecording, new List<(string What, string Reads)>()) : limitsRead.Result;
+        var (first, noise) = limitsRead is null ? (FirstRecording, new List<(string What, string Reads)>()) : limitsRead.Value;
 
         return new Board(scored, unassigned, counted.Sum(s => s.Right), counted.Sum(s => s.ReferenceLetters), first, noise)
         {
@@ -625,7 +625,7 @@ public sealed class TheRecordingsScoreboardTests
         // Each run on the caller's rule switches, in parallel, kept in order (work instruction 539).
         var reads = new string[jobs.Count];
 
-        Parallel.For(0, jobs.Count, i =>
+        OwnThreads.ForEach(Enumerable.Range(0, jobs.Count), i =>
         {
             using var _ = CwRules.Use(rules);
             reads[i] = ReadLive(jobs[i].Audio(), 8000).Text;

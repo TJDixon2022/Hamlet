@@ -92,7 +92,7 @@ public sealed class TheW1awTableTests(ITestOutputHelper output)
         var rules = CwRules.Current;
         var reads = new System.Collections.Concurrent.ConcurrentDictionary<string, (IReadOnlyList<Printed> Letters, List<Mark> Keying)>(StringComparer.Ordinal);
 
-        Parallel.ForEach(pieces, piece =>
+        OwnThreads.ForEach(pieces, piece =>
         {
             using var _ = CwRules.Use(rules);
             var audio = WavAudio.Read(TheOwnersRecordingReadsTests.Wav(piece));

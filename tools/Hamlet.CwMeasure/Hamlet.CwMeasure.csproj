@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <IsPackable>false</IsPackable>
+    <AssemblyName>cw-measure</AssemblyName>
+    <RootNamespace>Hamlet.CwMeasure</RootNamespace>
+  </PropertyGroup>
+
+  <!-- The boards' references, their scorer's use and the made hands live with the boards, in the test project, and so does the measure that uses them
+       (work instruction 610). This is only its command. -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\tests\Hamlet.RadioEngine.Tests\Hamlet.RadioEngine.Tests.csproj" />
+  </ItemGroup>
+
+</Project>

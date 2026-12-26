@@ -478,7 +478,7 @@ public sealed class TheStraightKeyReadsTests(ITestOutputHelper output)
         var hands = Ratios.SelectMany(ratio => Seeds.Select(seed => (ratio, seed))).ToList();
         var rows = new Row[hands.Count];
 
-        Parallel.For(0, hands.Count, i => rows[i] = Read(hands[i].ratio, hands[i].seed));
+        OwnThreads.ForEach(Enumerable.Range(0, hands.Count), i => rows[i] = Read(hands[i].ratio, hands[i].seed));
 
         foreach (var r in rows)
         {
@@ -508,7 +508,7 @@ public sealed class TheStraightKeyReadsTests(ITestOutputHelper output)
         var hands = Ratios.SelectMany(ratio => Seeds.Select(seed => (ratio, seed))).ToList();
         var rows = new Row[hands.Count];
 
-        Parallel.For(0, hands.Count, i =>
+        OwnThreads.ForEach(Enumerable.Range(0, hands.Count), i =>
         {
             using var _ = CwRules.Use(state);
 

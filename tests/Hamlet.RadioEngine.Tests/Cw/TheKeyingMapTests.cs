@@ -118,7 +118,7 @@ public sealed class TheKeyingMapTests
         var levels = new double[pitches.Count][];
 
         // Three at a time: each holds the whole recording twice over, a quarter of a gigabyte for five minutes (work instruction 605).
-        Parallel.For(0, pitches.Count, new ParallelOptions { MaxDegreeOfParallelism = 3 }, k =>
+        OwnThreads.ForEach(Enumerable.Range(0, pitches.Count), k =>
         {
             var i0 = new double[x.Length];
             var q0 = new double[x.Length];
@@ -149,7 +149,7 @@ public sealed class TheKeyingMapTests
             }
 
             levels[k] = db;
-        });
+        }, workers: 3);
 
         // The band at each instant: the median level of the pitches read, which the radio's AGC moves with everything else.
         var band = new double[count];

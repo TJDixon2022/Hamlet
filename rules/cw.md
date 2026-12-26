@@ -19,6 +19,12 @@ Each rule carries its ruling. The ruling whole, with its reasons and what was re
 - A callsign is claimed only in its place in a contact and only where every character is solid. Where it came from stays with it. (HM-DEC-073)
 - Decoding stops while the radio transmits, by the radio's own state (`1C 00`), and starts half a second after. Not knowing is not transmitting. Sent text never enters the received stream. (HM-DEC-147)
 
+## How well it reads
+
+- The measure is `dotnet run -c Release --project tools/Hamlet.CwMeasure -- practice`. A sender's percentage is right less invented, out of the letters sent; dimmed letters count as printed. A doubtful letter in a key stays in the count and gives a range. No figure joins two kinds of sender. (work instruction 610)
+- The boards' "right" has already lost a letter for each one invented, so it is the measure's right less its invented. Their score takes the wrong and the invented off a second time. (work instruction 610)
+- PRACTICE is everything worked with so far, `tests\fixtures\cw\PRACTICE.md`. EXAM is in a folder outside every repository; the tree holds its fingerprints and its openings, `tests\fixtures\cw\EXAM.md`. Never tune on EXAM, and never make its key with a reader Hamlet has. (work instruction 610)
+
 ## The chain and the screen
 
 - `CwChain` is the one wiring for the app, the scan's ear, the scoreboard and the bench. (HM-DEC-246)
@@ -41,6 +47,8 @@ Each rule carries its ruling. The ruling whole, with its reasons and what was re
 - The kept Morse of `Park & record`, and nothing else, goes to a private repository of the operator's own once he has pasted its address in `Caught`. Hamlet asks the address without a login before every sending and refuses one anybody can open. It stores no token, and changes or deletes nothing already there. (HM-DEC-314)
 - What goes with a recording is a draft, and says so. Agreement between the readings is never called accuracy: they are one network, and can be wrong together. (HM-DEC-314)
 - In the library's `index.csv` one operator is never in both `train` and `test`. A stretch with no callsign is `unknown` and used for neither. What a person writes there stays. (HM-DEC-314)
+- While `Park & record` records, the minute from each :00 and :30 UTC is kept as it was heard and sent to the library, chosen by the clock alone. Nothing Hamlet read goes with it, it is never counted as caught Morse, and the program never deletes one. (HM-DEC-315)
+- `Park & record` needs no press: Hamlet opens at sign-in, waits for the radio, and records when it answers. Stop holds until the radio is next turned on. Waiting writes nothing to the radio. Everywhere else Hamlet still tries a port once. (HM-DEC-316)
 - A splinter, a sender held under a shape of 0.1, does not count toward the four senders that start a capture. (HM-DEC-278)
 - The scan watches a span, lists what stands, visits each by ear in frequency order, then moves on. (HM-DEC-247)
 - The scan measures again after each move until the tone sits at the pitch, and a tone that hardly ever keys up is a carrier, left and remembered. (HM-DEC-248)

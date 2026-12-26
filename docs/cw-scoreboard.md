@@ -632,6 +632,15 @@ Work instruction 592, HM-DEC-296. Two real hands on `cw-2026-10-19-141708`, scor
 
 Work instruction 592, HM-DEC-296. Forty-eight hands from six recipes (`CwWildBank`), 588 letters a recipe. **The figures are the baseline and nothing guards them.** Every later unit that touches the reader appends a row.
 
+**Read the last six columns with care** (work instruction 610). They do not hold the same figure in every row, and no old figure was changed. Each row was added up:
+
+| rows | what the columns from `mobile` to `machine` hold |
+|---|---|
+| 592 to 596, all of them; 597 and 598 *as shipped* | letters right: they add up to **total** |
+| 597 and 598 *on, not shipped*; 599; 600; 604 | right less errors: they add up to **score** |
+
+So a column cannot be read from top to bottom across those two. For `bug`, 459 in 592's row is letters right, and 357 in 604's is letters right less errors.
+
 | unit | date | total | wrong | invented | score | spaces | `mobile` | `bug` | `farnsworth` | `tight` | `steady` | `machine` |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 592 baseline | 2026-11-03 | 3133 of 3528 | 274 | 0 | 2859 | 923 of 1104, 400 added | 522 | 459 | 567 | 489 | 524 | 572 |
