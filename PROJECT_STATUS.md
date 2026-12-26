@@ -6,8 +6,8 @@ WORK_INSTRUCTION: 609 - Hear the whole filter
 BALL: code
 NEXT_PASTE: none
 RULES_AT: HM-DEC-308 (2026-12-22)
-UPDATED: 2026-12-25T21:36:19-05:00
-NOTE: app line run; engine line next (step 0 of 25 min)
+UPDATED: 2026-12-25T21:45:26-05:00
+NOTE: engine line running (step 9 of 25 min)
 MACHINE: LABMACHINE
 
 ---
