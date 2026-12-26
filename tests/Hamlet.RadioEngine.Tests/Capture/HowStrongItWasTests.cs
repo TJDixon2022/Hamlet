@@ -36,7 +36,7 @@ public sealed class HowStrongItWasTests(ITestOutputHelper output) : ParkPieces
     [InlineData(30)]
     public void AKnownStrengthIsMeasured(double decibels)
     {
-        var found = ParkStrength.Of(Made(decibels), Letters(), 500);
+        var found = ParkStrength.Of(Made(decibels), Letters(), 500, 600);
 
         output.WriteLine($"made at {decibels}, measured at {found:0.0}");
         Assert.InRange(found!.Value, decibels - 1.5, decibels + 1.5);
@@ -49,7 +49,7 @@ public sealed class HowStrongItWasTests(ITestOutputHelper output) : ParkPieces
     [InlineData(750)]
     public void AStationBesideItIsNotTheNoise(double besideHz)
     {
-        var found = ParkStrength.Of(Made(25, besideHz: besideHz), Letters(), 500);
+        var found = ParkStrength.Of(Made(25, besideHz: besideHz), Letters(), 500, 600);
 
         output.WriteLine($"made at 25 beside {besideHz} Hz, measured at {found:0.0}");
         Assert.InRange(found!.Value, 23, 27);
@@ -71,7 +71,7 @@ public sealed class HowStrongItWasTests(ITestOutputHelper output) : ParkPieces
         Directory.CreateDirectory(Captures);
         WavAudio.Write(path, new MonoAudio(Rate, sound));
 
-        var found = ParkStrength.Of(path, Letters(), 250);
+        var found = ParkStrength.Of(path, Letters(), 250, 600);
 
         output.WriteLine($"made at 20 through 250 Hz, measured at {found:0.0}");
         Assert.InRange(found!.Value, 18, 22);
@@ -83,13 +83,44 @@ public sealed class HowStrongItWasTests(ITestOutputHelper output) : ParkPieces
     {
         var path = Made(20);
 
-        Assert.Null(ParkStrength.Of(path, Letters(backed: false), 500));
-        Assert.Null(ParkStrength.Of(path, [], 500));
-        Assert.Null(ParkStrength.Of(path, Letters(), 199));
-        Assert.NotNull(ParkStrength.Of(path, Letters(), 200));
-        Assert.NotNull(ParkStrength.Of(path, Letters(), null));
-        Assert.Null(ParkStrength.Of(Made(20, noise: 0), Letters(), 500));
-        Assert.Null(ParkStrength.Of(path + "x", Letters(), 500));
+        Assert.Null(ParkStrength.Of(path, Letters(backed: false), 500, 600));
+        Assert.Null(ParkStrength.Of(path, [], 500, 600));
+        Assert.Null(ParkStrength.Of(path, Letters(), 199, 600));
+        Assert.NotNull(ParkStrength.Of(path, Letters(), 200, 600));
+        Assert.NotNull(ParkStrength.Of(path, Letters(), null, 600));
+        Assert.Null(ParkStrength.Of(Made(20, noise: 0), Letters(), 500, 600));
+        Assert.Null(ParkStrength.Of(path + "x", Letters(), 500, 600));
+    }
+
+    /// <summary>
+    /// **NEAR THE FILTER'S EDGE IT IS NO STRONGER** (work instruction 609): 500 Hz at a CW pitch of 600 lets through 350 to 850, and past that there is nothing to
+    /// hear. A station at 400 or at 800, made 15 dB strong, is measured at that.
+    /// </summary>
+    /// <param name="toneHz">Where the station is.</param>
+    [Theory]
+    [InlineData(400)]
+    [InlineData(600)]
+    [InlineData(800)]
+    public void NearTheFiltersEdgeItIsNoStronger(double toneHz)
+    {
+        const double noise = 0.02;
+        var random = new Random(609);
+        var hiss = Enumerable.Range(0, 250).Select(_ => (Turn: 2 * Math.PI * (350 + (500 * random.NextDouble())) / Rate, From: 2 * Math.PI * random.NextDouble())).ToArray();
+        var each = Math.Sqrt(2 * noise * noise * 500 / (Rate / 2.0) / hiss.Length);
+        var tone = Math.Sqrt(2 * noise * noise * 75 / (Rate / 2.0) * Math.Pow(10, 1.5));
+        var sound = Enumerable.Range(0, 60 * Rate).AsParallel().AsOrdered().Select(i => (float)((each * hiss.Sum(h => Math.Sin((h.Turn * i) + h.From)))
+            + (i % (Rate / 2) < Rate / 10 && i > 20 * Rate && i < 40 * Rate ? tone * Math.Sin(2 * Math.PI * toneHz * i / Rate) : 0))).ToArray();
+        var path = Path.Combine(Captures, $"edge-{toneHz}.wav");
+        var letters = Letters().Select(l => l with { Hz = toneHz }).ToList();
+
+        Directory.CreateDirectory(Captures);
+        WavAudio.Write(path, new MonoAudio(Rate, sound));
+
+        var found = ParkStrength.Of(path, letters, 500, 600);
+
+        output.WriteLine($"made at 15 at {toneHz} Hz, measured at {found:0.0}");
+        Assert.InRange(found!.Value, 12.5, 17.5);
+        Assert.Equal(found, ParkStrength.Of(path, letters, 500, null));
     }
 
     /// <summary>The sorter measures it and keeps it beside the letters.</summary>
