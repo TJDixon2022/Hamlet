@@ -113,6 +113,11 @@ public sealed class Ic7300Rig : IRig, IDisposable
     /// </remarks>
     public event Action<byte[]>? ScopeData;
 
+    /// <summary>
+    /// Whether the last connect found a port that would not open, which another program holding it does, rather than a radio that did not answer (work instruction 610).
+    /// </summary>
+    public bool PortRefused { get; private set; }
+
     /// <inheritdoc/>
     public async Task<bool> ConnectAsync(CancellationToken cancellationToken = default)
     {
@@ -123,11 +128,13 @@ public sealed class Ic7300Rig : IRig, IDisposable
 
         try
         {
+            PortRefused = false;
             _port.Open();
         }
         catch (Exception)
         {
             // Unreachable rig is a condition, not an exception (IRig contract).
+            PortRefused = true;
             return false;
         }
 

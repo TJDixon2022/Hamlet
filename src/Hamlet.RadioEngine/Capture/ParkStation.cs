@@ -24,6 +24,18 @@ public sealed class ParkStation : IDisposable
     /// <summary>What it waits for on the training radio, whose sound was never on the air.</summary>
     public const string TrainingWords = "the training radio is not on the air";
 
+    /// <summary>What it waits for while the radio does not answer (work instruction 610).</summary>
+    public const string RadioOffWords = "the radio is off or not answering, trying again every ten seconds";
+
+    /// <summary>What it waits for while another program holds the radio's port.</summary>
+    public const string PortBusyWords = "another program has the radio's port, trying again every ten seconds";
+
+    /// <summary>What it waits for after he disconnected the radio himself.</summary>
+    public const string DisconnectedWords = "you disconnected the radio, press Connect to go on";
+
+    // A session begins anew at five past noon: the clock's minutes begin on the hour and half hour, and none is cut in two by it.
+    private static readonly TimeSpan NewDayAt = new(12, 5, 0);
+
     /// <summary>How long without sound before it is said to be gone.</summary>
     public static readonly TimeSpan SilentAfter = TimeSpan.FromSeconds(3);
 
@@ -40,6 +52,8 @@ public sealed class ParkStation : IDisposable
     private IAudioSource? _source;
     private bool _wanted;
     private bool _training;
+    private string? _noRadio;
+    private DateTime _began;
     private string? _stopped;
     private DateTime _tried;
     private long _heardAt;
@@ -120,9 +134,9 @@ public sealed class ParkStation : IDisposable
         }
     }
 
-    private string? Waits => _training ? TrainingWords
+    private string? Waits => _noRadio ?? (_training ? TrainingWords
         : Silent ? ParkRecorder.NoSoundWords + ", trying again every minute"
-        : _recorder.Waiting;
+        : _recorder.Waiting);
 
     private bool Silent => _clock().Ticks - Interlocked.Read(ref _heardAt) > SilentAfter.Ticks;
 
@@ -180,6 +194,8 @@ public sealed class ParkStation : IDisposable
         }
 
         _wanted = true;
+        _noRadio = null;
+        _began = _clock();
         _said = null;
         _tried = _clock();
         Interlocked.Exchange(ref _heardAt, _clock().Ticks);
@@ -231,6 +247,8 @@ public sealed class ParkStation : IDisposable
         }
 
         _hz = now.Radio.FrequencyHz ?? _hz;
+        _noRadio = now.NoRadio;
+        BeginTheDay();
         _recorder.Tick(now);
 
         if (!_recorder.On)
@@ -245,7 +263,7 @@ public sealed class ParkStation : IDisposable
 
         Say(Waits is { } waits ? $"waits: {waits}" : $"recording at {(_hz is { } hz ? Megahertz(hz) : "a frequency the radio has not said")}");
 
-        if (_training || !Silent || _clock() - _tried < TryEvery)
+        if (_noRadio is not null || _training || !Silent || _clock() - _tried < TryEvery)
         {
             return false;
         }
@@ -294,11 +312,31 @@ public sealed class ParkStation : IDisposable
         ParkDisk.LowWords => "disk_low",
         ParkDisk.UnreadWords => "disk_unread",
         ParkRecorder.NoModeWords => "mode_not_read",
+        RadioOffWords => "radio_not_answering",
+        PortBusyWords => "port_busy",
+        DisconnectedWords => "disconnected_by_hand",
         _ when words.StartsWith(ParkRecorder.NoSoundWords, StringComparison.Ordinal) => "no_sound",
         _ => "not_in_cw",
     };
 
     private void OnSamples(in AudioChunk chunk) => Interlocked.Exchange(ref _heardAt, _clock().Ticks);
+
+    // **A SESSION IS A DAY AT MOST** (work instruction 610): left on for weeks it would be one night in the list and in the library, with one count.
+    private void BeginTheDay()
+    {
+        var now = _clock();
+        var noon = now.ToLocalTime().Date + NewDayAt;
+
+        if (_began.ToLocalTime() >= noon || now.ToLocalTime() < noon)
+        {
+            return;
+        }
+
+        _began = now;
+        _said = null;
+        _recorder.Stop("a new day began");
+        _recorder.Start();
+    }
 
     // **ONE HAMLET AT A TIME HAS THE FOLDER**: a second would sort, and delete, pieces the first is still writing.
     private bool Take()

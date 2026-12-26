@@ -10,7 +10,8 @@ namespace Hamlet.RadioEngine.Capture;
 /// <param name="Radio">Where the radio is.</param>
 /// <param name="Sheet">The app's own lines for a piece's sheet, as it last composed them.</param>
 /// <param name="PitchSettingHz">The CW pitch in Hamlet's settings, taken until the radio has said its own; null where there is none.</param>
-public sealed record ParkConditions(bool? InCw, bool Sending, ParkRadio Radio, string Sheet = "", double? PitchSettingHz = null);
+/// <param name="NoRadio">Why there is no radio to record from while Hamlet looks for it, in the line's words, or null (work instruction 610).</param>
+public sealed record ParkConditions(bool? InCw, bool Sending, ParkRadio Radio, string Sheet = "", double? PitchSettingHz = null, string? NoRadio = null);
 
 /// <summary>
 /// **RECORD EVERYTHING, SORT AFTERWARDS** (work instruction 607, HM-DEC-313). Tim, 2026-12-23: *"I wanted a mode where I'd sit on a site that is
@@ -225,9 +226,9 @@ public sealed class ParkRecorder : IDisposable
 
         lock (_gate)
         {
-            var before = _now;
+            // Not knowing is not having left: a radio that stops answering is where it last said it was. One that was switched off may come back anywhere.
+            var before = now.NoRadio is null ? _now : _now with { InCw = null, Radio = ParkRadio.Unknown };
 
-            // Not knowing is not having left: a radio that stops answering is where it last said it was.
             _now = now with
             {
                 InCw = now.InCw ?? before.InCw,
@@ -255,7 +256,7 @@ public sealed class ParkRecorder : IDisposable
             if (_writes && !writes)
             {
                 FlushLocked();
-                capture.Cut("the radio left CW");
+                capture.Cut(now.NoRadio is null ? "the radio left CW" : "the radio stopped answering");
             }
 
             _writes = writes;

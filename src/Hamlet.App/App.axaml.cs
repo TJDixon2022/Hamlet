@@ -5,10 +5,12 @@ using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using Hamlet.App.Settings;
+using Hamlet.App.Startup;
 using Hamlet.App.Telemetry;
 using Hamlet.App.ViewModels;
 using Hamlet.App.Views;
 using Hamlet.RadioEngine.Telemetry;
+using Hamlet.RadioEngine.Transport;
 
 namespace Hamlet.App;
 
@@ -61,7 +63,16 @@ public partial class App : Application
 
             var window = new MainWindow
             {
-                DataContext = new MainWindowViewModel(_settings, _telemetry),
+                DataContext = new MainWindowViewModel(_settings, _telemetry)
+                {
+                    // Here and nowhere else (work instruction 610): no test or tool looks for a port or adds anything at sign-in.
+                    Unattended = new UnattendedParts(
+                        SystemSerialPort.GetPortNames,
+                        MainWindowViewModel.CreateRig,
+                        new SignInEntry(new WindowsSignInList(), Environment.ProcessPath),
+                        () => DateTime.UtcNow,
+                        desktop.Args?.Contains(SignInEntry.Argument) == true),
+                },
             };
 
             RestoreWindowState(window);

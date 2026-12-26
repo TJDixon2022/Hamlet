@@ -91,6 +91,7 @@ public sealed partial class MainWindowViewModel
     {
         if (ParkIsOn)
         {
+            HoldRecording();
             TurnParkOff();
             return;
         }
@@ -107,6 +108,11 @@ public sealed partial class MainWindowViewModel
             await ConnectToAsync(SelectedPort);
         }
 
+        if (!IsConnected && WaitsInstead())
+        {
+            return;
+        }
+
         if (!IsConnected)
         {
             RefuseInTheLine("recording not started · no radio answered");
@@ -121,6 +127,7 @@ public sealed partial class MainWindowViewModel
         // Turned on with the training radio, it takes the first real sound card he connects.
         _settings.ParkedDevice = _audioInput is { IsSimulated: false } card ? card.DeviceName : string.Empty;
         TurnParkOn();
+        UsedPark();
     }
 
     /// <summary>Hamlet has opened: sort what the last one left, and go on recording if it was recording when it closed.</summary>
@@ -139,6 +146,7 @@ public sealed partial class MainWindowViewModel
         }
 
         _parkTimer.Start();
+        OpenUnattended();
     }
 
     private bool TurnParkOn()
@@ -219,6 +227,7 @@ public sealed partial class MainWindowViewModel
             // A limit ended it, and the line says which. It is not on again by itself after a restart.
             park.Listen(null);
             KeepPark(false);
+            TryRecordingLater();
         }
 
         if (park.State != _parkSaid)
@@ -325,13 +334,17 @@ public sealed partial class MainWindowViewModel
                 state.FilterBandwidthHz,
                 state[RigField.CwPitch] is { IsKnown: true, Number: > 0 and { } pitch } ? pitch : null),
             Volatile.Read(ref _autoSheetExtra),
-            _settings.CwPitchHz);
+            _settings.CwPitchHz,
+            NoRadioWords);
     }
 
     // **THE SAME CARD OR NONE**: with the radio's gone Windows offers a microphone, and a room is not to be recorded.
     private void OpenTheSoundCardAgain()
     {
-        if (_rig is not { } rig || !SoundCards().Any(c => c.Name == _settings.ParkedDevice))
+        // Where none was ever taken and none opened, there is no card to be true to yet.
+        var first = _settings.ParkedDevice.Length == 0 && _audioInput is null;
+
+        if (_rig is not { } rig || (!first && !SoundCards().Any(c => c.Name == _settings.ParkedDevice)))
         {
             return;
         }
@@ -371,6 +384,7 @@ public sealed partial class MainWindowViewModel
     private void ClosePark()
     {
         _parkTimer.Stop();
+        CloseUnattended();
         _park?.Dispose();
         _park = null;
     }

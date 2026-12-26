@@ -150,6 +150,70 @@ public sealed class OnePressOnAndOnePressOffTests : ParkFolder
         Assert.Contains("pitch      450 Hz", sheets[2], StringComparison.Ordinal);
     }
 
+    /// <summary>
+    /// A radio that went off is what the line waits for, before the sound that went with it, and no sound card is opened again for it (work instruction 610). Back
+    /// again it is not taken to be in CW until it has said so, and the session is the same.
+    /// </summary>
+    [Fact]
+    public void ARadioThatWentOffIsWaitedFor()
+    {
+        using var station = Station();
+        var source = new Source();
+
+        station.Listen(source);
+        station.TurnOn();
+        Run(station, source, 10, Cw);
+
+        var folder = station.Folder;
+
+        Assert.False(Run(station, null, 180, new ParkConditions(null, false, ParkRadio.Unknown, NoRadio: ParkStation.RadioOffWords)));
+        Assert.StartsWith("recording waits · the radio is off or not answering, trying again every ten seconds · ", station.Line, StringComparison.Ordinal);
+        Assert.Equal(new ParkState("waiting", "radio_not_answering"), station.State);
+        Run(station, source, 10, new ParkConditions(null, false, ParkRadio.Unknown));
+        Assert.Equal(new ParkState("waiting", "mode_not_read"), station.State);
+        Assert.InRange(station.Recorded.TotalSeconds, 9, 10);
+        Run(station, source, 10, Cw);
+        Assert.Equal(folder, station.Folder);
+        Assert.InRange(station.Recorded.TotalSeconds, 18.5, 20);
+
+        Assert.Equal("port_busy", ParkStation.TokenOf(ParkStation.PortBusyWords));
+        Assert.Equal("disconnected_by_hand", ParkStation.TokenOf(ParkStation.DisconnectedWords));
+    }
+
+    /// <summary>Left on for days, each day from five past noon is a session of its own, with nothing of the sound lost between two (work instruction 610).</summary>
+    [Fact]
+    public void ADayIsASessionOfItsOwn()
+    {
+        Now = new DateTime(2026, 12, 26, 12, 4, 50, DateTimeKind.Local).ToUniversalTime();
+
+        using var station = Station();
+        var source = new Source();
+
+        station.Listen(source);
+        station.TurnOn();
+
+        var first = station.Folder;
+
+        Run(station, source, 9, Cw);
+        Assert.Equal(first, station.Folder);
+        Run(station, source, 21, Cw);
+        Assert.NotEqual(first, station.Folder);
+        Assert.True(station.On);
+        Assert.Equal(2, Directory.GetDirectories(Parked).Length);
+        station.TurnOff("he turned it off");
+        Assert.InRange(Directory.GetFiles(Parked, "piece-*.wav", SearchOption.AllDirectories).Sum(f => WavAudio.Read(f).Samples.Length) / 8000.0, 29.5, 30.1);
+
+        // And turned on after noon it goes on to the next day's.
+        station.TurnOn();
+        var second = station.Folder;
+        Now = Now.AddHours(20);
+        Run(station, source, 5, Cw);
+        Assert.Equal(second, station.Folder);
+        Now = Now.AddHours(4);
+        Run(station, source, 5, Cw);
+        Assert.NotEqual(second, station.Folder);
+    }
+
     [Fact]
     public void TheTrainingRadioIsNotRecorded()
     {

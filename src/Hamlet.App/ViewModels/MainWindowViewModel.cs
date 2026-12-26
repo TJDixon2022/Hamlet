@@ -9364,6 +9364,8 @@ public partial class MainWindowViewModel : ObservableObject
         LoadWeakStations();
         _parkTimer = UiTimers.Track(new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) }, nameof(MainWindowViewModel) + "." + nameof(_parkTimer));
         _parkTimer.Tick += (_, _) => TickPark();
+        _radioTimer = UiTimers.Track(new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) }, nameof(MainWindowViewModel) + "." + nameof(_radioTimer));
+        _radioTimer.Tick += (_, _) => _ = LookForTheRadioAsync();
         _telemetry = telemetry;
 
         // The terminal names BT and AR by the operator's setting, read as each
@@ -10798,7 +10800,7 @@ public partial class MainWindowViewModel : ObservableObject
         AppEvents.SettingsOpened(_telemetry);
         var window = new Views.SettingsWindow
         {
-            DataContext = new SettingsViewModel(_settings, _telemetry),
+            DataContext = new SettingsViewModel(_settings, _telemetry) { RecordsUnattendedSwitched = UnattendedSwitched },
         };
         await window.ShowDialog(desktop.MainWindow);
 
@@ -11574,6 +11576,11 @@ public partial class MainWindowViewModel : ObservableObject
                 MorseCode.CqCall(_settings.Operator.Callsign),
                 wordsPerMinute: 12,
                 toneHz: _settings.CwPitchHz);
+        }
+
+        if (Unattended?.Sound is { } made)
+        {
+            return made();
         }
 
         var devices = new WasapiAudioDevices().List();
@@ -12955,8 +12962,15 @@ public partial class MainWindowViewModel : ObservableObject
     {
         if (IsConnected)
         {
+            // Let go by hand, it stays let go: another program may be meant to have the port.
+            _radioLetGo = OnTheRadio;
             await TearDownRigAsync();
             StatusText = "Disconnected";
+            return;
+        }
+
+        if (await RadioFoundMeanwhileAsync())
+        {
             return;
         }
 
@@ -13002,6 +13016,15 @@ public partial class MainWindowViewModel : ObservableObject
             return false;
         }
 
+        await AttachAsync(rig, rigPort, port, remember);
+
+        return true;
+    }
+
+    // A radio that has answered becomes the one Hamlet is on. Found by waiting, nothing is written to it (work instruction 610).
+    private async Task AttachAsync(IRig rig, ISerialPort? rigPort, string port, bool remember, bool byWaiting = false)
+    {
+        var rigType = port == TrainingRadio ? "simulated" : "IC-7300";
         var keep = _settings.LastPort;
         SelectedPort = port;
 
@@ -13014,12 +13037,19 @@ public partial class MainWindowViewModel : ObservableObject
         }
 
         _rig = rig;
+        RememberTheRadio(port);
 
         // **THE PORT IS KEPT BESIDE THE RADIO, AND THE SEND PATH IS BUILT FROM
         // IT** (work instruction 260 task 3). Both happen here, past the early
         // return above, so a connect that failed leaves both unset.
         _rigPort = rigPort;
         BuildTheArmedSend(rigPort);
+
+        if (byWaiting)
+        {
+            // Before the dial is read, which is what asks the tab for its mode.
+            LeaveTheRadioAsItIs();
+        }
 
         AppEvents.ConnectOk(_telemetry, SelectedPort, rigType);
         RecordTheCwStop(rig, _telemetry);
@@ -13066,6 +13096,11 @@ public partial class MainWindowViewModel : ObservableObject
             ? "On the training radio, with synthesised signals and nothing on the air"
             : $"Connected to the IC-7300 on {port}";
 
+        if (byWaiting)
+        {
+            return;
+        }
+
         // **THE TAB THAT WAS LAST SELECTED SETS THE MODE** (work instruction 503, R111). A new
         // connection is a fresh start: the tab writes its mode and its receive settings once, now,
         // rather than waiting for the dial to be looked at. After the line saying the radio is
@@ -13075,8 +13110,6 @@ public partial class MainWindowViewModel : ObservableObject
         _modeFollow = _modeFollow.Rearmed();
         ModeFollowSuspended = false;
         await FollowTheTabAsync();
-
-        return true;
     }
 
     /// <summary>
@@ -13094,7 +13127,7 @@ public partial class MainWindowViewModel : ObservableObject
     /// single most common cause and saying "COM3 isn't on this computer any
     /// more" saves somebody twenty minutes of checking a cable that was fine.
     /// </para>
-    /// <para>Once, and never in a loop. If the radio arrives later the operator
+    /// <para>Once, and never in a loop, except where Hamlet records with nobody there (HM-DEC-316). If the radio arrives later the operator
     /// can click Connect, and a background loop reopening a COM port is exactly
     /// the kind of thing that upsets other software sharing it.</para>
     /// </remarks>
@@ -13106,7 +13139,11 @@ public partial class MainWindowViewModel : ObservableObject
         // radio being unplugged.
         try
         {
-            await ReconnectCoreAsync().ConfigureAwait(true);
+            // Where Hamlet waits for the radio by itself, it does not try once and settle for the training radio (work instruction 610).
+            if (!DecideUnattended())
+            {
+                await ReconnectCoreAsync().ConfigureAwait(true);
+            }
         }
         catch (Exception)
         {

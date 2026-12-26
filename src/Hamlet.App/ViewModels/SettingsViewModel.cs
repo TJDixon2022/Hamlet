@@ -100,6 +100,13 @@ public partial class SettingsViewModel : ObservableObject
     [ObservableProperty]
     private bool _showPunctuationNames;
 
+    /// <summary>Open at sign-in and record whenever the radio is on (work instruction 610).</summary>
+    [ObservableProperty]
+    private bool _recordsUnattended;
+
+    /// <summary>Told when that is switched, so it holds at once.</summary>
+    internal Action? RecordsUnattendedSwitched { get; init; }
+
     /// <summary>Reconnect to the last radio when the app opens.</summary>
     [ObservableProperty]
     private bool _reconnectOnStartup;
@@ -200,6 +207,7 @@ public partial class SettingsViewModel : ObservableObject
         _copySpeedWpm = settings.CopySpeedWpm;
         _showPunctuationNames = settings.CwProsignNaming == CwProsignNaming.Punctuation;
         _reconnectOnStartup = settings.ReconnectOnStartup;
+        _recordsUnattended = settings.RecordsUnattended == true;
         _modeFollowsTheMap = settings.ModeFollowsTheMap;
 
         _callsign = settings.Operator.Callsign;
@@ -552,6 +560,13 @@ public partial class SettingsViewModel : ObservableObject
     {
         _settings.ModeFollowsTheMap = value;
         SettingsStore.Save(_settings);
+    }
+
+    partial void OnRecordsUnattendedChanged(bool value)
+    {
+        _settings.RecordsUnattended = value;
+        SettingsStore.Save(_settings);
+        RecordsUnattendedSwitched?.Invoke();
     }
 
     partial void OnReconnectOnStartupChanged(bool value)

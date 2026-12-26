@@ -1968,6 +1968,18 @@ public static class AppEvents
             state.Doing == "stopped" ? TelemetryLevel.Warn : TelemetryLevel.Info);
 
     /// <summary>
+    /// Waiting for the radio changed what it is doing (work instruction 610, HM-DEC-316, HM-DEC-077): stable tokens, and no frequency, callsign or text.
+    /// </summary>
+    /// <param name="telemetry">Sink, or null.</param>
+    /// <param name="doing"><c>waiting</c>, <c>connected</c>, <c>held</c>, <c>paused</c> or <c>off</c>.</param>
+    /// <param name="reason">Why, a stable token.</param>
+    public static void RadioWaited(ITelemetry? telemetry, string doing, string reason)
+        => telemetry?.Write(
+            TelemetryCategory.Rig,
+            "radio_wait",
+            new Dictionary<string, object?> { ["outcome"] = doing, ["reason"] = reason });
+
+    /// <summary>
     /// The sending of kept Morse to his own library changed what it is doing (work instruction 608, HM-DEC-314, HM-DEC-077): counts and a reason, and never
     /// the address, a callsign, a text or a file's name (HM-DEC-018).
     /// </summary>

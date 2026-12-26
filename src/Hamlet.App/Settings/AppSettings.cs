@@ -181,6 +181,18 @@ public sealed class AppSettings
     /// </summary>
     public string LibraryAddress { get; set; } = "";
 
+    /// <summary>
+    /// Whether Hamlet opens at sign-in and records whenever the radio is on (work instruction 610, HM-DEC-316). Null until it is decided: on where Park and record
+    /// has been used, off for a new user.
+    /// </summary>
+    public bool? RecordsUnattended { get; set; }
+
+    /// <summary>He pressed Stop, and it holds until the radio has been off (work instruction 610).</summary>
+    public bool RecordingHeld { get; set; }
+
+    /// <summary>The port an IC-7300 last answered on. Unlike <see cref="LastPort"/>, choosing the training radio leaves it as it is (work instruction 610).</summary>
+    public string RadioPort { get; set; } = "";
+
     /// <summary>Per-panel expand/collapse state, keyed by panel id. An absent
     /// key means expanded — a new panel arrives open (HM-DEC-021).</summary>
     public Dictionary<string, bool> PanelExpanded { get; set; } = new();
