@@ -6,8 +6,8 @@ WORK_INSTRUCTION: 609 - Hear the whole filter
 BALL: code
 NEXT_PASTE: none
 RULES_AT: HM-DEC-308 (2026-12-22)
-UPDATED: 2026-12-25T19:44:43-05:00
-NOTE: strength is done; now sending once an hour while recording
+UPDATED: 2026-12-25T19:48:47-05:00
+NOTE: the five outside tools are running over the changed lines (step 1 of 60 min)
 MACHINE: LABMACHINE
 
 ---
