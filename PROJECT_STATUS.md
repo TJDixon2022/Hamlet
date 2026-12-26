@@ -6,8 +6,8 @@ WORK_INSTRUCTION: 610 - Build the measure
 BALL: code
 NEXT_PASTE: none
 RULES_AT: HM-DEC-308 (2026-12-22)
-UPDATED: 2026-12-26T12:16:36-05:00
-NOTE: the outside tools are running, 4 of 5 finished (step 70 of 180 min)
+UPDATED: 2026-12-26T12:21:03-05:00
+NOTE: the outside tools run again on the mended code, 1 of 5 finished (step 0 of 110 min)
 MACHINE: LABMACHINE
 
 ---
