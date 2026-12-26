@@ -447,6 +447,139 @@ public sealed class TheRadioIsAllHeTurnsOnTests : IDisposable
         }
     }
 
+    /// <summary>Pressed with the radio off, it is on and waits, a Stop from before is over, and it records when the radio comes on.</summary>
+    [AvaloniaFact]
+    public async Task PressedWithTheRadioOffItWaits()
+    {
+        _settings.RecordingHeld = true;
+        _radio.On = false;
+
+        var (window, panel) = await Open();
+
+        try
+        {
+            await Pass(window, panel, 2);
+            Assert.False(panel.ParkIsOn);
+
+            // With no port chosen the press itself opens none of this PC's.
+            panel.SelectedPort = string.Empty;
+            await panel.ToggleParkCommand.ExecuteAsync(null);
+            Assert.Equal((true, false), (panel.ParkIsOn, _settings.RecordingHeld));
+
+            _radio.On = true;
+            await Pass(window, panel, 11);
+            await Until(window, panel, () => Records(panel));
+        }
+        finally
+        {
+            await Close(window, panel);
+        }
+    }
+
+    /// <summary>Settings from an older Hamlet name the radio only as the last port, and Windows will not have the line at sign-in: that is said, and the radio is found all the same.</summary>
+    [AvaloniaFact]
+    public async Task AnOlderHamletsRadioIsFoundAndARefusedSignInIsSaid()
+    {
+        _settings.RadioPort = string.Empty;
+        _settings.LastPort = "COM3";
+        _radio.On = false;
+        _signIn.Refuses = true;
+
+        var (window, panel) = await Open();
+
+        try
+        {
+            Assert.Equal("COM3", _settings.RadioPort);
+            Assert.StartsWith("Windows would not have Hamlet open at sign-in", panel.StatusText, StringComparison.Ordinal);
+            _radio.On = true;
+            await Pass(window, panel, 11);
+            Assert.True(panel.IsConnected);
+        }
+        finally
+        {
+            await Close(window, panel);
+        }
+    }
+
+    /// <summary>Connect pressed while the port is being asked waits for that and opens no second one; and what answers after the setting was switched off is let go.</summary>
+    [AvaloniaTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task WhatHeDoesWhileAPortIsAskedHolds(bool connects)
+    {
+        _radio.Stuck.Add("COM3");
+
+        var (window, panel) = await Open();
+
+        try
+        {
+            _now += TimeSpan.FromSeconds(1);
+
+            var look = panel.LookForTheRadioAsync();
+
+            Assert.False(look.IsCompleted);
+
+            if (connects)
+            {
+                var press = panel.ToggleConnectCommand.ExecuteAsync(null);
+
+                _radio.Free.SetResult();
+                await press;
+            }
+            else
+            {
+                _settings.RecordsUnattended = false;
+                _radio.Free.SetResult();
+            }
+
+            await look;
+            Assert.Equal(connects, panel.IsConnected);
+            Assert.Single(_radio.Opened);
+            Assert.Equal(connects, _radio.HasALineOpen);
+        }
+        finally
+        {
+            _radio.Free.TrySetResult();
+            await Close(window, panel);
+        }
+    }
+
+    /// <summary>Stopped and off the screen nothing asks the radio anything, so it is asked now and then: a radio that is on is not taken for off, and one that is off is.</summary>
+    [AvaloniaFact]
+    public async Task AQuietRadioIsNotTakenForOff()
+    {
+        var (window, panel) = await Open();
+
+        try
+        {
+            await Pass(window, panel, 1);
+            await panel.ToggleParkCommand.ExecuteAsync(null);
+            await Until(window, panel, () => panel.RigState.Mode is not null);
+            panel.SetWindowVisible(false);
+            await Quiet();
+            Assert.Equal((true, true), (panel.IsConnected, _settings.RecordingHeld));
+
+            _radio.On = false;
+            await Quiet();
+            Assert.Equal((false, false), (panel.IsConnected, _settings.RecordingHeld));
+        }
+        finally
+        {
+            await Close(window, panel);
+        }
+
+        // Ninety seconds of the made clock, with real time between for an answer.
+        async Task Quiet()
+        {
+            for (var i = 0; i < 9; i++)
+            {
+                _now += TimeSpan.FromSeconds(9);
+                await Pass(window, panel, 1);
+                await Task.Delay(300);
+            }
+        }
+    }
+
     private sealed class NoCards : IAudioDevices
     {
         public IReadOnlyList<AudioDevice> List() => [];
@@ -508,6 +641,8 @@ public sealed class TheRadioIsAllHeTurnsOnTests : IDisposable
         public TaskCompletionSource Free { get; } = new();
 
         public ConcurrentQueue<string> Opened { get; } = [];
+
+        public bool HasALineOpen => _lines.Keys.Any(l => l.IsOpen);
 
         // Every frame sent to it that is not a read in the engine's own table, but for the stop: whatever was sending is stopped as a link is let go (0.2).
         public IEnumerable<string> Writes => _writes.Where(w => w is not ("FEFE94E017FFFD" or "FEFE94E01C0000FD"));
