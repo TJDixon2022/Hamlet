@@ -428,7 +428,7 @@ DeepCW (`CwDeepReader`, HM-DEC-308) is a published network by `e04`, MIT license
 **Known limits.**
 
 - **Outside 444 to 960 Hz only one check reading votes**, since the other hears nothing there, so a wrong letter is doubted less often.
-- **It hears 400 to 1200 Hz only.** Under a CW pitch of 450 Hz the learned reader prints instead, and the record gives the reason `pitch_under_450_hz`.
+- **It hears 400 to 1200 Hz only.** Under a CW pitch of 450 Hz the learned reader prints instead, and the record gives the reason `pitch_under_450_hz`. The capture sheet, `cw_listen` and a kept recording's sheet name the part of the filter it does not hear (work instruction 609). `CwRules.PitchMove` moves the sound so that it hears all of a 500 Hz filter at any CW pitch; it is off, because its gate failed on noise (`DEEPCW_SPEC.md`, the pitch move).
 - **It prints late.** A letter waits for the net's window to settle, a run a second, and then for the quiet rule and the prosign join. A lone letter waits the 2.0 s out.
 - **It invents more.** On the twelve-plus-three 13 letters over no keying against the learned reader's 3, most of them an `E`.
 - **A hand sent on a bug reads worse than it did.** The wild bank falls to 3130 from 3271, the `bug` recipe to 357 from 444, and 199 spaces are added where 31 were.

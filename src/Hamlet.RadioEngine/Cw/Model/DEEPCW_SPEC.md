@@ -81,3 +81,24 @@ backed where every reading that votes has it.
 
 *Measured, 2026-12-23, in Python:* one 21-letter call at 6 dB in 250 Hz, at 19 pitches. The 0.90 reading had all 21 from
 430 Hz up and at most 1 at 420 Hz and under; the 1.25 reading had all 21 up to 970 Hz and at most 1 from 980 Hz.
+
+## The pitch move (work instruction 609): behind a switch, off
+
+`CwPitchMove`, switch `CwRules.PitchMove`. The sound is mixed so that the radio's CW pitch, the middle of its filter, lands at 700 Hz before DeepCW and both check readings hear it: complex mix down, a low-pass on both halves (pass 535 Hz, stop 1000 Hz) while resampling to 6400 Hz, mix up, twice the real part. No time moves. Each letter's pitch is given as it was on the air, by the move in force when it was sent. An unknown pitch is taken as 600 Hz.
+
+**The gate, 2026-12-25.** CW pitch 600.
+
+| Measure | As it is | Moved |
+|---|---|---|
+| Made keying, 40 letters, 350 Hz: clean, 6 dB, 6 dB | 5, 0, 0 | 40, 40, 40 |
+| The same at 375 Hz | 5, 2, 0 | 40, 40, 40 |
+| The same at 18 pitches from 400 to 1000 Hz | 40 each | 40 each |
+| October, hand sent: right, wrong, invented, of 363 | 343, 10, 13 | 343, 10, **17** |
+| Letters in October's silences | 11 | **15** |
+| Bryan, right of 144 | 127 | 128 |
+| Ken, right of 76 | 50 | 52 |
+| W1AW, right and wrong, of 2151 | 2142, 7 (the board, unit 605) | 2142, 7 |
+| 24 minutes of made noise, letters | 0 | 0 |
+| 48 times 10 s of noise before a call: letters, tries | 9 in 7 | 12 in 10 |
+
+It failed on one condition of three: noise as silent as before. The four more letters are `E`, `G`, `V` (dimmed) and `E` (not dimmed), each just before a station starts, where the quiet rule takes a stray letter for the call's own; the sound holds no keying at any of them. The scoreboard guard would refuse them.

@@ -85,12 +85,14 @@ public sealed class TheW1awTableTests(ITestOutputHelper output)
     /// stretch its last mark ends in. **Invented** is a letter whose marks overlap none of the offline read's, at any pitch:
     /// no other station keyed through the session.
     /// </summary>
-    internal static W1awBoard Score()
+    /// <param name="only">One piece alone, or null for the four.</param>
+    internal static W1awBoard Score(string? only = null)
     {
+        var pieces = TheW1awSessionReplayTests.Pieces.Where(p => only is null || p == only).ToList();
         var rules = CwRules.Current;
         var reads = new System.Collections.Concurrent.ConcurrentDictionary<string, (IReadOnlyList<Printed> Letters, List<Mark> Keying)>(StringComparer.Ordinal);
 
-        Parallel.ForEach(TheW1awSessionReplayTests.Pieces, piece =>
+        Parallel.ForEach(pieces, piece =>
         {
             using var _ = CwRules.Use(rules);
             var audio = WavAudio.Read(TheOwnersRecordingReadsTests.Wav(piece));
@@ -101,7 +103,7 @@ public sealed class TheW1awTableTests(ITestOutputHelper output)
         var scored = new List<Scored>();
         var invented = 0;
 
-        foreach (var piece in TheW1awSessionReplayTests.Pieces)
+        foreach (var piece in pieces)
         {
             var (letters, keying) = reads[piece];
             var made = letters.Where(l => !keying.Any(m => m.From < l.Seconds + 0.02 && m.To > (double.IsNaN(l.From) ? l.Seconds : l.From) - 0.02)).ToList();
