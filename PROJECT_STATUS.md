@@ -6,8 +6,8 @@ WORK_INSTRUCTION: 610 - Build the measure
 BALL: code
 NEXT_PASTE: none
 RULES_AT: HM-DEC-308 (2026-12-22)
-UPDATED: 2026-12-26T10:08:44-05:00
-NOTE: cold read of the instruction against the tree
+UPDATED: 2026-12-26T10:15:40-05:00
+NOTE: the clock's minute is built; its tests are running (step 1 of 10 min)
 MACHINE: LABMACHINE
 
 ---
