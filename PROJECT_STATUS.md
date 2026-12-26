@@ -6,8 +6,8 @@ WORK_INSTRUCTION: 610 - Build the measure
 BALL: code
 NEXT_PASTE: none
 RULES_AT: HM-DEC-308 (2026-12-22)
-UPDATED: 2026-12-26T10:34:48-05:00
-NOTE: the measure's counting is written; its tests are running (step 0 of 10 min)
+UPDATED: 2026-12-26T10:48:36-05:00
+NOTE: PRACTICE is being scored with the pitch move off and on (step 0 of 30 min)
 MACHINE: LABMACHINE
 
 ---
