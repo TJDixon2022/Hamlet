@@ -18,6 +18,10 @@ internal interface IBackedReader
     /// <summary>No letter still to be decided starts before this second.</summary>
     double DecidedToSeconds { get; }
 
+    /// <summary>The radio's CW pitch for what is pushed from here on.</summary>
+    /// <param name="pitchHz">The pitch.</param>
+    void Turn(double pitchHz);
+
     /// <summary>Hear the next stretch.</summary>
     /// <param name="samples">The samples.</param>
     void Push(ReadOnlySpan<float> samples);
@@ -32,18 +36,29 @@ internal interface IBackedReader
 /// longer and gives the same answer.
 /// </summary>
 /// <remarks>Not thread safe: one thread pushes and takes.</remarks>
-internal sealed class CwBackedReader(int sampleRate) : IBackedReader
+internal sealed class CwBackedReader : IBackedReader
 {
     // Longer than any letter waits for its answer.
     private const double KeptSeconds = 60;
 
-    private readonly CwDeepReader _reader = new(sampleRate);
-    private readonly CwCheckReadings _checks = new(sampleRate, 0);
+    private readonly CwPitchMove _move;
+    private readonly CwDeepReader _reader;
+    private readonly CwCheckReadings _checks;
     private readonly Queue<CwDeepLetter> _waiting = new();
 
     // When its own letters started, as long as a check reading's could still be set beside them.
     private readonly List<double> _own = [];
     private double _missedTo = double.NegativeInfinity;
+
+    /// <summary>Creates the reader.</summary>
+    /// <param name="sampleRate">The rate of the sound it will be pushed.</param>
+    /// <param name="pitchHz">The radio's CW pitch.</param>
+    public CwBackedReader(int sampleRate, double pitchHz = CwPitchMove.UnknownPitchHz)
+    {
+        _move = new CwPitchMove(sampleRate, 0, pitchHz);
+        _reader = new CwDeepReader(_move.Rate);
+        _checks = new CwCheckReadings(_move.Rate, 0);
+    }
 
     /// <inheritdoc/>
     public List<CwDecided> Decided { get; } = [];
@@ -55,20 +70,34 @@ internal sealed class CwBackedReader(int sampleRate) : IBackedReader
     public double DecidedToSeconds => _waiting.TryPeek(out var first) ? first.Seconds : _reader.FinalToSeconds;
 
     /// <inheritdoc/>
+    public void Turn(double pitchHz) => _move.Turn(pitchHz);
+
+    /// <inheritdoc/>
     public void Push(ReadOnlySpan<float> samples)
     {
         foreach (var sample in samples)
         {
-            _reader.Push(sample);
-            _checks.Push(sample);
+            _move.Push(sample);
+            HearMoved();
         }
 
         Decide();
     }
 
+    private void HearMoved()
+    {
+        while (_move.TryTake(out var moved))
+        {
+            _reader.Push(moved);
+            _checks.Push(moved);
+        }
+    }
+
     /// <inheritdoc/>
     public void Finish()
     {
+        _move.Finish();
+        HearMoved();
         _reader.Finish();
         _checks.Finish();
         Decide();
@@ -93,7 +122,7 @@ internal sealed class CwBackedReader(int sampleRate) : IBackedReader
             }
 
             _waiting.Dequeue();
-            Decided.Add(new CwDecided(next, backed.Value, next.IsSpace || backed.Value ? null : Said(next)));
+            Decided.Add(new CwDecided(_move.OnAir(next), backed.Value, next.IsSpace || backed.Value ? null : Said(next)));
         }
     }
 

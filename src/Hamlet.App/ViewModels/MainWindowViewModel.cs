@@ -12665,7 +12665,8 @@ public partial class MainWindowViewModel : ObservableObject
     /// <param name="detector">The detector listening, or null.</param>
     /// <returns>The line.</returns>
     internal static string ReaderSheetLine(CwEnvelopeDetector? detector)
-        => $"reader     {detector?.ReaderInForce.Sheet ?? "none  (nothing is listening)"}";
+        => $"reader     {detector?.ReaderInForce.Sheet ?? "none  (nothing is listening)"}"
+            + (detector?.ReaderInForce.NotRead is { } parts ? $"; it does not hear {parts} of the filter" : string.Empty);
 
     /// <summary>
     /// **HOW MANY LETTERS WERE DIMMED, AND BY WHICH RULE** (work instruction 605, §8.1), the capture sheets' `dimmed` line.

@@ -330,7 +330,10 @@ public sealed class CwEnvelopeDetector
     // When the learned reader's first sample was heard, on this detector's clock.
     private double _learnedOriginSeconds;
 
-    // DeepCW (work instruction 604): built only with CwRules.DeepCw and CwRules.LearnedReader on and the radio's CW pitch where it hears.
+    // The radio's CW pitch the passband was last set for, or null where that is the whole band.
+    private double? _middleHz;
+
+    // DeepCW (work instruction 604): built only with CwRules.DeepCw and CwRules.LearnedReader on and the radio's CW pitch and filter known.
     private CwDeepPrinter? _deep;
 
     /// <summary>Whether DeepCW prints: its letters carry the time they were sent on this detector's clock, and print seconds after it.</summary>
@@ -1753,10 +1756,14 @@ public sealed class CwEnvelopeDetector
                 fromRig = false;
             }
 
-            if (low == _lowHz && high == _highHz && fromRig == _fromRig)
+            var middle = fromRig ? pitchHz : null;
+
+            if (low == _lowHz && high == _highHz && fromRig == _fromRig && middle == _middleHz)
             {
                 return;
             }
+
+            _middleHz = middle;
 
             _lowHz = low;
             _highHz = high;
@@ -1805,10 +1812,14 @@ public sealed class CwEnvelopeDetector
 
             _learned = learnedReads ? _learned ?? new CwLearnedReader(SampleRate) : null;
 
-            // **DEEPCW PRINTS WHERE IT CAN HEAR** (work instruction 604): it hears nothing under 400 Hz, so under a CW pitch of 450 the learned reader prints.
+            // **WITH THE SOUND MOVED** (CwRules.PitchMove, work instruction 609) it prints at every CW pitch and a turned one starts nothing
+            // afresh. Not moved, it hears nothing under 400 Hz, and under a CW pitch of 450 the learned reader prints (work instruction 604).
             var deepReads = learnedReads && CwRules.On(CwRules.DeepCw);
 
-            _deep = deepReads && pitchHz >= CwDeepPrinter.LeastPitchHz ? _deep ?? new CwDeepPrinter(SampleRate, _samplesSeen / (double)SampleRate) : null;
+            _deep = deepReads && (CwRules.On(CwRules.PitchMove) || pitchHz >= CwDeepPrinter.LeastPitchHz)
+                ? _deep ?? new CwDeepPrinter(SampleRate, _samplesSeen / (double)SampleRate, pitchHz!.Value)
+                : null;
+            _deep?.Turn(pitchHz!.Value);
 
             if (_checksInBackground && Checks is { } checks)
             {
@@ -1818,7 +1829,7 @@ public sealed class CwEnvelopeDetector
             _sequence = fromRig && !learnedReads ? new CwSequenceReader(SampleRate, low, high) : null;
             Volatile.Write(
                 ref _readerInForce,
-                _deep is not null ? CwReaderInForce.DeepCw
+                _deep is not null ? CwReaderInForce.DeepCw with { NotRead = CwPitchMove.NotRead(pitchHz!.Value, widthHz!.Value) }
                     : deepReads ? CwReaderInForce.LearnedPitchTooLow
                     : learnedReads ? CwReaderInForce.Learned
                     : fromRig ? CwReaderInForce.Sequence

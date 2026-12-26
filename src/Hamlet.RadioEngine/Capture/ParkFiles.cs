@@ -9,7 +9,8 @@ namespace Hamlet.RadioEngine.Capture;
 /// <param name="FrequencyHz">The dial, or null where the radio has not said.</param>
 /// <param name="Mode">The mode in the radio's words, empty where it has not said.</param>
 /// <param name="FilterHz">The filter's width, or null where the radio has not said.</param>
-public sealed record ParkRadio(long? FrequencyHz, string Mode, double? FilterHz)
+/// <param name="PitchHz">The CW pitch, which is the middle of the filter: the radio's, or the setting where it has not said; null in files made before work instruction 609.</param>
+public sealed record ParkRadio(long? FrequencyHz, string Mode, double? FilterHz, double? PitchHz = null)
 {
     /// <summary>Nothing known.</summary>
     public static readonly ParkRadio Unknown = new(null, string.Empty, null);
@@ -77,6 +78,10 @@ public sealed record ParkKept(
     /// <summary>How far the station stood over the noise beside it, in decibels (<see cref="ParkStrength"/>); null where that could not be measured, or was not yet.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public double? StrengthDb { get; init; }
+
+    /// <summary>The CW pitch it was read with, the middle of the filter; null in files made before work instruction 609.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public double? PitchHz { get; init; }
 }
 
 /// <summary>What became of one piece, in the session's record.</summary>

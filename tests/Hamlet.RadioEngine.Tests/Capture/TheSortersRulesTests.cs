@@ -110,6 +110,34 @@ public sealed class TheSortersRulesTests : ParkPieces
         }
     }
 
+    /// <summary>
+    /// **EACH PIECE IS READ AT ITS OWN CW PITCH** (work instruction 609): a call goes on across a turned one, one from before the pitch was written down is
+    /// read as at 600, and what is kept says the pitch and what of the filter was not read.
+    /// </summary>
+    [Fact]
+    public void EachPieceIsReadAtItsOwnPitch()
+    {
+        using var moved = CwRules.Choose(CwRules.PitchMove);
+        var pieces = Lay(Letters(900, (298, 5), (700, 5)), 300, 300, 300);
+        var reader = new Laid(Rate);
+
+        pieces[1] = pieces[1] with { Radio = At7055 with { PitchHz = 450, FilterHz = 1200 } };
+        pieces[2] = pieces[2] with { Radio = At7055 with { PitchHz = 700, FilterHz = null } };
+
+        using var sorter = new ParkSorter(Parked) { MakeReader = _ => reader };
+
+        pieces.ForEach(sorter.Add);
+        sorter.End(Session);
+        sorter.SortAll();
+
+        Assert.Equal([(0.0, 600.0), (300.0, 450.0), (600.0, 700.0)], reader.Turned);
+        Assert.Equal((600.0, 450.0, 700.0), (Kept("kept-0001-268").PitchHz, Kept("kept-0002-000").PitchHz, Kept("kept-0003-070").PitchHz));
+        Assert.Equal("kept-0001-268", Kept("kept-0002-000").FollowsOn);
+        Assert.Contains("not read   nothing: DeepCW hears all of the filter", File.ReadAllText(Path.Combine(Session, "kept-0001-268.txt")), StringComparison.Ordinal);
+        Assert.Contains("not read   0 to 150 Hz and 950 to 1050 Hz of the filter, where DeepCW does not hear", File.ReadAllText(Path.Combine(Session, "kept-0002-000.txt")), StringComparison.Ordinal);
+        Assert.Contains("not read   not known, because the radio had not said its filter's width", File.ReadAllText(Path.Combine(Session, "kept-0003-070.txt")), StringComparison.Ordinal);
+    }
+
     /// <summary>A recording from inside a later piece has its own time and its own sound, and goes on from nothing.</summary>
     [Fact]
     public void ALaterPieceHasItsOwnTime()
@@ -430,6 +458,11 @@ public sealed class TheSortersRulesTests : ParkPieces
     private sealed class Laid(int rate, bool fails = false) : IBackedReader
     {
         private long _heard;
+
+        // The CW pitch it was told, each time, and after how many seconds of sound.
+        public List<(double Seconds, double PitchHz)> Turned { get; } = [];
+
+        public void Turn(double pitchHz) => Turned.Add((_heard / (double)rate, pitchHz));
 
         public List<CwDecided> Decided { get; } = [];
 

@@ -530,10 +530,14 @@ public sealed class TheCheckReadingsTests(ITestOutputHelper output)
         Assert.All(asked, l => Assert.Equal(step.Backed(l), apart.Backed(l)));
     }
 
-    /// <remarks>The live feed puts the readings on work of their own, before or after the radio says its pitch; the scan's ear runs none.</remarks>
+    /// <remarks>
+    /// The live feed puts the readings on work of their own, before or after the radio says its pitch; the scan's ear runs none. The sound is not moved here,
+    /// so that a low pitch stops them and a higher one builds them again.
+    /// </remarks>
     [Fact]
     public void LiveListeningReadsThemApart()
     {
+        using var still = CwRules.Off(CwRules.PitchMove);
         using var on = CwRules.Choose(CwRules.CheckReadings);
         using var chain = new CwChain(Rate);
 

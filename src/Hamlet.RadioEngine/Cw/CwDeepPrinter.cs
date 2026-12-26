@@ -7,16 +7,18 @@ namespace Hamlet.RadioEngine.Cw;
 /// (work instruction 605, HM-DEC-309): nothing printed can change by it.
 /// </summary>
 /// <remarks>Not thread safe: the detector's gate holds it, as it holds the learned reader.</remarks>
-internal sealed class CwDeepPrinter(int sampleRate, double originSeconds)
+internal sealed class CwDeepPrinter
 {
-    /// <summary>The lowest CW pitch DeepCW prints at: it hears nothing under 400 Hz, and under this the learned reader prints instead.</summary>
+    /// <summary>The lowest CW pitch DeepCW prints at where the sound is not moved (<see cref="CwRules.PitchMove"/>): it hears nothing under 400 Hz.</summary>
     public const double LeastPitchHz = 450;
 
     private static readonly Dictionary<string, string> PatternOfText = MorseAlphabet.All.ToDictionary(p => p.Value, p => p.Key, StringComparer.Ordinal);
 
-    private readonly CwDeepReader _reader = new(sampleRate, originSeconds);
+    private readonly int _sampleRate;
+    private readonly CwPitchMove _move;
+    private readonly CwDeepReader _reader;
     private readonly CwDeepRules _rules = new();
-    private readonly CwCheckReadings? _checks = CwRules.On(CwRules.CheckReadings) ? new CwCheckReadings(sampleRate, originSeconds) : null;
+    private readonly CwCheckReadings? _checks;
 
     // What the rules let through and when, waiting for its answer; and how much has been heard.
     private readonly Queue<(CwDeepLetter Letter, long Since)> _waiting = new();
@@ -24,13 +26,38 @@ internal sealed class CwDeepPrinter(int sampleRate, double originSeconds)
     private long _unchecked;
     private bool _letterSinceSpace;
 
+    /// <summary>Creates the printer.</summary>
+    /// <param name="sampleRate">The rate of the sound it will be pushed.</param>
+    /// <param name="originSeconds">When the first sample it hears was heard, on the clock its letters are to be stamped with.</param>
+    /// <param name="pitchHz">The radio's CW pitch.</param>
+    public CwDeepPrinter(int sampleRate, double originSeconds, double pitchHz = CwPitchMove.UnknownPitchHz)
+    {
+        _sampleRate = sampleRate;
+        _move = new CwPitchMove(sampleRate, originSeconds, pitchHz);
+        _reader = new CwDeepReader(_move.Rate, originSeconds);
+        _checks = CwRules.On(CwRules.CheckReadings) ? new CwCheckReadings(_move.Rate, originSeconds) : null;
+    }
+
+    /// <summary>The CW pitch has been turned: the letters go on, none lost and none twice.</summary>
+    /// <param name="pitchHz">The radio's CW pitch now.</param>
+    public void Turn(double pitchHz) => _move.Turn(pitchHz);
+
     /// <summary>Hear one sample, as it arrives.</summary>
     /// <param name="sample">The sample.</param>
     public void Push(float sample)
     {
-        _reader.Push(sample);
-        _checks?.Push(sample);
+        _move.Push(sample);
+        HearMoved();
         _heard++;
+    }
+
+    private void HearMoved()
+    {
+        while (_move.TryTake(out var moved))
+        {
+            _reader.Push(moved);
+            _checks?.Push(moved);
+        }
     }
 
     /// <summary>The check readings, or null where their switch was off.</summary>
@@ -64,6 +91,8 @@ internal sealed class CwDeepPrinter(int sampleRate, double originSeconds)
 
         if (final)
         {
+            _move.Finish();
+            HearMoved();
             _reader.Finish();
         }
 
@@ -97,7 +126,7 @@ internal sealed class CwDeepPrinter(int sampleRate, double originSeconds)
             }
 
             _waiting.Dequeue();
-            Print(next.Letter, backed, symbols);
+            Print(_move.OnAir(next.Letter), backed, symbols);
         }
 
         return symbols;
@@ -105,7 +134,7 @@ internal sealed class CwDeepPrinter(int sampleRate, double originSeconds)
 
     // Whether the check readings are still to answer about a letter waiting since this sample, and it has not waited too long.
     private bool WorthWaitingFor(CwDeepLetter letter, long since)
-        => !letter.IsSpace && _checks?.WillAnswer(letter) == true && _heard - since < CwCheckReadings.LongestWaitSeconds * sampleRate;
+        => !letter.IsSpace && _checks?.WillAnswer(letter) == true && _heard - since < CwCheckReadings.LongestWaitSeconds * _sampleRate;
 
     private void Print(CwDeepLetter letter, bool? backed, List<CwSymbol> symbols)
     {

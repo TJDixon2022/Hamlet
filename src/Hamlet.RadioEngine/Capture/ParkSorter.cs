@@ -273,6 +273,7 @@ public sealed partial class ParkSorter : IDisposable
         using (stream)
         {
             _reader ??= MakeReader(rate);
+            _reader.Turn(PitchOf(piece));
 
             var from = _given;
             var bytes = new byte[2 * rate];
@@ -311,6 +312,9 @@ public sealed partial class ParkSorter : IDisposable
             }
         }
     }
+
+    // A piece from before the pitch was written down is moved as for 600.
+    private static double PitchOf(ParkPiece piece) => piece.Radio.PitchHz ?? CwPitchMove.UnknownPitchHz;
 
     private static bool Follows(ParkPiece last, ParkPiece next)
         => last.Folder == next.Folder && last.EndSample > 0 && next.FirstSample == last.EndSample
@@ -455,6 +459,7 @@ public sealed partial class ParkSorter : IDisposable
             Path.GetFileName(path), piece.StartUtc.AddSeconds(from - heard.From), Round(to - from), piece.Radio.FrequencyHz, piece.Radio.Mode, piece.Radio.FilterHz,
             followsOn, letters.Count(l => l.Backed), letters)
         {
+            PitchHz = PitchOf(piece),
             Missed = _missed.Where(m => m.Seconds >= from && m.Seconds < to).Select(m => new ParkMissed(Math.Round(m.Seconds - from, 2), Quote(m.Said))).ToList(),
         };
 
@@ -486,6 +491,7 @@ public sealed partial class ParkSorter : IDisposable
             string.Format(CultureInfo.InvariantCulture, "seconds    {0:0.0}", kept.Seconds),
             $"letters    {kept.Letters.Count(l => l.Hz is not null)}, {kept.BackedLetters} of them backed",
             $"text       {string.Concat(kept.Letters.Select(l => l.T))}",
+            NotReadLine(kept),
             $"cut from   piece {piece.Number}, whose own sheet follows",
             string.Empty,
         };
@@ -495,6 +501,12 @@ public sealed partial class ParkSorter : IDisposable
 
         return string.Join(Environment.NewLine, lines);
     }
+
+    // What was cut off is said: DeepCW hears 800 Hz, and a wider filter lets through more than it reads.
+    private static string NotReadLine(ParkKept kept)
+        => kept.FilterHz is not { } width ? "not read   not known, because the radio had not said its filter's width"
+            : CwPitchMove.NotRead(kept.PitchHz!.Value, width) is { } parts ? $"not read   {parts} of the filter, where DeepCW does not hear"
+            : "not read   nothing: DeepCW hears all of the filter";
 
     private static long Sample(Heard heard, double at) => (long)Math.Round((at - heard.From) * heard.Rate);
 

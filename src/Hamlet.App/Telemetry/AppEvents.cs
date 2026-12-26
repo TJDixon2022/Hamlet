@@ -1898,6 +1898,9 @@ public static class AppEvents
                 ["reader"] = reader?.Token,
                 ["readerReason"] = reader?.Reason,
 
+                // The parts of the radio's filter it cannot hear, or null where it hears all of it (work instruction 609).
+                ["filterNotRead"] = reader?.NotRead,
+
                 // How many of those letters were dimmed, by which rule, and which rule is in force now (work instruction 605, HM-DEC-309).
                 ["lettersDimmed10s"] = sample.LettersUnbacked + sample.LettersUnderHalf,
                 ["dimmedByCheckReadings10s"] = sample.LettersUnbacked,

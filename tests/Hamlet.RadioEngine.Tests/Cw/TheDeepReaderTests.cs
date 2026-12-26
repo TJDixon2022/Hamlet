@@ -173,19 +173,24 @@ public sealed class TheDeepReaderTests
         var (text, chain) = Read(600);
 
         Assert.True(chain.Detector.DeepReads);
-        Assert.Equal(CwReaderInForce.DeepCw, chain.Detector.ReaderInForce);
+        Assert.Equal(CwReaderInForce.DeepCw with { NotRead = "350 to 400 Hz" }, chain.Detector.ReaderInForce);
         Assert.Equal("CQ CQ DE W1AW W1AW K", text);
         Assert.Equal("CQCQDEW1AWW1AWK", string.Concat(letters.Select(l => l.Text)));
         Assert.All(letters, l => Assert.True(l.Probability is > 0.5 and <= 1 && l.PitchHz is > 640 and < 660 && l.Seconds >= l.From));
     }
 
-    /// <remarks>DeepCW hears nothing under 400 Hz: under a CW pitch of 450 the learned reader prints, and the record says why.</remarks>
+    /// <remarks>
+    /// DeepCW hears nothing under 400 Hz. Moved, it prints at every pitch the radio has; not moved, the learned reader prints under a CW pitch
+    /// of 450, and the record says why.
+    /// </remarks>
     [Theory]
-    [InlineData(445, "learned", "pitch_under_450_hz")]
-    [InlineData(450, "deepcw", "deepcw_on")]
-    public void UnderItsBandTheLearnedReaderPrints(double pitch, string token, string reason)
+    [InlineData(true, 300, "deepcw", "deepcw_on")]
+    [InlineData(true, 900, "deepcw", "deepcw_on")]
+    [InlineData(false, 445, "learned", "pitch_under_450_hz")]
+    [InlineData(false, 450, "deepcw", "deepcw_on")]
+    public void UnderItsBandTheLearnedReaderPrints(bool moved, double pitch, string token, string reason)
     {
-        using var on = CwRules.Choose(CwRules.DeepCw);
+        using var rule = moved ? CwRules.Choose(CwRules.PitchMove) : CwRules.Off(CwRules.PitchMove);
         using var chain = new CwChain(48000);
 
         chain.Detector.SetPassband(pitch, 500);

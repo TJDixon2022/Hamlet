@@ -322,8 +322,10 @@ public sealed partial class MainWindowViewModel
             new ParkRadio(
                 state[RigField.Frequency] is { IsKnown: true, Number: { } hz } ? (long)hz : null,
                 mode.IsKnown ? mode.Text : string.Empty,
-                state.FilterBandwidthHz),
-            Volatile.Read(ref _autoSheetExtra));
+                state.FilterBandwidthHz,
+                state[RigField.CwPitch] is { IsKnown: true, Number: > 0 and { } pitch } ? pitch : null),
+            Volatile.Read(ref _autoSheetExtra),
+            _settings.CwPitchHz);
     }
 
     // **THE SAME CARD OR NONE**: with the radio's gone Windows offers a microphone, and a room is not to be recorded.

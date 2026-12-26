@@ -207,6 +207,14 @@ internal static class CwRules
     /// </summary>
     public const string CheckReadings = "the check readings";
 
+    /// <summary>
+    /// **THE SOUND IS MOVED TO WHERE DEEPCW HEARS, AND IT SHIPS OFF** (work instruction 609): the middle of the radio's filter lands at 700 Hz for DeepCW and
+    /// both its check readings (<see cref="CwPitchMove"/>). Read when a reader is built; off, the sound goes to them as it is, and under a CW pitch of
+    /// 450 Hz the learned reader prints instead, as before. On, it reads 350 and 375 Hz whole where nothing was read, and prints 15 letters in the silences of
+    /// October's recordings where there were 11: the gate asked that noise be as silent as before.
+    /// </summary>
+    public const string PitchMove = "the sound is moved to where DeepCW hears";
+
     /// <summary>Every rule kept, in the order the work instruction names them.</summary>
     /// <remarks>
     /// **THREE RULES EARNED THEIR PLACE; TEN LEFT THE TREE** (work instruction 541, HM-DEC-245): of the thirteen work
@@ -228,7 +236,7 @@ internal static class CwRules
     /// The rules that ship off, built and measured and not taken: off unless a test chooses one on this thread with
     /// <see cref="Choose"/> (work instruction 565).
     /// </summary>
-    public static readonly IReadOnlySet<string> OffByDefault = new HashSet<string>(StringComparer.Ordinal) { BetweenClusters, StraddleSplit, GridStepsAside, HoldWaitsAndFits, FollowsTheFade, HeldLaneMarksAreItsStations, BankFinds, Columns, GapLearning };
+    public static readonly IReadOnlySet<string> OffByDefault = new HashSet<string>(StringComparer.Ordinal) { BetweenClusters, StraddleSplit, GridStepsAside, HoldWaitsAndFits, FollowsTheFade, HeldLaneMarksAreItsStations, BankFinds, Columns, GapLearning, PitchMove };
 
     [ThreadStatic]
     private static HashSet<string>? _chosen;

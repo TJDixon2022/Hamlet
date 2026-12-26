@@ -9,7 +9,8 @@ namespace Hamlet.RadioEngine.Capture;
 /// <param name="Sending">Whether the radio is transmitting, or has only just stopped.</param>
 /// <param name="Radio">Where the radio is.</param>
 /// <param name="Sheet">The app's own lines for a piece's sheet, as it last composed them.</param>
-public sealed record ParkConditions(bool? InCw, bool Sending, ParkRadio Radio, string Sheet = "");
+/// <param name="PitchSettingHz">The CW pitch in Hamlet's settings, taken until the radio has said its own; null where there is none.</param>
+public sealed record ParkConditions(bool? InCw, bool Sending, ParkRadio Radio, string Sheet = "", double? PitchSettingHz = null);
 
 /// <summary>
 /// **RECORD EVERYTHING, SORT AFTERWARDS** (work instruction 607, HM-DEC-313). Tim, 2026-12-23: *"I wanted a mode where I'd sit on a site that is
@@ -233,7 +234,8 @@ public sealed class ParkRecorder : IDisposable
                 Radio = new ParkRadio(
                     now.Radio.FrequencyHz ?? before.Radio.FrequencyHz,
                     now.Radio.Mode.Length > 0 ? now.Radio.Mode : before.Radio.Mode,
-                    now.Radio.FilterHz ?? before.Radio.FilterHz),
+                    now.Radio.FilterHz ?? before.Radio.FilterHz,
+                    now.Radio.PitchHz ?? before.Radio.PitchHz ?? now.PitchSettingHz),
             };
 
             if (_capture is not { Ended: false } capture)
@@ -262,7 +264,7 @@ public sealed class ParkRecorder : IDisposable
             if (_now.Radio != _pieceRadio && _clock() - _cutAt >= TimeSpan.FromSeconds(1))
             {
                 _cutAt = _clock();
-                capture.Cut(_now.Radio.FrequencyHz != _pieceRadio.FrequencyHz ? "the dial moved" : "the radio's mode or filter changed");
+                capture.Cut(_now.Radio.FrequencyHz != _pieceRadio.FrequencyHz ? "the dial moved" : "the radio's mode, filter or CW pitch changed");
             }
 
             // Last, so a piece closed above has the lines from before the change that closed it.
@@ -477,6 +479,7 @@ public sealed class ParkRecorder : IDisposable
             $"frequency  {(_pieceRadio.FrequencyHz is { } hz ? hz.ToString(CultureInfo.InvariantCulture) + " Hz" : "not read from the radio")}",
             $"mode       {(_pieceRadio.Mode.Length > 0 ? _pieceRadio.Mode : "not read from the radio")}",
             $"filter     {(_pieceRadio.FilterHz is { } width ? width.ToString("0", CultureInfo.InvariantCulture) + " Hz" : "not read from the radio")}",
+            $"pitch      {(_pieceRadio.PitchHz is { } pitch ? pitch.ToString("0", CultureInfo.InvariantCulture) + " Hz, the radio's CW pitch, or Hamlet's setting where the radio has not said it" : "not known")}",
             $"missing    {piece.MissingSamples} samples  (inside this piece; not filled)",
         };
 
