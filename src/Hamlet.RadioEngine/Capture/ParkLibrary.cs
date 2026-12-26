@@ -18,8 +18,8 @@ public sealed record LibraryState(string Doing, string Reason, int Waiting = 0, 
 internal sealed record LibrarySent(string Name, DateTime AtUtc, long Bytes, bool GoesOn, string To);
 
 /// <summary>
-/// **WHAT A NIGHT KEEPS REACHES THE OWNER'S OWN LIBRARY BY ITSELF** (work instruction 608, HM-DEC-314). Once a session is sorted its kept stretches, with their
-/// sheets and letters and nothing else, are added to a private git repository whose address he pasted once. Tim's yes of 2026-12-24 covers that and no more.
+/// **WHAT A NIGHT KEEPS REACHES THE OWNER'S OWN LIBRARY BY ITSELF** (work instruction 608, HM-DEC-314). A session's kept stretches, with their sheets and
+/// letters and nothing else, once an hour while it records and as soon as it is sorted (work instruction 609), are added to a private git repository whose address he pasted once. Tim's yes of 2026-12-24 covers that and no more.
 /// </summary>
 /// <remarks>
 /// <para>**FOR ANYBODY WHO HAS NOT SET IT UP IT DOES NOT EXIST**: with no address nothing is asked and nothing is sent.</para>
@@ -49,10 +49,16 @@ public sealed class ParkLibrary : IDisposable
     internal const string NightsName = "nights.txt";
 
     /// <summary>What it says where there is no address.</summary>
-    public const string OffWords = "Nothing is sent anywhere. Paste the address of a private repository of your own, and each session goes there by itself once it is sorted.";
+    public const string OffWords = "Nothing is sent anywhere. Paste the address of a private repository of your own, and what is kept goes there by itself, once an hour while it records.";
 
     /// <summary>How often it tries again.</summary>
     public static readonly TimeSpan TryEvery = TimeSpan.FromMinutes(15);
+
+    /// <summary>How often what a session has kept so far goes while it is still recording (work instruction 609).</summary>
+    public static readonly TimeSpan WhileRecordingEvery = TimeSpan.FromHours(1);
+
+    // Two lengths written down to a tenth of a second, compared.
+    private const double SameEndSeconds = 0.2;
 
     // One push's worth: a slow line gets through one of these in its limit, and what got through is not sent again.
     private const long PushBytes = 25_000_000;
@@ -399,12 +405,20 @@ public sealed class ParkLibrary : IDisposable
             var session = Path.GetFileName(folder);
             var fresh = Directory.GetFiles(folder, "kept-*.wav").Any(f => !sent.Contains($"{session}/{Path.GetFileNameWithoutExtension(f)}"));
 
-            if (!fresh || !ParkSorter.IsSorted(folder))
+            if (!fresh)
             {
                 continue;
             }
 
-            foreach (var whole in ParkCatches.InSession(folder))
+            var all = ParkSorter.IsSorted(folder);
+            var record = ParkSorter.SessionOf(folder);
+
+            if (!all && !IsDue(ledger.FindAll(s => s.To == mark && s.Name.StartsWith(session + "/", StringComparison.OrdinalIgnoreCase)), record, _clock()))
+            {
+                continue;
+            }
+
+            foreach (var whole in ParkCatches.InSession(folder).Where(c => all || IsOver(c, record)))
             {
                 var parts = whole.Parts.Chunk(PartsTogether).Select(p => new Going(session, whole, new ParkCatch(folder, p)))
                     .Where(g => !g.Keys.All(sent.Contains) && Wanted(g)).ToList();
@@ -416,6 +430,20 @@ public sealed class ParkLibrary : IDisposable
         }
 
         return (waiting, staying);
+    }
+
+    // Whether an hour has passed since something of a session still recording went, or since it began.
+    private static bool IsDue(List<LibrarySent> sent, ParkSession record, DateTime nowUtc)
+        => sent.Select(s => s.AtUtc).DefaultIfEmpty(record.Pieces.Select(p => p.StartUtc).DefaultIfEmpty(nowUtc).Min()).Max() <= nowUtc - WhileRecordingEvery;
+
+    // Whether a stretch is all there while the session goes on: every piece it is from is decided, and it ended inside the last or the next has nothing of it.
+    private static bool IsOver(ParkCatch whole, ParkSession record)
+    {
+        var from = whole.Parts.Select(p => record.Pieces.FirstOrDefault(d => d.Kept.Contains(p.Name))).ToList();
+
+        return from.TrueForAll(d => d is not null) && from[^1] is { } last
+            && (whole.Parts[^1].StartUtc.AddSeconds(whole.Parts[^1].Seconds + SameEndSeconds) < last.StartUtc.AddSeconds(last.HeardSeconds)
+                || record.Pieces.Any(d => d.Number == last.Number + 1));
     }
 
     private bool Wanted(Going going)
@@ -689,7 +717,7 @@ public sealed class ParkLibrary : IDisposable
             { Doing: "waiting", Waiting: 0 } => $"Nothing can be sent just now, because {Why(state.Reason)} Hamlet tries again every 15 minutes.",
             { Doing: "waiting" } => $"{Count(state.Waiting, "recording waits", "recordings wait")} to be sent, because {Why(state.Reason)} Hamlet tries again every 15 minutes.",
             { Doing: "sent" } => sent + more + stays,
-            _ => "Each session goes to your library by itself once it is sorted. Nothing waits to be sent." + stays,
+            _ => "What is kept goes to your library by itself, once an hour while it records. Nothing waits to be sent." + stays,
         };
     }
 

@@ -237,6 +237,102 @@ public sealed class TheNightReachesTheLibraryTests : LibraryFolder
         Assert.Equal([At("kept-0001-000.wav")], Recordings());
     }
 
+    /// <summary>
+    /// **IT GOES WHILE IT RECORDS, ONCE AN HOUR** (work instruction 609): two parts of a night sent while the third is still being recorded, and the rest as soon
+    /// as it has stopped. A stretch that may go on in the next piece waits for it, one being written waits, what he deleted is never sent, a public address gets
+    /// nothing, and nothing goes twice.
+    /// </summary>
+    [Fact]
+    public void ItGoesWhileItRecords()
+    {
+        MakeRemote();
+
+        var began = Now;
+        var folder = Path.Combine(Parked, Night);
+
+        void KeepAt(double seconds, string name, int length, string? followsOn = null)
+        {
+            Now = began.AddSeconds(seconds);
+            Keep(Night, name, "CQ DE W1AW K", length, followsOn);
+        }
+
+        void Decided(params string[][] kept) => ParkFiles.Save(
+            Path.Combine(folder, ParkSession.FileName),
+            new ParkSession(kept.Select((names, i) => new ParkSorted(i + 1, began.AddSeconds(300 * i), 7_055_000, 300, 10, 0, 290, null, names)).ToList()));
+
+        using var library = Library();
+
+        void SendAt(double minutes)
+        {
+            Now = began.AddMinutes(minutes);
+            library.SendNow();
+        }
+
+        KeepAt(70, "kept-0001-070", 10);
+        KeepAt(290, "kept-0001-290", 10);
+        KeepAt(330, "piece-02", 1);
+        Decided(["kept-0001-070", "kept-0001-290"]);
+
+        SendAt(59);
+        Assert.Equal((0, 0, "ready"), (Commits(), library.State.Waiting, library.State.Doing));
+        Answers = LibraryAnswer.Public;
+        SendAt(60);
+        Assert.Equal((0, 1, "refused"), (Commits(), library.State.Waiting, library.State.Doing));
+        Answers = LibraryAnswer.Private;
+        SendAt(61);
+        Assert.Equal([At("kept-0001-070.wav")], Recordings());
+
+        // The next piece is decided: the stretch went on into it and ended there. Another of it is deleted, and the third piece's is being written.
+        KeepAt(300, "kept-0002-000", 10, "kept-0001-290");
+        KeepAt(400, "kept-0002-100", 10);
+        KeepAt(610, "kept-0003-010", 10);
+        KeepAt(620, "piece-03", 1);
+        File.Delete(Path.Combine(folder, "piece-02.wav"));
+        Decided(["kept-0001-070", "kept-0001-290"], ["kept-0002-000", "kept-0002-100"]);
+        Assert.True(ParkCatches.Delete(Parked, ParkCatches.InSession(folder).Single(c => c.Parts[0].Name == "kept-0002-100")));
+
+        SendAt(120);
+        Assert.Single(Recordings());
+        SendAt(121);
+        Assert.Equal([At("kept-0001-070.wav"), At("kept-0001-290.wav"), At("kept-0002-000.wav")], Recordings());
+        Assert.Equal(2, Commits());
+
+        // Stopped: the rest goes at once.
+        File.Delete(Path.Combine(folder, "piece-03.wav"));
+        Decided(["kept-0001-070", "kept-0001-290"], ["kept-0002-000", "kept-0002-100"], ["kept-0003-010"]);
+        SendAt(122);
+        library.SendNow();
+        Assert.Equal([At("kept-0001-070.wav"), At("kept-0001-290.wav"), At("kept-0002-000.wav"), At("kept-0003-010.wav")], Recordings());
+        Assert.Equal((3, 0, "sent"), (Commits(), library.State.Waiting, library.State.Doing));
+        Assert.Single(Text("nights.txt").Split('\n', StringSplitOptions.RemoveEmptyEntries));
+        Assert.DoesNotContain("kept-0002-100", Git("log", "--all", "--name-only", "--format=%B"), StringComparison.Ordinal);
+    }
+
+    /// <summary>A stretch that ran to the end of a piece is over once the next piece is decided without it.</summary>
+    [Fact]
+    public void AStretchToThePiecesEndGoesOnceTheNextIsDecided()
+    {
+        MakeRemote();
+
+        var began = Now;
+
+        Now = began.AddSeconds(290);
+        Keep(Night, "kept-0001-290", "CQ", 10);
+        Keep(Night, "piece-03", "E");
+
+        ParkSorted Piece(int number, params string[] kept) => new(number, began.AddSeconds(300 * (number - 1)), null, 300, 0, 0, 300, null, kept);
+
+        using var library = Library();
+
+        Now = began.AddHours(2);
+        ParkFiles.Save(Path.Combine(Parked, Night, ParkSession.FileName), new ParkSession([Piece(1, "kept-0001-290")]));
+        library.SendNow();
+        Assert.Equal(0, Commits());
+        ParkFiles.Save(Path.Combine(Parked, Night, ParkSession.FileName), new ParkSession([Piece(1, "kept-0001-290"), Piece(2)]));
+        library.SendNow();
+        Assert.Equal([At("kept-0001-290.wav")], Recordings());
+    }
+
     /// <summary>A night does not bring the library to this PC: what is there already is never fetched, only its list.</summary>
     [Fact]
     public void TheLibraryIsNotFetched()
@@ -387,7 +483,7 @@ public sealed class TheNightReachesTheLibraryTests : LibraryFolder
     [InlineData("sent", "all", 0, 0, "")]
     [InlineData("sending", "sorted", 1, 0, "Sending 1 recording to your library now.")]
     [InlineData("sending", "sorted", 2, 0, "Sending 2 recordings to your library now.")]
-    [InlineData("ready", "all", 0, 0, "Each session goes to your library by itself once it is sorted. Nothing waits to be sent.")]
+    [InlineData("ready", "all", 0, 0, "What is kept goes to your library by itself, once an hour while it records. Nothing waits to be sent.")]
     [InlineData("waiting", "not_let_in", 0, 0, "Nothing can be sent just now, because the library did not let this PC in. Sign in to it once with git on this PC. Hamlet tries again every 15 minutes.")]
     [InlineData("waiting", "stopped_partway", 1, 0, "1 recording waits to be sent, because the sending stopped partway. Hamlet tries again every 15 minutes.")]
     [InlineData("waiting", "no_git", 2, 0, "2 recordings wait to be sent, because git is not on this PC. Hamlet tries again every 15 minutes.")]
