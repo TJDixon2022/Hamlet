@@ -1,13 +1,13 @@
 PROTOCOL: 2
 PROJECT: Hamlet
 STATE: EXECUTING
-TASK: 3 of 4
+TASK: 4 of 4
 WORK_INSTRUCTION: 609 - Hear the whole filter
 BALL: code
 NEXT_PASTE: none
 RULES_AT: HM-DEC-308 (2026-12-22)
-UPDATED: 2026-12-25T19:42:08-05:00
-NOTE: the move ships off, its gate failed on noise; now the strength figure
+UPDATED: 2026-12-25T19:44:43-05:00
+NOTE: strength is done; now sending once an hour while recording
 MACHINE: LABMACHINE
 
 ---
