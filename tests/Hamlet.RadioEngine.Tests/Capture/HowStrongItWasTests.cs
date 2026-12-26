@@ -100,6 +100,7 @@ public sealed class HowStrongItWasTests(ITestOutputHelper output) : ParkPieces
     /// <param name="pitchHz">The radio's CW pitch, or null where it was not written down.</param>
     [Theory]
     [InlineData(400, 600.0)]
+    [InlineData(425, 600.0)]
     [InlineData(600, 600.0)]
     [InlineData(800, null)]
     [InlineData(700, 900.0)]

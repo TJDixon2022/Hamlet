@@ -4,6 +4,23 @@ Questions with owner and severity. `owner` is who must act next. Format in
 `CLAUDE.md` §3.
 
 ---
+id: HM-OPEN-099
+status: open
+owner: claude
+raised: 2026-12-25
+severity: slows
+blocks: tests that wait for background work can fail on the engine line, so a red line there may mean nothing
+refs: tests/Hamlet.RadioEngine.Tests/Cw/TheRecordingsScoreboardTests.cs (Score), tests/Hamlet.RadioEngine.Tests/Cw/TheW1awTableTests.cs (Score), docs/carry-forward-tests.txt, unit 609
+---
+
+The scoreboard tests hold every worker thread while they read, and tests beside them wait up to a minute for one.
+
+Unit 609's engine line failed 7 of 425, each a wait that ran out: four cases of `WhatEachAnswerMeans`, `TheyStartAgainThreeTimesAndNoMore`,
+`TheLibraryHasALineASession` and `ItGrowsWithTheLibrary`. All pass by themselves in 3 seconds or less. Beside `TheScoreboardFallsNowhere` the last two took 57
+and 54 seconds; beside unit 609's own sound tests they took 3 and 2. `Parallel.ForEach` over long reads on the shared thread pool is the likely cause. Giving
+those reads threads of their own, or a collection that runs alone, should end it. Neither was tried.
+
+---
 id: HM-OPEN-098
 status: closed
 owner: claude
