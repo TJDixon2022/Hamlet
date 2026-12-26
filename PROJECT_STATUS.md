@@ -6,8 +6,8 @@ WORK_INSTRUCTION: 610 - Build the measure
 BALL: code
 NEXT_PASTE: none
 RULES_AT: HM-DEC-308 (2026-12-22)
-UPDATED: 2026-12-26T10:30:03-05:00
-NOTE: task 2 is pushed; the measure is being built
+UPDATED: 2026-12-26T10:34:48-05:00
+NOTE: the measure's counting is written; its tests are running (step 0 of 10 min)
 MACHINE: LABMACHINE
 
 ---
