@@ -6,8 +6,8 @@ WORK_INSTRUCTION: 609 - Hear the whole filter
 BALL: code
 NEXT_PASTE: none
 RULES_AT: HM-DEC-308 (2026-12-22)
-UPDATED: 2026-12-25T19:48:47-05:00
-NOTE: the five outside tools are running over the changed lines (step 1 of 60 min)
+UPDATED: 2026-12-25T19:49:20-05:00
+NOTE: outside tools running with the fast tests; records being written (step 1 of 60 min)
 MACHINE: LABMACHINE
 
 ---
