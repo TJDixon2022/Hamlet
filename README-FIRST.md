@@ -2,7 +2,7 @@
 
 ```
 PROJECT:  Hamlet. Master copy: github.com/TJDixon2022/Hamlet (public)
-CURRENT:  1.13.292, unit 607
+CURRENT:  1.13.294, unit 609
 UPDATED:  2026-12-24
 OWNER:    Tim Dixon
 KEPT BY:  the Hamlet project. This file is updated in the same commit as every unit and every night.
@@ -208,9 +208,10 @@ scans. None of it belongs in this public repository.
 | Readings that agree can all be wrong, being one network (unit 608) | Say "agreement between readings", never accuracy. In the proof the strongest made call agreed less than a weak one |
 | A test let background work finish within one second by the clock, and a busy PC outlasted it (unit 608) | Wait for the work itself, and carry the last answers out with silence |
 | Stryker switches its faults into the whole engine, whichever files it is given (unit 608) | Every test that reads sound becomes ten times slower. Leave out the tests with the real reader or a real git: then it finishes in 40 minutes |
-| Five Stryker workers ran the PC out of memory (unit 608) | Three |
+| Five Stryker workers ran the PC out of memory (unit 608), and three ran it low (unit 609) | Two, and even then one run of four that got that far stopped for memory |
 | A gate of made noise passed while October's own recordings printed four more letters in silences (unit 609) | Judge noise on real recordings too, and just before a call, where the quiet rule lets strays through |
 | `code-check.py` was started without a filter and stopped after a few minutes (unit 609) | Copy the filter from the last `code-check\` file and add the unit's own fast tests |
+| The scoreboard tests slow whatever runs beside them, and seven waits on the engine line ran out (unit 609, HM-OPEN-099) | Run the failed ones by themselves before believing a red line |
 | Test runs that read sound took over 8 minutes when put together (unit 609) | Build Release, split them by test case and run two at a time: 2 to 3 minutes each |
 | `SESSION.lock` is not in `.gitignore` | Never commit it |
 | The sync leaves `PLANNING_PROMPT.md` alone when the version is unchanged (unit 602) | After changing the card or a `CC-RULE:` line, regenerate it as unit 602's `output.md` says |
@@ -223,7 +224,7 @@ scans. None of it belongs in this public repository.
 | Phase | CW requirements: steps 0 to 2 done; 3 to 7, 9 and 11 partial; 8 and 12 not started (`PHASE_STATUS.md`) |
 | Last unit | 609: the sound can be moved so that DeepCW hears the whole filter, but it ships off, because it printed more in silences. Strength is measured inside the filter only, and the library gets what is kept once an hour while recording |
 | Last night | 2026-12-08, second night: reviewed, approved and on `main` |
-| Tests (passed / failed / skipped) | Unit 608: app line 305 / 0 / 0; engine line 378 / 1 / 0. The one was this unit's, waited by the clock on a busy PC, and is repaired; the line was not run again (HM-DEC-301). Tests on neither line that fail: HM-OPEN-093, 094, 096 and 097, and `output.md` section 4 |
+| Tests (passed / failed / skipped) | Unit 609: app line 305 / 0 / 0; engine line 418 / 7 / 0. The seven are waits that ran out and pass by themselves (HM-OPEN-099); the line was not run again (HM-DEC-301). Tests on neither line that fail: HM-OPEN-093, 094, 096 and 097, and `output.md` section 4 |
 | Open defects | Night findings T-22, T-26, T-27 and T-28 (`NightShift/tasks.json`); HM-OPEN-091 to 097. HM-OPEN-092 concerns the dial |
 | Open questions for Tim | The state of eight old rulings (unit 606's `output.md`), the asks at the end of `output.md`, and the open entries in `OPEN_ISSUES.md` that name him |
 | Waiting on others | Requests Hamlet-001, 002, 004 and 005, in ProjectStandard |

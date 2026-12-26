@@ -1,156 +1,119 @@
-UNIT:       608 - complete at task 5 of 5 (The recordings' library) - 2026-12-25 02:02
+UNIT:       609 - complete at task 4 of 4 (Hear the whole filter) - 2026-12-25 23:24
 STANDARD:   STANDARD: 9.1.0 current (CHANGES: none open)
-TOOLS:      Lizard, Roslynator, AltCover and Stryker.NET ran; Cppcheck not for this code; 527 findings, all answered; nothing owed (`code-check/unit-608.md`)
+TOOLS:      CODE-CHECK: OK - Lizard, Roslynator, AltCover ran; Cppcheck not for this code; Stryker.NET OWED to the next unit; 54 findings, 0 unanswered (code-check/unit-609.md)
 PHASE GOAL: Hamlet meets the CW requirements
-UNIT GOAL:  The Morse a night keeps reaches a private library by itself, with a draft of what was sent
-ADVANCED:   yes - recordings of real hands can now be collected in one place; how well Hamlet reads has not changed
-NUMBER:     in the proof, 2 of 2 recordings reached a library on this disk, and a second sending added nothing
-DRIFT:      0 consecutive units without advance (was 0)
+UNIT GOAL:  Hamlet reads, checks and keeps Morse anywhere in the radio's filter, low tones too
+ADVANCED:   no - the way to do it is built and works, but it printed more letters in silences, so by the gate it ships off
+NUMBER:     unchanged - 320 on October's recordings, before and after, as shipped
+DRIFT:      1 consecutive unit without advance (was 0)
 
 ## 1. What Claude did
 
-Unattended, 2026-12-24 16:42 to 2026-12-25 02:02, on LABMACHINE, branch `main`, from `c0e2d254`, gate confirmed. No radio is attached. Nothing keyed, transmitted or opened a serial port, and nothing was sent to a real library, so neither GitHub nor a radio has been part of any test.
+**Complete. The low tones can now be read, but that is switched off: it failed one of the gate's three conditions.** Strength and the hourly sending are in.
+
+Unattended, 2026-12-25 from 18:26, on LABMACHINE, branch `main`, from `544fc7a7`, gate confirmed. No radio is attached. Nothing keyed, transmitted or opened a serial port. Nothing was sent to the real library or changed in it.
 
 | Task | Result |
 |---|---|
-| 1. Sending | Each sorted session goes by itself; a public address is refused (`f86b1a2c`) |
-| 2. A draft of what was sent | Beside every recording, and it says at its top that nobody has checked it (`bb938704`) |
-| 3. The index | One row a recording, split by operator (`653ff881`) |
-| 4. A night in one line | In `Caught` and in the library (`860dbe43`) |
-| 5. Proof, tools, records | The proof (`7249ec83`), the owed check of the recorder and sorter, version 1.13.293 |
+| 1. The move | Built, behind a switch (`6101a841`). The capture sheet, a kept recording's sheet and the record now name the part of the filter DeepCW does not hear |
+| 2. The gate | Failed on noise, so the switch is off (`cf571384`). The learned reader still prints under 450 Hz |
+| 3. Strength | Noise is measured only inside the filter (`a4484790`) |
+| 4. Hourly sending, proof, tools | In (`9ace319c`), version 1.13.294 |
 
 **Tests**
 
-| Run | Result | After |
-|---|---|---|
-| App line | 305 of 305 | |
-| Engine line | 378 of 379 in 29 minutes | The one is a new test of mine, `ItsThreadIsWoken`. It waited a minute for a real sending while the tools kept the PC busy. It now needs no sending, takes a second, and passes |
-
-Neither line was run again after that repair, the small tidying the tools asked for in the library, or the last tests (HM-DEC-301). I ran the tests of what had changed by themselves, and they pass.
-
-**`InTheBackgroundTheyAnswerTheSame` no longer depends on how busy the PC is.** It gave the last readings one second by the clock. I made the work slow on purpose and got unit 607's failure; now silence carries the last answers out and the test waits for the work itself.
-
-**The outside tools**
-
-- **All of them finished in the last run, inside the 60 minutes, and nothing is owed.** That includes the check of unit 607's recorder and sorter that was still owed. It took 40 minutes.
-- **Stryker makes small faults to see whether a test notices: 871 of 1,339 were caught.** To finish in time that run left out the tests that read real sound or use a real git, so many of the rest are lines those tests hold. Others are log words, or limits where equal is the same. Each has its reason in `code-check/unit-608.md`.
-- **None of it was a fault in Hamlet, and none in what is deleted. It found rules without a test, and those that could cost you something now have one:**
-
-| Rule | What could have gone wrong unseen |
+| Run | Result |
 |---|---|
-| The read-back check before a delete, and a file that is not Hamlet's | Morse deleted without a good copy |
-| The half minute of quiet kept each hour | Taken from another place than its name says, with Morse in it |
-| The recorder with another sound card | A hole that is not there |
-| Its notes beside each piece | Nothing to sort from after a crash |
-| The folder full just as the sound stops | Not said |
-| A place only the check readings heard | Written twice, or at the wrong second |
-| Strength through a narrow filter | A station far stronger than it was |
+| App line | 305 of 305 |
+| Engine line | **418 of 425.** Seven waits ran out |
 
-- **By hand, where Stryker cannot follow the tests or had left them out:** I put in about 35 faults one at a time and took each out again. Five still go unnoticed. Three change nothing, one could change what a draft quotes beside a doubt, and one moves the measured strength by less than the 1.5 dB its test allows. None touches what is kept.
-- **Tests run 935 of the 975 changed lines** (the last run, without the slower tests, 844). The rest are mostly the ways out when a disk or git fails partway.
+- **The seven pass by themselves, in 4 seconds or less.** Beside the scoreboard test, which was there before, two of them took 54 and 57 seconds. Beside this unit's own tests they took 3 or less. So I think that test starves them, and logged it as HM-OPEN-099. I did not run the line again (HM-DEC-301).
+- The scoreboard itself passed: 320, with 13 letters invented and 11 in silences, all as recorded.
 
-**Decision recorded, HM-DEC-314, in full**
+**The outside tools.** On the final code Lizard, Roslynator and AltCover ran: 54 findings, all answered. **Stryker is owed to the next unit**: it stopped when under 400 MB of memory was left.
 
-> **The kept Morse of `Park & record` may go to a private GitHub repository of the operator's own, `hamlet-recordings`** (work instruction 608). Tim, 2026-12-24, to the planner's question: "Yes." It covers the stretches kept from the sessions `Park & record` makes, each with its sheet, its letters and a draft of what was sent, and nothing else. It narrows "nothing is uploaded" in HM-DEC-018 for this and for nothing else: telemetry still carries no callsign, no text and no audio. For anybody else the feature does not exist until they give an address of their own. Hamlet asks that address without a login before every sending, and one that anybody can open is refused; it uses the sign-in git already has on that PC and asks for, keeps and writes no token. Once in the library a recording is never changed or deleted by the program, and neither is what the PC holds (HM-DEC-313). The draft says at its top that it is not known to be what was sent. In the index one operator is never in both `train` and `test`, and a stretch with no callsign is in neither until somebody says who it is. The October recordings stay the test and are never trained on.
->
-> *Why:* Recordings that stay on the radio's PC cannot be trained on, and carrying them by hand is what Tim is not to do.
+- Its last whole run was one commit earlier, on the same product code, before one test line was added. It caught 439 of 700 faults. The other 261 were not answered one by one, and the next unit's run will list them again.
+- Most of those are in code whose tests read real sound, which I leave out because they make the run too slow, and in `ParkStation`, which this unit did not change.
+- Its findings led to new tests for the recorder's pitch, the hour, strength beside the edge, and a pitch turned while listening.
+- I put four faults in by hand where the slow tests are the guard. Three were caught, one of them only after I added a harder case. **One is not caught:** if the CW pitch turns while both edges of the filter stay where they were, no test would notice the turn being missed.
 
-**Choices I made where the instruction was silent**
+**Choices I made**
 
 | Choice | Because |
 |---|---|
-| "A night" of 200 MB is any 24 hours | Nothing says where a night ends, and one sorted past noon would have counted as two |
-| The recordings go as they are, not compressed | Compressing needs a new component. At 200 MB a day the library would pass the size GitHub advises within weeks |
-| A recording's sheet goes whole | It holds the radio's state (dial, mode, meters) and names no person, place or PC |
-| Strength is measured from the recording: the tone over the noise beside it, in decibels | Nothing kept it before. It is not a signal report |
-| About one new operator in five is `test`, decided by the callsign alone | The same on any PC |
-| Two operators already on different sides make a recording `unknown` | One operator is never on both |
-| The groups in a night's line: 10 and 20 dB, 15 and 25 words a minute | The instruction named strength and speed, not the lines between |
-| Another address gets everything again | A new library has none of it |
+| The gate counts as failed, though made noise stayed silent | October's real recordings printed 15 letters in silences where there were 11. The scoreboard guard refuses that, and loosening it is yours |
+| No ruling HM-DEC-315 | With the switch off, HM-DEC-308 and 310 are still true |
+| The hour counts from that session's last sending, or from its start | The instruction said once an hour, not from when |
+| A turned CW pitch starts a new piece | Each piece then has one pitch to be read at |
+| Two workers for the tools, not three (`CLAUDE.md`) | The PC ran low on memory with three |
 
-**Read:** `rules\cw.md`, `rules\design.md`, `rules\test.md`, `rules\verify.md`, `AI_CODE_GUARDRAILS.md`, `CLAUDE_CODE.md` from section 6.
+**Read:** `rules\cw.md`, `rules\design.md`, `rules\test.md`, `rules\verify.md`, `AI_CODE_GUARDRAILS.md`, `DEEPCW_SPEC.md`, `STANDARD_RULES.md` section 4, `CLAUDE_CODE.md` sections 6 to 8.
 
 ## 2. What the owner should expect
 
-- **Nothing is sent until you paste an address.** Until then Hamlet works as before.
-- **A sending starts once a session is sorted,** up to 200 MB in any 24 hours, the best-agreed recordings first. The rest goes the next day.
-- **With the network or the sign-in missing it waits,** says so in `Caught`, and tries every 15 minutes. Recording goes on.
-- **A recording you delete before it is sent never goes.** One already sent stays in the library; delete it there yourself.
-- **The drafts contain wrong letters, some of them agreed on by all the readings.** Do not train on them unchecked.
-- **An operator from your October recordings could land in `train`.** Those recordings themselves are never used. If you want one kept out, write `test` in that row of `index.csv`; later rows follow it.
+- **What prints on the terminal has not changed.** A station with a low tone is still read badly or not at all: with a CW pitch of 600, that is one under about 400 Hz. `Park & record` can still delete one.
+- **What `Park & record` keeps now goes to your library about once an hour while it records,** and the rest when it stops. A stretch that may still be going on waits. Everything promised before holds: a public address gets nothing, nothing goes twice, what you deleted never goes, and no more than 200 MB goes in 24 hours.
+- **New recordings show a lower, truer strength** where the station sat near the filter's edge. Rows already in the library keep their old figure.
 
 ## 3. What you should see
 
-**Once, on the radio's PC:**
+| Made keying, 40 letters, CW pitch 600 | As it is now | With the move |
+|---|---|---|
+| 350 Hz: clean, 6 dB, 6 dB | 5, 0, 0 | 40, 40, 40 |
+| 375 Hz: clean, 6 dB, 6 dB | 5, 2, 0 | 40, 40, 40 |
+| Each of 400, 425, 450, 475, 500, 550, 600, 650, 700, 750, 800, 825, 850, 875, 900, 925, 950, 1000 Hz | 40, 40, 40 | 40, 40, 40 |
 
-1. On GitHub, make a repository named `hamlet-recordings` and choose **Private**.
-2. Sign in to it once with git on that PC: in a command window type `git ls-remote ` and the repository's address, and finish the sign-in it opens.
-3. In Hamlet, CW tab, `Caught`, paste the same address in the `Library` box. The line under it should change to say it is ready, or what is in the way.
+| October | As it is now | With the move |
+|---|---|---|
+| Hand sent, right of 363 | 343 | 343 |
+| Bryan, right of 144 | 127 | 128 |
+| Ken, right of 76 | 50 | 52 |
+| W1AW, right of 2151 | 2142 (from the scoreboard) | 2142 |
+| **Letters in silences** | **11** | **15** |
 
-![Sending on](assets/unit608-library-on.png)
+| Noise | As it is now | With the move |
+|---|---|---|
+| 24 minutes of made noise | 0 letters | 0 letters |
+| 48 times ten seconds of noise before a call | 9 letters | 12 letters |
 
-*On.*
+**Your two recordings from today,** read again here and not checked by ear. Brackets mark letters the check readings doubt.
 
-![Sending off](assets/unit608-library-off.png)
+| Recording | | Text |
+|---|---|---|
+| 20:29:57 UTC | now | `MI? [Z]Q W1AW/0 [D]E [Q][H] W1AW/0 NE CQ W1AW/0 NE W1AW/0 NE` |
+| | with the move | `[K][E]8MI? CQ W1AW/0 NE KE8NI 5I TU W1AW/0 NE CQ W1AW/0 NE CQ W1AW/0 NE` |
+| 20:26:37 UTC, the part that differs most | now | `KD2EP[N] 5NN [B] TU` |
+| | with the move | `KD2EPM 5NN NE TU` |
 
-*Off, as it is until you paste an address.*
+**Strength:** a station made 15 dB strong now reads 14.8 to 15.8 dB at six places in the filter, two of them 50 Hz from its edge.
 
-![An address refused](assets/unit608-library-refused.png)
+**What you do**
 
-*Refused, because the address is public. All three were made without a radio, from made recordings; the address shown is an example.*
-
-**One night in the library, from the proof:** five minutes of made sound with two calls in it, one strong and one weak.
-
-| File | What it is |
-|---|---|
-| `recordings/2026-12-24-020000/kept-0001-011.wav`, `.txt`, `.json` | The sound, its sheet and its letters |
-| `recordings/2026-12-24-020000/kept-0001-011.draft.txt` | The draft |
-| the same four for `kept-0002-036` | The second recording |
-| `index.csv` | One row a recording |
-| `nights.txt` | One line a session |
-
-The index (`checked_by` is yours to fill):
-
-| recording | seconds | strength | speed | callsigns | agreed | split |
-|---|---|---|---|---|---|---|
-| `kept-0001-011` | 99.27 | 35.0 dB | 16 WPM | W1AW | 15 of 20 | train |
-| `kept-0002-036` | 108.81 | 10.9 dB | 16 WPM | K1ABC | 27 of 31 | train |
-
-The night's line: "Agreement between readings, not letters right: 42 of 51 letters (82%). By strength: 10 to 20 dB 87% of 31, over 20 dB 75% of 20. By speed: 15 to 25 WPM 82% of 51."
-
-A draft:
-
-```
-A DRAFT, AND NOT KNOWN TO BE WHAT WAS SENT. It is what Hamlet's readings made of this recording. Nobody has checked it by ear.
-
-recording  kept-0001-011
-started    2026-12-24 02:00:11 UTC
-readings   one network, three times: the sound as it was, and played at 0.90 and 1.25 times the speed
-agreed     15 of 20 letters, which is agreement between readings and not letters right
-text       (U) (E) CQ CQ DE W1AW W1AW K (T) (D) (N)
-```
-
-It goes on to list each doubt and what every reading said there. Here the doubts are the hiss before and after the call.
-
-**The rest of the proof:** with the network gone it waited and said so; a public address got nothing; a second sending, and one after Hamlet had lost its own list of what was sent, added nothing.
+1. Answer the one question in section 4.
+2. Update Hamlet on the radio's PC to 1.13.294.
+3. After an hour of `Park & record`, look at the line in `Caught`: it should say what was sent, if anything was kept.
 
 ## 4. What's blocking us
 
-Nothing blocks, and there is no question for Tim.
+**One question for Tim: shall the move be turned on, at the cost of a few more stray letters?**
 
-**Limits met and steps not finished**
-- Stryker did not finish on the engine in the first two recorded runs: one reached 60 minutes, the other ran low on memory after 56. The third and fourth finished, with fewer tests. It puts its faults into the whole engine, whichever files are asked for, and that slows every test that reads sound. With 120 minutes the slower tests could stay in, so I suggest that limit.
-- Claude Code stopped the first tools run when memory ran low, with five workers. I went back to three.
-- One separate Stryker run hit my 50-minute limit and left no result. I ran it again with fewer tests.
+- **I recommend yes.** It loses no right letter in any of the four groups, and on today's recording it reads `KE8NI`, which Hamlet missed. Nobody has checked that by ear.
+- **The cost, on October's recordings, is four more stray letters** in silences: `E`, `G`, `V`, `E`. Three print dimmed and one does not. The sound has no keying at any of them. Each came just before a station started.
+- A yes also needs the scoreboard guard raised from 13 invented and 11 in silences to 17 and 15. The next unit then flips the switch and records the ruling.
+
+**Limits met**
+- Two test runs reached their limits early on (8 minutes together) because I ran too much at once. Four later parts did too, and I split them. The noise run had printed its result before its limit.
+- The outside tools took seven runs. The first I stopped, because I had left out the filter. Claude Code stopped the second when memory ran low. The third I stopped short of its hour, because slow window tests held it up. The next three finished; I ran them again because I had added tests. The seventh is the one that ran out of memory.
 
 **Not proved here**
-- Nothing has gone to GitHub itself. Only its answers to somebody not signed in were checked, against Hamlet's own public repository. The first real sending is yours.
-- The sending uses the git and the sign-in on the radio's PC, which I have not seen.
+- The hourly sending has run against a repository on this disk only, from made recordings, with git real and the clock made.
+- Nothing here has met a radio.
 
 **Seen and left alone**
-- The CW tab still says 723 characters against a limit of 550 (`HowMuchTheApplicationSaysTests`), as before this unit. `Caught` has a limit of its own now, 350, and says 231.
+- The CW tab says 723 words against a limit of 550, as at the commit this unit started from.
+- A callsign can still lose a broken dash (`L1AW`); that is parked.
 
-**Suggested next:** your first night with a library, then checking recordings by ear so that some can be trained on.
+**Suggested next:** the yes or no above, then checking recordings by ear.
 
 ### Asks still outstanding
 
