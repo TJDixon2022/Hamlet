@@ -121,7 +121,7 @@ public sealed class TheExamIsShutTests : IDisposable
         Assert.DoesNotContain("1970", File.ReadAllText(_list), StringComparison.Ordinal);
     }
 
-    /// <remarks>Somebody who hears a doubtful letter writes beside the key, not in it: the key is the one sealed, and the range narrows.</remarks>
+    /// <summary>Somebody who hears a doubtful letter writes beside the key, not in it: the key is the one sealed, and the range narrows.</summary>
     [Fact]
     public void WhatIsHeardChangesNoKey()
     {

@@ -13,7 +13,7 @@ namespace Hamlet.RadioEngine.Tests.Cw.Measure;
 /// the key holds all he sent. The text is marked as <see cref="CwKeyText"/> has it. What was heard is a line a letter: its number, counted from 1 over the
 /// file's doubtful letters, and the letter, or <c>-</c> where nothing was sent there. A letter two people heard differently is as doubtful as before.
 /// </remarks>
-internal static class CwKeyFolder
+internal static partial class CwKeyFolder
 {
     /// <summary>The recordings of a folder that have keys.</summary>
     /// <param name="folder">The folder.</param>
@@ -82,10 +82,13 @@ internal static class CwKeyFolder
     private static string Narrow(string text, Dictionary<int, string> heard, ref int number)
     {
         var n = number;
-        var narrowed = System.Text.RegularExpressions.Regex.Replace(text, @"\{[^}]*\}", m => heard.TryGetValue(++n, out var was) ? (was == "-" ? string.Empty : was) : m.Value);
+        var narrowed = Mark().Replace(text, m => heard.TryGetValue(++n, out var was) ? (was == "-" ? string.Empty : was) : m.Value);
 
         number = n;
 
         return narrowed;
     }
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"\{[^}]*\}")]
+    private static partial System.Text.RegularExpressions.Regex Mark();
 }

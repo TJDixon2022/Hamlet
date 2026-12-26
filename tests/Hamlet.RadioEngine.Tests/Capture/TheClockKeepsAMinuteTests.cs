@@ -40,7 +40,7 @@ public sealed class TheClockKeepsAMinuteTests : LibraryFolder
     }
 
     // Every sample says when it was heard: the seconds in it, and the sample within the second.
-    private static float Said(long sample) => (((sample / Rate) % 200) - 100) / 128f + ((sample % Rate) / (float)Rate / 256f);
+    private static float Said(long sample) => ((((sample / Rate) % 200) - 100) / 128f) + ((sample % Rate) / (float)Rate / 256f);
 
     // A piece of a session that began at this many seconds past two o'clock.
     private ParkPiece Lay(int number, double at, double seconds, long firstSample, ParkRadio? radio = null, params CaptureHole[] holes)

@@ -50,6 +50,21 @@ public sealed class RadioWaitTests
         Assert.Null(new RadioWait(Opened, false).Next(Opened, "COM3", ["COM3"], ["com3"]));
     }
 
+    /// <summary>Another port's five minutes are up on the second, not after it, and of two that are due the one left longest goes first.</summary>
+    [Fact]
+    public void FiveMinutesAreFiveMinutes()
+    {
+        var wait = new RadioWait(Opened, false);
+
+        Assert.Null(wait.Next(At(299), "COM3", ["COM3", "COM7"], ["COM3"]));
+        Assert.Equal("COM7", wait.Next(At(300), "COM3", ["COM3", "COM7"], ["COM3"]));
+        Assert.Equal("COM5", wait.Next(At(301), "COM3", ["COM3", "COM5", "COM7"], ["COM3"]));
+        Assert.Null(wait.Next(At(599), "COM3", ["COM3", "COM5", "COM7"], ["COM3"]));
+        Assert.Equal("COM7", wait.Next(At(600), "COM3", ["COM3", "COM5", "COM7"], ["COM3"]));
+        Assert.Equal("COM5", wait.Next(At(601), "COM3", ["COM3", "COM5", "COM7"], ["COM3"]));
+        Assert.Equal("COM7", wait.Next(At(950), "COM3", ["COM3", "COM5", "COM7"], ["COM3"]));
+    }
+
     /// <summary>A lost link is looked for afresh, its own port at once.</summary>
     [Fact]
     public void ALostLinkIsLookedForAtOnce()

@@ -171,10 +171,10 @@ public sealed class TheMeasureCountsTests
         Assert.Equal((8, 7, 1), (line.Sent, line.Right, line.Wrong));
     }
 
-    /// <remarks>
+    /// <summary>
     /// The boards' "right" is the letters of the key less every edit, so an added letter has already come off it: it is the measure's right less its
     /// invented wherever nothing was printed at the ends.
-    /// </remarks>
+    /// </summary>
     [Theory]
     [InlineData("CQ DE W1AW", "CQ DE W1AW")]
     [InlineData("CQ DE W1AW", "CQ E W1TAW")]

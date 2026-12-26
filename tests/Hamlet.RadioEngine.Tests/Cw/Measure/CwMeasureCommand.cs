@@ -88,7 +88,7 @@ public static class CwMeasureCommand
 
         void Score(IReadOnlyList<CwKeyedSound> sounds) => output.Write(CwMeasure.Table(Read(sounds)));
 
-        switch (args.FirstOrDefault())
+        switch (args.Count > 0 ? args[0] : null)
         {
             case "practice" when args.Contains("--list"):
                 File.WriteAllText(Path.Combine(CwFixtures.Folder, "PRACTICE.md"), CwPractice.Document());

@@ -254,7 +254,7 @@ internal sealed partial class CwExam(string listPath)
         }
     }
 
-    private static IReadOnlyList<(string Wav, string Key)> Pairs(string folder)
+    private static List<(string Wav, string Key)> Pairs(string folder)
         => Directory.GetFiles(folder, "*.wav").Order(StringComparer.Ordinal).Select(w => (w, Path.ChangeExtension(w, ".key.txt"))).Where(p => File.Exists(p.Item2)).ToList();
 
     private string Text() => File.Exists(listPath) ? File.ReadAllText(listPath).ReplaceLineEndings("\n") : Empty;

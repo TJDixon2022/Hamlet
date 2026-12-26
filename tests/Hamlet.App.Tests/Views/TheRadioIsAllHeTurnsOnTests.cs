@@ -322,6 +322,39 @@ public sealed class TheRadioIsAllHeTurnsOnTests : IDisposable
         }
     }
 
+    /// <summary>The radio's own port hangs as it is asked. Once Windows lets go of it, it is asked again and the evening is recorded: nobody has to press anything.</summary>
+    [AvaloniaFact]
+    public async Task APortThatHungIsAskedAgainOnceItIsFree()
+    {
+        _radio.Stuck.Add("COM3");
+
+        var (window, panel) = await Open();
+
+        try
+        {
+            await Pass(window, panel, 30);
+            Assert.False(panel.IsConnected);
+            Assert.Single(_radio.Opened);
+
+            _radio.Stuck.Clear();
+            _radio.Free.SetResult();
+
+            for (var i = 0; i < 60 && !panel.IsConnected; i++)
+            {
+                await Task.Delay(50);
+                await Pass(window, panel, 1);
+            }
+
+            await Until(window, panel, () => Records(panel));
+            Assert.Equal(2, _radio.Opened.Count);
+        }
+        finally
+        {
+            _radio.Free.TrySetResult();
+            await Close(window, panel);
+        }
+    }
+
     /// <summary>The training radio is not the radio, and one he chose himself is not taken from him. A radio he disconnected himself stays disconnected.</summary>
     [AvaloniaFact]
     public async Task WhatHeChoseHimselfStays()

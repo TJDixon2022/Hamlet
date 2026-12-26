@@ -48,7 +48,7 @@ internal static partial class CwPractice
     };
 
     /// <summary>Why a recording with something of a key is not scored.</summary>
-    private static readonly IReadOnlyDictionary<string, string> NotScored = new Dictionary<string, string>(StringComparer.Ordinal)
+    private static readonly Dictionary<string, string> NotScored = new Dictionary<string, string>(StringComparer.Ordinal)
     {
         ["cw-2026-08-17-013347"] = "only a callsign in it is settled",
         ["cw-2026-08-17-134712"] = "only a callsign in it is settled",

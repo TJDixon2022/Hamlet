@@ -31,7 +31,7 @@ public sealed class TheScoreboardsStarveNobodyTests
         Assert.IsType<FormatException>(Assert.Throws<AggregateException>(() => OwnThreads.Run<int>(() => throw new FormatException()).Value).InnerException);
     }
 
-    /// <remarks>What stands on the engine line and reads sound for minutes; a new one that goes back to the pool is found here and not on a busy PC.</remarks>
+    /// <summary>What stands on the engine line and reads sound for minutes; a new one that goes back to the pool is found here and not on a busy PC.</summary>
     [Theory]
     [InlineData("TheRecordingsScoreboardTests")]
     [InlineData("TheW1awTableTests")]

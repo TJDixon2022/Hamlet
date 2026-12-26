@@ -35,7 +35,7 @@ public sealed class ThePracticeListTests
         Assert.Equal([76, 144], keys.Where(k => k.KeyFrom == "a draft").Select(k => k.Text.Letters.Length));
     }
 
-    /// <remarks>Marking a letter doubtful changes no reference: without the marks each is the board's, letter for letter.</remarks>
+    /// <summary>Marking a letter doubtful changes no reference: without the marks each is the board's, letter for letter.</summary>
     [Fact]
     public void ADoubtfulLetterChangesNoReference()
     {

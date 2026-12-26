@@ -209,7 +209,7 @@ internal static class CwMeasure
     }
 
     // One stretch: its line, and which of its printed letters lie outside a key that is only a part.
-    private static (CwSenderCount Line, IReadOnlySet<int> Free) Line(CwKeyedStretch key, IReadOnlyList<Printed> mine)
+    private static (CwSenderCount Line, HashSet<int> Free) Line(CwKeyedStretch key, IReadOnlyList<Printed> mine)
     {
         var sent = key.Text.Letters;
         var decode = string.Concat(mine.Select(l => TheRecordingsScoreboardTests.Letters(l.Text)));

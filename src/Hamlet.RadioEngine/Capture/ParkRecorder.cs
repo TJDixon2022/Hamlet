@@ -218,6 +218,22 @@ public sealed class ParkRecorder : IDisposable
         }
     }
 
+    // Not knowing is not having left: a radio that stops answering is where it last said it was. One that was switched off may come back anywhere.
+    private static ParkConditions Known(ParkConditions now, ParkConditions before)
+    {
+        var (inCw, radio) = now.NoRadio is null ? (before.InCw, before.Radio) : (null, ParkRadio.Unknown);
+
+        return now with
+        {
+            InCw = now.InCw ?? inCw,
+            Radio = new ParkRadio(
+                now.Radio.FrequencyHz ?? radio.FrequencyHz,
+                now.Radio.Mode.Length > 0 ? now.Radio.Mode : radio.Mode,
+                now.Radio.FilterHz ?? radio.FilterHz,
+                now.Radio.PitchHz ?? radio.PitchHz ?? now.PitchSettingHz),
+        };
+    }
+
     /// <summary>Take in what the app knows now: whether the radio is in CW, whether it is sending, and where the dial is.</summary>
     /// <param name="now">What it knows.</param>
     public void Tick(ParkConditions now)
@@ -226,18 +242,9 @@ public sealed class ParkRecorder : IDisposable
 
         lock (_gate)
         {
-            // Not knowing is not having left: a radio that stops answering is where it last said it was. One that was switched off may come back anywhere.
-            var before = now.NoRadio is null ? _now : _now with { InCw = null, Radio = ParkRadio.Unknown };
+            var before = _now;
 
-            _now = now with
-            {
-                InCw = now.InCw ?? before.InCw,
-                Radio = new ParkRadio(
-                    now.Radio.FrequencyHz ?? before.Radio.FrequencyHz,
-                    now.Radio.Mode.Length > 0 ? now.Radio.Mode : before.Radio.Mode,
-                    now.Radio.FilterHz ?? before.Radio.FilterHz,
-                    now.Radio.PitchHz ?? before.Radio.PitchHz ?? now.PitchSettingHz),
-            };
+            _now = Known(now, before);
 
             if (_capture is not { Ended: false } capture)
             {
